@@ -1604,8 +1604,10 @@ details.stathide{gap:0}details.stathide>summary{cursor:pointer;font-size:13px;co
 :root[data-theme="dark"] .smsdlg .smsov b,:root[data-theme="dark"] .smsdlg .smsexh em.ov,:root[data-theme="dark"] .smsdlg .smscut,:root[data-theme="dark"] .smsdlg .smsovl i{color:#f2a19c}
 .smsdlg .smscur{margin:6px 0 2px;padding:9px 12px;border-radius:10px;border:1px solid color-mix(in srgb,#E0A63E 55%,transparent);background:color-mix(in srgb,#F4B860 12%,transparent);font-size:13px}.smsdlg .smscur b{color:#8a5a08}.smsdlg .smscur small{display:block;color:var(--muted);margin-top:2px}:root[data-theme="dark"] .smsdlg .smscur b{color:#f0c27a}
 .exbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:0 0 10px;padding:8px 12px 8px 16px;border-radius:12px;background:linear-gradient(135deg,#17243F,#22365e);color:#fff;font-size:13.5px;animation:ymFade .3s ease}
-.exbar .tdd{font-weight:800;color:#7fd3c8}.exbar .exi{display:inline-flex;align-items:center;gap:8px}.exbar .exi>span{color:#c8d1e6;font-size:12.5px}.exbar .tds{width:1px;height:16px;background:rgba(255,255,255,.18)}
+.exbar .tdd{font-weight:800;color:#7fd3c8}.exbar .exi{display:inline-flex;align-items:center;justify-content:flex-start;gap:8px;border:0;padding:0;font-size:inherit}.exbar .exi>span{color:#c8d1e6;font-size:12.5px}.exbar .tds{width:1px;height:16px;background:rgba(255,255,255,.18)}
 .exbar .btn.sm{background:#7fd3c8;color:#0d3a36;border-color:transparent;font-weight:700}.exbar .btn.ghost{background:transparent;color:#aeb9d3;border-color:rgba(255,255,255,.2);font-weight:400}.exbar .sp{flex:1}
+.exbar .exi .btn.ghost{padding-inline:9px}
+.exskl{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:-4px 2px 10px;font-size:12.5px;color:var(--muted)}.exskl b{color:var(--ink,#1b2540);font-weight:600}.exskl .lnk{border:0;background:none;color:var(--acc,#1f2f5c);font:inherit;font-size:12px;cursor:pointer;padding:2px 4px;opacity:.75;text-decoration:underline;text-underline-offset:3px;transition:opacity .15s}.exskl .lnk:hover{opacity:1}
 .exch{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.exch button{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:var(--panel);color:var(--fg);cursor:pointer;transition:opacity .15s}.exch button[aria-pressed="false"]{opacity:.4;text-decoration:line-through}
 .cnasg i.stu{background:color-mix(in srgb,#2b7a78 16%,transparent);color:#22605e}:root[data-theme="dark"] .cnasg i.stu{color:#8fd3cf}
 </style>
@@ -3972,7 +3974,7 @@ var qrcode = function() {
 /* 4.01.0 펼침 메뉴(details.impm·.thm): 바깥을 누르거나 항목을 고르면 닫힘 */
 document.addEventListener('click',e=>{document.querySelectorAll('details.impm[open],details.thm[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.impm-l button'))d.open=false})},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details.impm[open],details.thm[open]').forEach(d=>d.open=false)});
-const APPVER='4.30.6', APPDATE='2026-12-03';
+const APPVER='4.30.7', APPDATE='2026-12-03';
 const DAYS=['월','화','수','목','금','토','일'];
 // 파스텔 추천 색 52가지 (밝은 24 + 조금 진한 24 + 무채색 4)
 const PALETTE=['#F1C9C5','#F1D4C5','#F1DFC5','#F1EAC5','#EEF1C5','#E3F1C5','#D8F1C5','#CDF1C5','#C5F1C9','#C5F1D4','#C5F1DF','#C5F1EA','#C5EEF1','#C5E3F1','#C5D8F1','#C5CDF1','#C9C5F1','#D4C5F1','#DFC5F1','#EAC5F1','#F1C5EE','#F1C5E3','#F1C5D8','#F1C5CD','#E3A6A0','#E3B7A0','#E3C7A0','#E3D8A0','#DEE3A0','#CDE3A0','#BCE3A0','#ABE3A0','#A0E3A6','#A0E3B7','#A0E3C7','#A0E3D8','#A0DEE3','#A0CDE3','#A0BCE3','#A0ABE3','#A6A0E3','#B7A0E3','#C7A0E3','#D8A0E3','#E3A0DE','#E3A0CD','#E3A0BC','#E3A0AB','#E5E1D8','#D8DEE6','#E8D9CF','#D9E4D7'];
@@ -7272,16 +7274,20 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   const d=$('trDay').value||'';if(!d){toast('청강 날짜를 골라 주세요');$('trDay').focus();return}inqTrSet(t.dataset.iqtrgo,d,pkPickedPC('trPk'))});
 /* 4.30.0 오늘 수학 시험 끝 → [학생 상담 지시] (PC 시간표 위 · 상담 고칠 수 있는 PC) · 시험 달력과 같은 규칙(xcMonth) · 이미 지시한 시험은 안 띄움 */
 function exAsgListPC(b){if(typeof xcMonth!=='function')return [];const td=todayStr();const ev=(xcMonth(b,td.slice(0,7))[td]||[]).filter(o=>!o.per);const A=cnCfg(b).asg||[];const H=(UI.exh=UI.exh||new Set());
-  return ev.map(o=>({lab:o.lab+(o.sj?' '+o.sj:''),sts:o.sts})).filter(o=>!A.some(a=>a.ex&&a.ex.d===td&&a.ex.lab===o.lab)&&!H.has(b.id+'|'+td+'|'+o.lab))}
-function exAsgBarPC(b){if(UI.edit||(typeof isViewer==='function'&&isViewer())||(typeof pcViewOnly==='function'&&pcViewOnly(b))||V().id!==b.current)return '';if(typeof syOn==='function'&&syOn()&&!canEditB(b.id))return '';const L=exAsgListPC(b);if(!L.length)return '';
-  return `<div class="exbar" role="note"><span class="tdd">오늘 수학 시험 끝</span>${L.map((o,i)=>`<span class="exi"><b>${esc(o.lab)}</b><span>${o.sts.length}명</span><button class="btn sm" data-exasg="${i}">학생 상담 지시</button></span>`).join('<i class="tds"></i>')}<span class="sp"></span><button class="btn sm ghost" data-exhide="1" title="오늘은 이 띠 숨기기">숨기기</button></div>`}
+  const K=exSkL(b,td);return ev.map(o=>({lab:o.lab+(o.sj?' '+o.sj:''),sts:o.sts})).filter(o=>!A.some(a=>a.ex&&a.ex.d===td&&a.ex.lab===o.lab)&&!H.has(b.id+'|'+td+'|'+o.lab)&&!K.some(k=>k.lab===o.lab))}
+/* 4.30.7 시험 보류: 상담 없이 넘길 시험(원장님만 들어가는 반 등) — 지점 자료(cns.exSk)에 남겨 모든 PC·폰에서 빠짐 · [되살리기] */
+const exSkL=(b,d)=>((b.cns||{}).exSk||[]).filter(k=>k.d===d);
+function exSkSet(b,d,lab,on,by){const c=b.cns=b.cns||{};const lim=new Date(Date.now()-14*864e5).toISOString().slice(0,10);c.exSk=(c.exSk||[]).filter(k=>!(k.d===d&&k.lab===lab)&&(!lim||k.d>=lim));if(on)c.exSk.push({d,lab:String(lab).slice(0,40),by:String(by||'').slice(0,20),ts:Date.now()})}
+function exAsgBarPC(b){if(UI.edit||(typeof isViewer==='function'&&isViewer())||(typeof pcViewOnly==='function'&&pcViewOnly(b))||V().id!==b.current)return '';if(typeof syOn==='function'&&syOn()&&!canEditB(b.id))return '';const L=exAsgListPC(b);const K=exSkL(b,todayStr());const un=K.length?`<div class="exskl">보류한 시험 ${K.map(k=>`<span><b>${esc(k.lab)}</b>${k.by?' · '+esc(k.by):''} <button class="lnk" data-exsku="${esc(k.lab)}">되살리기</button></span>`).join(' · ')}</div>`:'';if(!L.length)return un;
+  return `<div class="exbar" role="note"><span class="tdd">오늘 수학 시험 끝</span>${L.map((o,i)=>`<span class="exi"><b>${esc(o.lab)}</b><span>${o.sts.length}명</span><button class="btn sm" data-exasg="${i}">학생 상담 지시</button><button class="btn sm ghost" data-exsk="${esc(o.lab)}" title="상담 없이 넘기기 · 모든 PC·폰에서 빠져요">보류</button></span>`).join('<i class="tds"></i>')}<span class="sp"></span><button class="btn sm ghost" data-exhide="1" title="오늘은 이 PC에서만 띠 숨기기">숨기기</button></div>${un}`}
 function exAsgDlg(i){const b=B();const o=exAsgListPC(b)[+i];if(!o)return;UI.exo={lab:o.lab,ids:o.sts.map(s=>s.id)};
   $('modal').hidden=false;$('modal').innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="exT" style="width:min(560px,100%)"><h2 id="exT">학생 상담 · ${esc(o.lab)} (${mdS(todayStr())})</h2>
   <div class="hint">눌러서 빼기 · 가르치는 선생님 모두의 폰 [상담] 탭 '학생 상담' 상자에 떠요 · 한 분이 완료하면 다 같이 완료</div>
   <div class="exch">${o.sts.map(s=>`<button data-exo="${s.id}" aria-pressed="true">${esc(s.name)}</button>`).join('')}</div>
   <label class="qal" for="exN">요청 내용</label><input id="exN" maxlength="120" value="${esc(o.lab)} 시험 끝 · 시험 어땠는지 학생 상담">
   <div class="row" style="justify-content:flex-end"><button class="btn" data-act="closeModal">취소</button><button class="btn pri" data-exgo="1" id="exGo">${o.sts.length}명 지시</button></div></div>`}
-document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-exasg],[data-exo],[data-exgo],[data-exhide]');if(!t)return;
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-exasg],[data-exo],[data-exgo],[data-exhide],[data-exsk],[data-exsku]');if(!t)return;
+  if(t.dataset.exsk!==undefined||t.dataset.exsku!==undefined){const on=t.dataset.exsk!==undefined;const lab=on?t.dataset.exsk:t.dataset.exsku;const by=cnMe()+((typeof isStaff==='function'&&isStaff())?'(행정)':'');await quickChange(()=>exSkSet(B(),todayStr(),lab,on,by),on?`${lab} — 학생 상담 없이 보류했어요 · 띠 아래 [되살리기]`:`${lab} 보류를 되살렸어요`);return}
   if(t.dataset.exasg!==undefined){exAsgDlg(t.dataset.exasg);return}
   if(t.dataset.exhide){const b=B();exAsgListPC(b).forEach(o=>UI.exh.add(b.id+'|'+todayStr()+'|'+o.lab));render();return}
   if(t.dataset.exo){t.setAttribute('aria-pressed',String(t.getAttribute('aria-pressed')!=='true'));const n=document.querySelectorAll('.exch [data-exo][aria-pressed="true"]').length;const g=$('exGo');if(g){g.textContent=`${n}명 지시`;g.disabled=!n}return}
@@ -7724,6 +7730,7 @@ function adOps(b,x){const out=[];const td=todayStr();const by=x.mgr?(String(x.by
     case 'cnHoldG':{const L=cnGrpStu(b,a.grade);if(!L.length)throw '그 학년·반 학생 없음';L.forEach(st=>cnHoldOne(b,st.id,!!a.on,adS(a.why).slice(0,40),by,td,a.grade));break}
     case 'cnAsgG':{const L=cnGrpStu(b,a.grade);if(!L.length)throw '그 학년·반 학생 없음';const t=(b.teachers||[]).some(i=>i.id===a.t)?a.t:'';cnAsgMany(b,L,t,adS(a.note).slice(0,120),by,td,a.k==='s'?'s':'');break}
     /* 4.30.0 시험 끝 학생 상담 지시(지점장 폰): 고른 학생들 · 가르치는 선생님 모두 · ex={d,lab} */
+    case 'cnExSk':{const lab=adS(a.lab).slice(0,40);if(!lab)throw '시험 없음';exSkSet(b,adD(a.d)||td,lab,!!a.on,by);break}
     case 'cnAsgEx':{const L=(Array.isArray(a.sids)?a.sids:[]).slice(0,300).map(stu).filter(s=>s&&!offS(s));if(!L.length)throw '학생 없음';const ex={d:adD(a.ex&&a.ex.d)||td,lab:adS(a.ex&&a.ex.lab).slice(0,40)};cnAsgMany(b,L,'',adS(a.note).slice(0,120),by,td,'s',ex);break}
     case 'cnHold':{const s=stu(a.sid);if(!s)throw '학생 없음';const c=b.cns=b.cns||{};c.hold=c.hold||{};c.holdLog=c.holdLog||[];
       if(a.on&&((Array.isArray(a.aids)&&a.aids.length)||(c.asg||[]).some(g=>!g.done&&g.sid===s.id))){const ids=Array.isArray(a.aids)&&a.aids.length?a.aids.map(String):(c.asg||[]).filter(g=>!g.done&&g.sid===s.id).map(g=>g.id);cnHoldAsg(c,ids,adS(a.why).slice(0,40),by,td);break} /* 4.22.4 지정만 끝냄 */
@@ -10839,8 +10846,10 @@ const HELP=[
   <li>기간이 열리면 선생님 폰 <b>[상담] 탭</b>(4.22.0 · 탭에 남은 인원 숫자, 오늘 탭에도 알림)에 담당 학생 중 아직 상담 안 한 학생이 떠요. 한 분이 [상담 완료]를 누르면 같이 가르치는 선생님 화면에서도 완료로 바뀌고 PC에 기록돼요. 학생이 많으면 <b>'정기 상담' 제목 줄을 눌러 접었다 펼쳐요</b>(폰에 기억 · 관리 탭의 지정 상담·보류 목록도 같아요).</li>
   <li>PC에서 학생 이름을 눌러 상담 완료·기록 <b>삭제</b>(두 번)·<b>보류</b>(지점장만)·<b>선생님께 보내기</b>(지정 상담 · 그 선생님 폰 맨 위에 '지정'으로 떠요)를 해요. <b>4.22.4부터 보류 = 그 지정 상담만 끝내기</b>: 지정 상담이 걸린 학생을 보류(PC [지정 보류] · 지점장 폰 [보류])하면 <b>지금 걸린 지정만</b> '보류(사유)'로 끝나고 목록에서 빠져요. <b>잘못 눌렀으면 되살리기</b>(4.23.0): PC 학생 관리 상담 칸의 <b>보류로 끝낸 지정</b>을 펼쳐 [되살리기], 지점장 폰은 [상담] 탭 맨 아래 같은 목록에서 — 다시 지정 대기로 돌아가 선생님 폰에 떠요(최근 60일). 학생 자체가 보류되는 게 아니라서 <b>다음에 지정 상담을 보내면 새로 떠요</b>. 학년·반 단위 보류도 같아요. 같은 이름 학생이 여럿이면 목록에 <b>이름 (학교 학년)</b>으로 나눠 보여요 — 학생 이름을 눌러 보내면 그 학생으로 바로 정해져요.</li>
   <li><b>학생 상담</b>(4.30.0): 상담 지정 창(한 명·학년·반 단위)에서 <b>[학부모 상담 | 학생 상담]</b>을 골라요. 선생님 폰 [상담] 탭 맨 위에 <b>시험 확인 · 학생 상담</b> 상자가 따로 생기고(학교·과목·시험 날짜별 묶음 · <b>진행 막대 3/10</b> · 두 줄 칸에 이름과 네모), 학부모 상담은 그 아래 상자에 그대로예요(4.30.1). 이름을 누르면 학생 카드, <b>네모</b>를 누르면 한 번 확인한 뒤 상담 완료(보류도 그 확인 창에서) · 다 끝난 시험은 '10명 모두 완료 ✓' 한 줄로 접혀요. 상자마다 완료가 그 종류만 끝내요 — 학생 상담 기록은 정기(학부모) 상담 칸에 안 셈해요.</li>
-  <li><b>시험 끝 학생 상담 지시</b>(4.30.0): 수학 시험 날(시험 달력과 같은 규칙) 지점 시간표 위와 지점장·관리자 폰 [상담] 탭 맨 위에 <b>오늘 수학 시험 끝</b> 띠가 떠요. [학생 상담 지시] → 학생을 눌러 빼고 요청 내용을 고쳐 지시하면, 가르치는 선생님 모두의 학생 상담 상자에 떠요(한 분이 완료하면 다 같이 완료). 지시한 시험은 띠에서 사라지고, PC는 [숨기기]로 그날 띠만 감출 수 있어요.</li>
+  <li><b>시험 끝 학생 상담 지시</b>(4.30.0): 수학 시험 날(시험 달력과 같은 규칙) 지점 시간표 위와 지점장·관리자 폰 [상담] 탭 맨 위에 <b>오늘 수학 시험 끝</b> 띠가 떠요. [학생 상담 지시] → 학생을 눌러 빼고 요청 내용을 고쳐 지시하면, 가르치는 선생님 모두의 학생 상담 상자에 떠요(한 분이 완료하면 다 같이 완료). 지시한 시험은 띠에서 사라지고, PC는 [숨기기]로 그날 이 PC에서만 띠를 감출 수 있어요.</li>
+  <li><b>시험 보류</b>(4.30.7): 원장님만 들어가는 반처럼 학생 상담 없이 넘어갈 시험은 띠의 <b>[보류]</b>를 눌러요. 지점 자료에 남아서 모든 PC와 지점장·관리자 폰 띠에서 같이 빠지고, 띠 자리에 <b>보류한 시험 · 누른 사람 [되살리기]</b>가 그날 남아요. 잘못 눌렀으면 [되살리기].</li>
   <li>폰에서 <b>가안 미리 보기</b> 중이어도 [상담] 탭의 담당 선생님·학생은 <b>지금 시간표</b> 기준이에요(4.30.3).</li>
+  ${HF('exbar','오늘 수학 시험 끝 띠 — [학생 상담 지시] · [보류] (데모 자료)')}
   ${HF('exasg','시험 끝 학생 상담 지시 (데모 자료)')}
   ${HF('m-cnstu','폰 [상담] 탭 — 학생 상담 상자와 학부모 상담 (데모 자료)')}
   <li><b>오늘 이미 상담함</b>(4.25.1): 지정 상담을 보내기 <b>전에</b> 같은 날 이미 상담 기록이 있으면, PC 학생 칩에 초록 <b>상담함</b>, 상담 창과 선생님 폰 [상담] 목록에 <b>'오늘 이미 상담함 · 시각'</b>이 붙어요(지난 날짜면 '11/20 지정 전에 이미 상담함'). 자동으로 끝내지는 않으니 그걸로 충분하면 [상담 완료]나 [보류]로 정리하세요. 폰은 PC 자료에서 끝나지 않은 지정은 모두 보여 줘요(4.24.1).</li>
