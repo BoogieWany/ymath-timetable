@@ -279,7 +279,7 @@ async function encV2(v,extra){let db;try{db=JSON.parse(fs.readFileSync(FILE,'utf
 /* 4.19.4 올라가 있는 view.json(j)에 이 PC(vj)보다 새로 적용된 지점이 하나라도 있으면 true → 안 올림 (켜자마자 아직 못 받은 PC·연동이 끊긴 PC가 옛 시간표로 덮던 것) */
 /* 4.30.4 폰 자료 모양 번호 · 4.30.5부터는 프로그램 버전 번호 그 자체(build.py가 ENG_VER를 채움) → 손으로 올릴 일 없이
    더 새 판이 올린 view.json은 옛 판 PC가 절대 덮지 않음 (4.30.4 PC는 fmt>1이면 안 덮으니 그대로 맞물림) */
-const ENG_VER='4.30.5';
+const ENG_VER='4.30.7';
 const VIEW_FMT=ENG_VER.split('.').map(Number).reduce((a,x,i)=>a+x*[10000,100,1][i],0);
 const viewOlder=(vj,j)=>{if(j&&(+j.fmt||0)>VIEW_FMT)return true;if(!j||!j.sa||!vj||!vj.sa)return false;return Object.keys(j.sa).some(id=>id in vj.sa&&(+j.sa[id]||0)>(+vj.sa[id]||0))};
 /* 학교 정보(db.schools)에서 지점의 중등·고등 시험 기간 — 렌더러 examPeriods와 같은 규칙 */
@@ -325,7 +325,7 @@ function publicView(){let db;try{db=JSON.parse(fs.readFileSync(FILE,'utf8'))}cat
       sessions:(v.sessions||[]).map(o=>({id:o.id,cls:o.cls,t:o.t,d:o.d,p:o.p,...(o.x&&o.x.length?{x:o.x}:{}),...(o.a&&o.a.length?{a:o.a}:{})})),
       ct:ctPack(b,v),
       // 정기 상담: 주기 설정 · 최근 기록(200일) · 보류 · 지정 상담(대기) — 강사용이 '상담할 학생'을 스스로 계산
-      ...(b.cns&&(b.cns.per||b.cns.exam||b.cns.kper||b.cns.m4224||(b.cns.asg||[]).length)?{cns:{ /* 4.22.6 정기 꺼도 지정 상담 쓰는 지점은 보냄([상담] 탭 유지) */per:b.cns.per||0,kper:b.cns.kper||0,exam:!!b.cns.exam,start:b.cns.start||'',rec:(b.cns.recs||[]).filter(r=>r.k!=='s'&&r.at>=new Date(Date.now()-200*864e5).toISOString().slice(0,10)) /* 4.30.0 학생 상담 기록은 정기(학부모) 상담 칸에 안 셈 */.map(r=>[r.sid,r.at,r.by||'',r.ts||0]),hold:Object.keys(b.cns.hold||{}),asgD:(b.cns.asg||[]).filter(x=>x.done&&x.k==='s'&&x.ex&&x.ex.d&&x.ex.d>=new Date(Date.now()-10*864e5).toISOString().slice(0,10)).map(x=>({sid:x.sid,t:x.t||'',ex:{d:x.ex.d,lab:x.ex.lab||''},done:x.done})), /* 4.30.1 끝난 시험 확인 학생 상담(10일) — 진행 막대·체크 표시용 */
+      ...(b.cns&&(b.cns.per||b.cns.exam||b.cns.kper||b.cns.m4224||(b.cns.asg||[]).length)?{cns:{ /* 4.22.6 정기 꺼도 지정 상담 쓰는 지점은 보냄([상담] 탭 유지) */per:b.cns.per||0,kper:b.cns.kper||0,exam:!!b.cns.exam,start:b.cns.start||'',rec:(b.cns.recs||[]).filter(r=>r.k!=='s'&&r.at>=new Date(Date.now()-200*864e5).toISOString().slice(0,10)) /* 4.30.0 학생 상담 기록은 정기(학부모) 상담 칸에 안 셈 */.map(r=>[r.sid,r.at,r.by||'',r.ts||0]),hold:Object.keys(b.cns.hold||{}),exSk:(b.cns.exSk||[]).filter(k=>k.d>=new Date(Date.now()-864e5).toISOString().slice(0,10)).map(k=>({d:k.d,lab:k.lab,by:k.by||''})), /* 4.30.7 시험 보류 */asgD:(b.cns.asg||[]).filter(x=>x.done&&x.k==='s'&&x.ex&&x.ex.d&&x.ex.d>=new Date(Date.now()-10*864e5).toISOString().slice(0,10)).map(x=>({sid:x.sid,t:x.t||'',ex:{d:x.ex.d,lab:x.ex.lab||''},done:x.done})), /* 4.30.1 끝난 시험 확인 학생 상담(10일) — 진행 막대·체크 표시용 */
       asg:(b.cns.asg||[]).filter(x=>!x.done).map(x=>({id:x.id,sid:x.sid,t:x.t||'',note:x.note||'',by:x.by||'',at:x.at||'',...(x.k?{k:x.k}:{}),...(x.ex?{ex:{d:x.ex.d||'',lab:x.ex.lab||''}}:{}),ts:x.ts||(()=>{const m=/^g([0-9a-z]{8})/.exec(x.id||'');const v=m?parseInt(m[1],36):0;return v>1.6e12&&v<2.2e12?v:0})()})),hasg:(b.cns.asg||[]).filter(x=>x.held&&x.done&&x.done>=new Date(Date.now()-60*864e5).toISOString().slice(0,10)).map(x=>({id:x.id,sid:x.sid,t:x.t||'',d:x.done,by:x.doneBy||'',why:x.why||''}))}}:{}), /* 4.23.0 hasg: 보류로 끝낸 지정(되살리기용) */
       ...(()=>{const e=exPack(db,b);return {...(e.exam?{exam:e.exam}:{}),exams:e.exams,...(e.exl?{exl:e.exl,rng:e.rng}:{})}})(),
       ...(()=>{const s=schPack(db,b);return s.length?{schl:s}:{}})(),
@@ -746,7 +746,7 @@ async function sxOpen(x,db){try{const b=(db.branches||[]).find(i=>i.id===x.br);c
 function adVerify(x){try{let db;try{db=JSON.parse(fs.readFileSync(FILE,'utf8'))}catch(e){db={branches:[]}}const ob=(db.branches||[]).find(b=>b.own&&b.own.ak);
     if(typeof x.p!=='string'||typeof x.sg!=='string')throw 0;const g=Buffer.from(x.sg,'base64');const eq=k=>{const h=crypto.createHmac('sha256',Buffer.from(k,'base64')).update(x.p,'utf8').digest();return g.length===h.length&&crypto.timingSafeEqual(g,h)};
     let mgr=false;if(!(ob&&eq(ob.own.ak))){const mb=x.kind==='ad'&&(db.branches||[]).find(b=>b.id===x.br&&b.mgk);if(!mb||!eq(mb.mgk))throw 0;mgr=true} /* 지점장 키: 그 지점 · 상담 보류만 */
-    const d=JSON.parse(x.p);if(!d||d.br!==x.br||!Array.isArray(d.ops)||!d.n)throw 0;if(mgr&&!d.ops.every(o=>o&&['stAdd','stEd','stSt','stCt','mAdd','mDel','cnSet','cnAsg','cnAsgX','cnAsgEx','cnHold','cnHoldG','cnAsgG','stKey','iqAdd','iqReg','iqX','iqNote','iqNoteDel','iqTr','iqVs','anAdd','anDel','tkNew'].includes(o.op)))throw 0; /* 지점장 키: 자기 지점 관리 탭 일만(그 지점 키라 다른 지점은 안 됨) */if(mgr){x.mgr=1;x.by=String(d.by||'').slice(0,20)}
+    const d=JSON.parse(x.p);if(!d||d.br!==x.br||!Array.isArray(d.ops)||!d.n)throw 0;if(mgr&&!d.ops.every(o=>o&&['stAdd','stEd','stSt','stCt','mAdd','mDel','cnSet','cnAsg','cnAsgX','cnAsgEx','cnExSk','cnHold','cnHoldG','cnAsgG','stKey','iqAdd','iqReg','iqX','iqNote','iqNoteDel','iqTr','iqVs','anAdd','anDel','tkNew'].includes(o.op)))throw 0; /* 지점장 키: 자기 지점 관리 탭 일만(그 지점 키라 다른 지점은 안 됨) */if(mgr){x.mgr=1;x.by=String(d.by||'').slice(0,20)}
     x.ops=d.ops;x.tko=d.ops.length&&d.ops.every(o=>o&&o.op==='tkNew')?1:0; /* 3.99.1 업무 전달만 든 요청: 어느 지점 PC든 처리(공유 업무) */x.n=String(d.n);x.lb=String(d.lb||'').slice(0,200);x.pat=+d.at||0;delete x.p;delete x.sg}
   catch(e){x.adBad=1;delete x.ops;delete x.p;delete x.sg}}
 ipcMain.handle('rqList',async()=>{await rqRefresh();if(!rqOn()||!mob.ghOwner||!mob.ghRepo)return {ok:true,off:true,list:[]};
