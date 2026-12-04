@@ -748,7 +748,9 @@ s.gmiss{color:#b5481f;text-decoration-thickness:1.5px;text-decoration-color:colo
 .cngh{font-size:12.5px;color:var(--muted);margin:8px 0 2px 2px}.cngh em{font-style:normal;font-size:11px;color:#c0392b;background:#fdecec;border-radius:6px;padding:1px 6px;font-weight:700;margin-left:4px}
 .cnr.stu{border-left-color:#2b7a78}.cna.stu{background:#e3f3f2;color:#22605e}
 .exban{background:linear-gradient(135deg,#17243F,#22365e);color:#fff;border-radius:14px;padding:12px 12px 6px;margin:0 0 12px;animation:fin .3s ease}.exbh{font-weight:700;font-size:14.5px;margin:0 2px 8px}.exbh small{font-weight:400;color:#aeb9d3;font-size:12px;margin-left:6px}
-.exbi{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.07);margin-bottom:6px;font-size:13.5px}.exbi span{color:#c8d1e6;font-size:12px}.exbi button{margin-left:auto;border:0;background:#7fd3c8;color:#0d3a36;font-weight:800;font-size:12px;border-radius:8px;padding:7px 10px}
+.exbi{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.07);margin-bottom:6px;font-size:13.5px}.exbi span{color:#c8d1e6;font-size:12px}.exbi .exsk{margin-left:0;background:transparent;color:#c8d1e6;border:1px solid rgba(255,255,255,.22);font-weight:500}.exbi button.exgo{margin-left:auto}
+.exskl{font-size:12px;color:var(--muted);margin:0 4px 12px;line-height:1.7}.cntab .cntl+.exskl,.cntab .cnsg+.exskl{margin-top:16px}.exskl b{color:var(--ink);font-weight:600}.exskl button{border:0;background:none;color:var(--acc);font:inherit;font-size:12px;padding:2px 4px;text-decoration:underline;text-underline-offset:3px;opacity:.8}
+.exbi button{border:0;background:#7fd3c8;color:#0d3a36;font-weight:800;font-size:12px;border-radius:8px;padding:7px 10px}
 .exch{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.exch button{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:4px 9px;background:var(--bg);color:var(--fg)}.exch button[aria-pressed="false"]{opacity:.4;text-decoration:line-through}
 @media (prefers-color-scheme:dark){.cnbh .k,.cna.stu{background:color-mix(in srgb,#2b7a78 28%,transparent);color:#8fd3cf}.cngh em{background:color-mix(in srgb,#d9534f 22%,transparent);color:#f2a19c}}
 .cni{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.cni small{color:var(--muted);font-size:.8em}
@@ -1755,7 +1757,7 @@ function stBody(){const b=D&&B();const {a}=thGet();const me=ME();const mt=me&&b&
    ${!wide&&!standalone()?`<div class="str"><span>홈 화면에 추가 안내<small>앱처럼 바로 여는 방법</small></span><button class="stb" data-st="inst">다시 보기</button></div>`:''}</div>
   <div class="stg"><h4>계정</h4>
    <div class="str"><span>${D&&D.v2?esc(D.myName||(mt&&mt.name)||''):mt?esc(mt.name):'이름 없음'}<small>${D&&D.v2?(isOwn()?'관리자':isAdm()?'행정 선생님':'선생님')+' 코드로 로그인':'이 폰에서 고른 이름'}</small></span>${D&&!D.v2?`<button class="stb" data-st="reme">${mt?'바꾸기':'정하기'}</button>`:''}<button class="stb out" data-st="logout">로그아웃</button></div></div>
-  <div class="stv">Y-MATH 시간표 · v4.30.6</div>`;return h}
+  <div class="stv">Y-MATH 시간표 · v4.30.7</div>`;return h}
 function stOpen(){shOpen(`<div id="stb">${stBody()}</div><div class="sbtn"><button data-act="shClose" class="pri">닫기</button></div>`,{cls:'stsh'})}
 const thOpen=stOpen;
 function stRe(){const w=$('stb');if(w)w.innerHTML=stBody()}
@@ -1830,7 +1832,7 @@ function cheerLine(b){const {ctx,pools,myT,adm}=cheerCtx(b);const list=[];pools.
   const seed=`${tdStr()}|${ctx}|${b.id}|${myT||(adm?D.myName:'')}`;let h=2166136261;for(let i=0;i<seed.length;i++){h^=seed.charCodeAt(i);h=Math.imul(h,16777619)}
   const line=list[(h>>>0)%list.length];const nm=myT?T(b,myT):adm?(D.myName||''):'';return nm&&!/선생님/.test(line)?`${esc(nm)} 선생님, ${esc(line)}`:esc(line)}
 const footBody=b=>{const me=ME();const mt=me&&b&&me.br===b.id&&TT(b,me.t);
-  return `<div class="foot">${b&&!b._nx?`<div class="cheer">${cheerLine(b)}</div>`:''}${isOwn()?`${esc(D.myName||'')} <small class="admt own">관리자</small> · `:isAdm()?`${esc(D.myName||'')} <small class="admt">행정</small> · `:D&&D.v2?`내 이름: ${esc(D.myName||(mt&&mt.name)||'')} · `:mt?`내 이름: ${esc(mt.name)} <button class="lnk" data-act="reMe">바꾸기</button> · `:'<button class="lnk" data-act="reMe">내 이름 정하기</button> · '}<button class="lnk" data-act="stOpen">설정</button><div class="vv">Y-MATH 시간표 · v4.30.6</div></div>`};
+  return `<div class="foot">${b&&!b._nx?`<div class="cheer">${cheerLine(b)}</div>`:''}${isOwn()?`${esc(D.myName||'')} <small class="admt own">관리자</small> · `:isAdm()?`${esc(D.myName||'')} <small class="admt">행정</small> · `:D&&D.v2?`내 이름: ${esc(D.myName||(mt&&mt.name)||'')} · `:mt?`내 이름: ${esc(mt.name)} <button class="lnk" data-act="reMe">바꾸기</button> · `:'<button class="lnk" data-act="reMe">내 이름 정하기</button> · '}<button class="lnk" data-act="stOpen">설정</button><div class="vv">Y-MATH 시간표 · v4.30.7</div></div>`};
 const foot=nd=>{const b=D&&B();if(nd)return '<div class="gpad" aria-hidden="true"></div>';return `${!b?'':dockHTML(b,false)}${footBody(b)}`};
 document.addEventListener('click',async e=>{if(DESK){const tl=e.target.closest&&e.target.closest('a.tel');if(tl){e.preventDefault();const n=tl.querySelector('b');const v=n?n.textContent:'';try{await navigator.clipboard.writeText(v)}catch(err){}fzToast('번호를 복사했어요 · '+v,1800);return}}if(memoClick(e))return;if(amClick(e))return;if(rqClick(e))return;const th=e.target.closest&&e.target.closest('th[data-dcol],th[data-tcol]');if(th&&pzV()&&pzV().contains(th)){pzZoomTh(th);return}const gc=e.target.closest('.gc');if(gc&&!ST.nm){gc.classList.toggle('op');if(pzV())setTimeout(()=>{pzMeasure();pzDock();pzApply()},340);return}
   const t=e.target.closest('button');if(!t)return;
@@ -2546,7 +2548,7 @@ document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D)load()});
 /* 새 버전(화면 파일) 불러오기 — 관리자 폰 [PC·업데이트]의 버튼으로만 (선생님 폰은 예전처럼 저절로): 올라가 있는 화면이 더 새 버전이면 바로 다시 열기, 창이 열려 있으면 아래 [지금 바꾸기] 띠
    주소 뒤에 ?v=버전을 붙여 다시 열어서 폰·GitHub에 남은 옛 화면을 건너뜀 */
-const MVER='4.30.6';const VC={last:0,nv:''};
+const MVER='4.30.7';const VC={last:0,nv:''};
 const vGt=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
 function verGo(v){try{sessionStorage.setItem('m_vgo',v)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(v)+'&t='+Date.now())}
 async function verChk(manual,resume){if(!manual&&Date.now()-VC.last<5*60000)return;VC.last=Date.now();if(manual)fzToast('새 버전 확인 중…',1200);
@@ -2695,10 +2697,13 @@ function amIqSheet(b,q){const tels=[q.ph?telH('학생',q.ph):''].concat((q.pa||[
       ${q.st==='open'?`<div class="sbtn iqsch" style="margin-top:12px"><button class="${q.vs&&q.vs.d?'on vs':''}" data-iqvs="${esc(q.id)}">${esc(vsLbM(q))}</button><button class="${q.tr&&q.tr.d?'on tr':''}" data-iqtr="${esc(q.id)}">${esc(trLbM(b,q))}</button></div>`:''}<div class="sbtn" style="margin-top:8px">${q.st==='open'?`<button class="pri" data-iqpre="${esc(q.id)}">입학 예정으로</button>`:''}<button data-act="shClose">닫기</button></div>`,{cls:'stsh amsh'})}
 /* 4.30.0 오늘 수학 시험 끝 → 학생 상담 지시(지점장·관리자 폰) · 시험 달력 규칙(xcMonthM) · 이미 지시한 시험은 안 띄움 */
 function exAsgL(b){if(!b||b._nx||!b.schl)return [];const td=tdStr();const ev=(xcMonthM(b,td.slice(0,7))[td]||[]).filter(o=>!o.per);const A=((b.cns||{}).asg||[]);const H=EXH.get();
-  return ev.map(o=>({lab:o.lab+(o.sj?' '+o.sj:''),sts:o.sts})).filter(o=>!A.some(a=>a.ex&&a.ex.d===td&&a.ex.lab===o.lab)&&!H.includes(b.id+'|'+td+'|'+o.lab))}
+  const K=exSkM(b);return ev.map(o=>({lab:o.lab+(o.sj?' '+o.sj:''),sts:o.sts})).filter(o=>!A.some(a=>a.ex&&a.ex.d===td&&a.ex.lab===o.lab)&&!H.includes(b.id+'|'+td+'|'+o.lab)&&!K.some(k=>k.lab===o.lab))}
+/* 4.30.7 시험 보류(상담 없이 넘김) — 지점 자료라 모든 폰·PC에서 빠짐 */
+const exSkM=b=>((b&&b.cns||{}).exSk||[]).filter(k=>k.d===tdStr());
 const EXH={get(){try{return JSON.parse(localStorage.getItem('m_exh')||'[]')}catch(e){return []}},add(k){try{const L=EXH.get();L.push(k);localStorage.setItem('m_exh',JSON.stringify(L.slice(-60)))}catch(e){}}};
-function exAsgHTML(b){if(ST.pv||!(isMgr(b)||(typeof isOwn==='function'&&isOwn())))return '';const L=exAsgL(b);if(!L.length)return '';
-  return `<div class="exban"><div class="exbh">오늘 수학 시험 끝 <small>학생 상담 지시</small></div>${L.map((o,i)=>`<div class="exbi"><b>${esc(o.lab)}</b><span>${o.sts.length}명</span><button data-act="exAsg" data-i="${i}">학생 상담 지시</button></div>`).join('')}</div>`}
+function exAsgHTML(b){if(ST.pv||!(isMgr(b)||(typeof isOwn==='function'&&isOwn())))return '';if(b._nx)return '';const L=exAsgL(b);const K=exSkM(b);
+  const un=K.length?`<div class="exskl">보류한 시험 ${K.map(k=>`<b>${esc(k.lab)}</b>${k.by?' · '+esc(k.by):''} <button data-act="exSkU" data-lab="${esc(k.lab)}">되살리기</button>`).join(' · ')}</div>`:'';if(!L.length)return un;
+  return `<div class="exban"><div class="exbh">오늘 수학 시험 끝 <small>학생 상담 지시</small></div>${L.map((o,i)=>`<div class="exbi"><b>${esc(o.lab)}</b><span>${o.sts.length}명</span><button class="exgo" data-act="exAsg" data-i="${i}">학생 상담 지시</button><button class="exsk" data-act="exSk" data-lab="${esc(o.lab)}">보류</button></div>`).join('')}</div>${un}`}
 function exAsgSheet(b,i){const o=exAsgL(b)[+i];if(!o)return;ST.exo={lab:o.lab,ids:o.sts.map(s=>s.id),off:new Set()};
   shOpen(`<h3>학생 상담 · ${esc(o.lab)} (${mdA(tdStr())})</h3><p class="ssub">눌러서 빼기 · 가르치는 선생님 모두의 [상담] 탭 '학생 상담' 상자에 떠요 · 한 분이 완료하면 다 같이 완료</p><div class="exch">${o.sts.map(s=>`<button data-exo="${esc(s.id)}" aria-pressed="true">${esc(s.name)}</button>`).join('')}</div><div class="asec"><label>요청 내용</label><input id="exN" maxlength="120" value="${esc(o.lab)} 시험 끝 · 시험 어땠는지 학생 상담"></div><div class="sbtn"><button data-act="shClose">취소</button><button class="pri" data-act="exAsgGo" id="exGo">${o.sts.length}명 지시</button></div>`,{cls:'amsh'})}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-exo]');if(!t||!ST.exo)return;e.stopPropagation();const on=t.getAttribute('aria-pressed')!=='true';t.setAttribute('aria-pressed',String(on));if(on)ST.exo.off.delete(t.dataset.exo);else ST.exo.off.add(t.dataset.exo);const n=ST.exo.ids.length-ST.exo.off.size;const g=$('exGo');if(g){g.textContent=`${n}명 지시`;g.disabled=!n}},true);
@@ -2811,6 +2816,7 @@ function amClick(e){let t=e.target.closest&&e.target.closest('button,select,a,in
   if(ds.act==='amIqAddGo'){const n=$('iqN').value.trim();if(!n){fzToast('이름을 넣어 주세요');return true}const ph=$('iqP').value.replace(/\D/g,'');if(ph&&!/^0\d{8,10}$/.test(ph)){fzToast('연락처를 확인해 주세요');return true}
     adSend([{op:'iqAdd',a:{name:n,school:$('iqS').value.trim(),grade:$('iqG').value.trim(),ph,want:$('iqW').value||''}}],`입학 문의 ${n} 추가`,t);return true}
   if(ds.act==='exAsg'){exAsgSheet(b,ds.i);return true}
+  if(ds.act==='exSk'||ds.act==='exSkU'){const on=ds.act==='exSk';const lab=ds.lab||'';const c=b.cns=b.cns||{};c.exSk=(c.exSk||[]).filter(k=>!(k.d===tdStr()&&k.lab===lab));if(on)c.exSk.push({d:tdStr(),lab,by:''});render();adSend([{op:'cnExSk',a:{d:tdStr(),lab,on:on?1:0}}],on?`${lab} — 학생 상담 없이 보류했어요`:`${lab} 보류를 되살렸어요`);return true}
   if(ds.act==='exAsgGo'){const o=ST.exo;if(!o)return true;const sids=o.ids.filter(id=>!o.off.has(id));if(!sids.length)return true;const note=($('exN').value||'').trim().slice(0,120);EXH.add(b.id+'|'+tdStr()+'|'+o.lab);adSend([{op:'cnAsgEx',a:{sids,note,ex:{d:tdStr(),lab:o.lab}}}],`${o.lab} 학생 상담 ${sids.length}명 지시`,t);return true}
   if(ds.presh){amPreSheet(b,ds.presh);return true}
   if(ds.iqinfo){const q=(OX(b).inq||[]).find(x=>x.id===ds.iqinfo);if(!q)return true;amIqSheet(b,q);return true}
