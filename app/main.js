@@ -188,7 +188,7 @@ async function encV2(v,extra){let db;try{db=JSON.parse(fs.readFileSync(FILE,'utf
   const exIn=(s,g,sch)=>[[exG(s),exS(s)]].concat(s&&s.tg&&s.tgb?[[s.grade||'',s.school||'']]:[]).some(([g0,sc])=>g0===g&&(!sch||sch.includes(nsch0(sc)))); /* 3.94.1 두 줄(선행반 + 원래 학년) */
   /* 3.96.0 면제: 점수 칸 '-'(r.x) 또는 첫 수업일(s.from) 전에 있던 회차는 안 친 걸로 안 셈 */
   const exDue=(x,i)=>{const t=x.L[i];if(t&&t.date)return t.date;if(!x.s0)return '';const add=n=>{const d=new Date(x.s0+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};if(x.pw){let c=0;for(let w=0;w<x.pw.length;w++){c+=x.pw[w];if(i<c)return add(7*w)}return ''}if(x.iv){let cnt=0;for(let k=0;k<600;k++){if((x.sk||[]).includes(k))continue;if(cnt===i)return add(x.iv*k);cnt++}}return ''};
-  const exX=(x,i,s,r)=>!!(r&&r.x)||(!(r&&r.sc!=null)&&!!(s&&s.from)&&(d=>!!d&&d<s.from)(exDue(x,i)));
+  const exX=(x,i,s,r)=>(r&&r.na&&r.sc==null&&!r.x)?2:!!(r&&r.x)||(!(r&&r.sc!=null)&&!!(s&&s.from)&&(d=>!!d&&d<s.from)(exDue(x,i)));
   const clsSet=(b,names)=>{const v=(b.versions||[]).find(x=>x.id===b.current)||{classes:[]};const S0=new Set();(v.classes||[]).forEach(c=>{if(names.includes(c.name))Object.values(c.members||{}).flat().forEach(i=>S0.add(i))});return S0}; /* 3.95.0 반 지정 시험 */
   const exInX=(b,s,x,g)=>x.cls&&x.cls.length?clsSet(b,x.cls).has(s.id):exIn(s,g,x.sch);
   const nsch0=v=>String(v||'').trim().replace(/\s+/g,'').replace('여자고등학교','여고').replace('여자중학교','여중').replace('고등학교','고').replace('중학교','중').replace('초등학교','초');
@@ -205,8 +205,8 @@ async function encV2(v,extra){let db;try{db=JSON.parse(fs.readFileSync(FILE,'utf
     const nsch=v=>String(v||'').trim().replace(/\s+/g,'').replace('여자고등학교','여고').replace('여자중학교','여중').replace('고등학교','고').replace('중학교','중').replace('초등학교','초'); /* 3.88.0 학교별 묶음 */
     Object.values(SR).forEach(x=>{x.L.sort((a,z)=>(a.no||0)-(z.no||0));if(!x.s0)x.s0=(x.L.find(t=>t.date)||{}).date||'';const l=x.L[x.L.length-1]||{};const cut=l.cut!=null&&l.cut!==''?Math.round(l.cut/(l.max||100)*1000)/10:null;
       const s0=day(x.s0);const due=x.pw&&s0!=null?(td<s0?0:Math.min(x.L.length,x.pw.slice(0,Math.floor((td-s0)/864e5/7)+1).reduce((a,n)=>a+n,0))):x.iv&&s0!=null?(td<s0?0:(sl=>Math.max(0,Math.min(x.L.length,sl-(x.sk||[]).filter(k=>k<sl).length)))(Math.floor((td-s0)/864e5/x.iv)+1)):null; /* 3.87.6 쉬는 주 빼기 */
-      (b.students||[]).filter(st=>st.status!=='퇴원'&&exInX(b,st,x,x.grade)).forEach(st=>{const pts=[];let nx=0;x.L.forEach((t,i)=>{const r=((G.tres||{})[t.id]||{})[st.id];if(r&&r.sc!=null)pts.push([t.no||0,Math.round((r.re!=null?r.re:r.sc)/(t.max||100)*1000)/10]);else if(exX(x,i,st,r))nx++});
-        if(!pts.length&&!due)return;(m['~'+st.id]=m['~'+st.id]||[]).push([x.name,pts.length+nx,due==null?null:Math.max(0,due-pts.length-nx),x.L.length,cut,pts])})});
+      (b.students||[]).filter(st=>st.status!=='퇴원'&&exInX(b,st,x,x.grade)).forEach(st=>{const pts=[];let nx=0,na=0;x.L.forEach((t,i)=>{const r=((G.tres||{})[t.id]||{})[st.id];if(r&&r.sc!=null)pts.push([t.no||0,Math.round((r.re!=null?r.re:r.sc)/(t.max||100)*1000)/10]);else{const q=exX(x,i,st,r);if(q===2)na++;else if(q)nx++}}); /* 4.31.13 미응시(2)는 친 회 수에 안 넣고 밀림에서만 뺌 */
+        if(!pts.length&&!due)return;(m['~'+st.id]=m['~'+st.id]||[]).push([x.name,pts.length+nx,due==null?null:Math.max(0,due-pts.length-nx-na),x.L.length,cut,pts])})});
     return m};
   /* 3.89.0 폰 [시험] 탭: 지점의 정기시험 묶음 · 학생마다 친 회차 점수 · 이번 주까지 칠 회 수(due)·지난주까지(dp) — 같은 지점 사람에게만(다른 지점 X) · my = 이 사람 담당 학생 */
   const tbPack=(b,my)=>{const G=db.grades||{};const T=Object.values(G.tests||{}).filter(t=>t&&!t.del&&t.br===b.id&&t.ser);if(!T.length)return null;
@@ -279,7 +279,7 @@ async function encV2(v,extra){let db;try{db=JSON.parse(fs.readFileSync(FILE,'utf
 /* 4.19.4 올라가 있는 view.json(j)에 이 PC(vj)보다 새로 적용된 지점이 하나라도 있으면 true → 안 올림 (켜자마자 아직 못 받은 PC·연동이 끊긴 PC가 옛 시간표로 덮던 것) */
 /* 4.30.4 폰 자료 모양 번호 · 4.30.5부터는 프로그램 버전 번호 그 자체(build.py가 ENG_VER를 채움) → 손으로 올릴 일 없이
    더 새 판이 올린 view.json은 옛 판 PC가 절대 덮지 않음 (4.30.4 PC는 fmt>1이면 안 덮으니 그대로 맞물림) */
-const ENG_VER='4.31.7';
+const ENG_VER='4.31.13';
 const VIEW_FMT=ENG_VER.split('.').map(Number).reduce((a,x,i)=>a+x*[10000,100,1][i],0);
 const viewOlder=(vj,j)=>{if(j&&(+j.fmt||0)>VIEW_FMT)return true;if(!j||!j.sa||!vj||!vj.sa)return false;return Object.keys(j.sa).some(id=>id in vj.sa&&(+j.sa[id]||0)>(+vj.sa[id]||0))};
 /* 4.31.7 올라가 있는 폰 시간표에 이 PC보다 새 지점이 있어도, 그게 나스(원본)에 없는 것(나스에 못 붙은 PC가 저 혼자 고친 것)이면 이 PC가 옛것이 아님 → 막지 않고 올림
