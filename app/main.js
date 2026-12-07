@@ -279,9 +279,14 @@ async function encV2(v,extra){let db;try{db=JSON.parse(fs.readFileSync(FILE,'utf
 /* 4.19.4 올라가 있는 view.json(j)에 이 PC(vj)보다 새로 적용된 지점이 하나라도 있으면 true → 안 올림 (켜자마자 아직 못 받은 PC·연동이 끊긴 PC가 옛 시간표로 덮던 것) */
 /* 4.30.4 폰 자료 모양 번호 · 4.30.5부터는 프로그램 버전 번호 그 자체(build.py가 ENG_VER를 채움) → 손으로 올릴 일 없이
    더 새 판이 올린 view.json은 옛 판 PC가 절대 덮지 않음 (4.30.4 PC는 fmt>1이면 안 덮으니 그대로 맞물림) */
-const ENG_VER='4.30.7';
+const ENG_VER='4.31.7';
 const VIEW_FMT=ENG_VER.split('.').map(Number).reduce((a,x,i)=>a+x*[10000,100,1][i],0);
 const viewOlder=(vj,j)=>{if(j&&(+j.fmt||0)>VIEW_FMT)return true;if(!j||!j.sa||!vj||!vj.sa)return false;return Object.keys(j.sa).some(id=>id in vj.sa&&(+j.sa[id]||0)>(+vj.sa[id]||0))};
+/* 4.31.7 올라가 있는 폰 시간표에 이 PC보다 새 지점이 있어도, 그게 나스(원본)에 없는 것(나스에 못 붙은 PC가 저 혼자 고친 것)이면 이 PC가 옛것이 아님 → 막지 않고 올림
+   (나스에 못 붙은 PC 하나가 폰에 올린 뒤로 정상 PC들이 폰을 못 고치던 것) · 나스에 정말 더 새 것이 있으면 예전처럼 안 올림(곧 받아서 다시 올림) */
+async function viewOlderNas(vj,j){if(!viewOlder(vj,j))return false;if(j&&(+j.fmt||0)>VIEW_FMT)return true;if(!nsMode())return true;try{if(!(await nsUp()))return true}catch(e){return true}
+  for(const id of Object.keys(j.sa).filter(id=>id in vj.sa&&(+j.sa[id]||0)>(+vj.sa[id]||0))){try{const b=await nsRead(path.join(nsDir('branches'),id+'.json'));if(!b)continue;const d=syDec(b);if(((d&&d._sync&&d._sync.at)||0)>(+vj.sa[id]||0))return true}catch(e){return true}}
+  return false}
 /* 학교 정보(db.schools)에서 지점의 중등·고등 시험 기간 — 렌더러 examPeriods와 같은 규칙 */
 const exTd=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);const exPlus=(d,n)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
 const EX_ALIAS0={'부산중앙고':'중앙고'}; /* 화면 school.js SCH_ALIAS0와 같게 */
@@ -333,8 +338,11 @@ function publicView(){let db;try{db=JSON.parse(fs.readFileSync(FILE,'utf8'))}cat
       ann:(b.ann||[]).filter(a=>!a.until||a.until>=new Date(Date.now()+9*3600e3).toISOString().slice(0,10)).map(a=>({id:a.id,tx:a.tx,until:a.until||'',at:a.at||0})),
       ex:(b.ex||[]).filter(x=>x.date>=new Date(Date.now()+9*3600e3).toISOString().slice(0,10)).map(x=>({date:x.date,sid:x.sid,kind:x.kind,t:x.t||'',p:x.p,memo:x.memo||''})),
       // 예정 시간표: 날짜가 되면 폰이 스스로 이걸로 바꿔 보여 줌 · pub이면 그 전에도 미리 보기
-      ...(()=>{const sc=b.sched;const nv=sc&&(b.versions||[]).find(x=>x.id===sc.ver);if(!nv||nv.id===v.id)return {};
-        return {next:{from:sc.from,pub:!!sc.pub,version:nv.name||'',classes:(nv.classes||[]).map(c=>({id:c.id,name:c.name,color:c.color,members:c.members||{}})),sessions:(nv.sessions||[]).map(o=>({cls:o.cls,t:o.t,d:o.d,p:o.p,...(o.x&&o.x.length?{x:o.x}:{}),...(o.a&&o.a.length?{a:o.a}:{})}))}}})()}})}}
+      /* 4.31.0 예정이 여러 개(날짜별로 차례로)면 nexts에 날짜순으로 모두 · next는 가장 가까운 것(예전 폰 화면과 맞물림) */
+      ...(()=>{const m=new Map();(Array.isArray(b.scheds)?b.scheds:[]).forEach(x=>{if(x&&x.ver)m.set(x.ver,x)});if(b.sched&&b.sched.ver)m.set(b.sched.ver,b.sched);
+        const L=[...m.values()].filter(x=>x.ver!==v.id&&/^\d{4}-\d{2}-\d{2}$/.test(x.from||'')&&(b.versions||[]).some(q=>q.id===x.ver)).sort((a,c)=>a.from<c.from?-1:a.from>c.from?1:0);if(!L.length)return {};
+        const pk=sc=>{const nv=(b.versions||[]).find(x=>x.id===sc.ver);return {from:sc.from,pub:!!sc.pub,version:nv.name||'',classes:(nv.classes||[]).map(c=>({id:c.id,name:c.name,color:c.color,members:c.members||{}})),sessions:(nv.sessions||[]).map(o=>({cls:o.cls,t:o.t,d:o.d,p:o.p,...(o.x&&o.x.length?{x:o.x}:{}),...(o.a&&o.a.length?{a:o.a}:{})}))}};
+        const P=L.map(pk);return P.length>1?{next:P[0],nexts:P}:{next:P[0]}})()}})}}
 const MANIFEST=JSON.stringify({name:'Y-MATH 시간표',short_name:'Y-MATH',start_url:'./',scope:'./',display:'standalone',background_color:'#F3F4F7',theme_color:'#17243F',icons:[{src:'icon.png?v=q7',sizes:'256x256',type:'image/png',purpose:'any'}]});
 const FAIL={};
 function handle(req,res){const u=new URL(req.url,'http://x');const ip=req.socket.remoteAddress||'';
@@ -386,7 +394,7 @@ function wr(f,data){const t=f+'.tmp';fs.writeFileSync(t,data);try{fs.renameSync(
 async function publishNas(){if(isRO())return;const d=nasDir();if(!d)return;NAS.err='';if(appStale()){NAS.err=STALE_MSG;return}if(updGateHold(publishNas))return;
   try{if(!fs.existsSync(mob.nasBase))throw new Error('서버 폴더가 안 보여요 ('+mob.nasBase+') · Z드라이브 연결을 확인해 주세요');
     fs.mkdirSync(path.join(d,'fonts'),{recursive:true});const v=publicView();if(!v)throw new Error('시간표 파일을 읽지 못했어요');
-    {const vj=await encV2(v);let old=null;try{old=JSON.parse(fs.readFileSync(path.join(d,'view.json'),'utf8'))}catch(e){}if(viewOlder(vj,old)){NAS.older=true;throw new Error('이 PC 시간표가 올라가 있는 것보다 오래돼서 안 올렸어요 · 동기화로 새 시간표를 받으면 다시 올려요')}NAS.older=false;wr(path.join(d,'view.json'),JSON.stringify(vj))}
+    {const vj=await encV2(v);let old=null;try{old=JSON.parse(fs.readFileSync(path.join(d,'view.json'),'utf8'))}catch(e){}if(await viewOlderNas(vj,old)){NAS.older=true;throw new Error('이 PC 시간표가 올라가 있는 것보다 오래돼서 안 올렸어요 · 동기화로 새 시간표를 받으면 다시 올려요')}NAS.older=false;wr(path.join(d,'view.json'),JSON.stringify(vj))}
     wr(path.join(d,'index.html'),fs.readFileSync(path.join(__dirname,'mobile.html')));
     try{fs.copyFileSync(path.join(__dirname,'icon.png'),path.join(d,'icon.png'))}catch(e){}
     try{wr(path.join(d,'manifest.webmanifest'),MANIFEST)}catch(e){}
@@ -457,7 +465,7 @@ async function publishGh(){if(!mob.ghOn||isRO())return;if(appStale()){GH.err=STA
     for(const f of ['IBMPlexSansKR-Regular.woff2','IBMPlexSansKR-SemiBold.woff2','IBMPlexSansKR-Bold.woff2','IBMPlexMono-Medium.woff2'])stat('fonts/'+f,fs.readFileSync(path.join(__dirname,'fonts',f)));
     // 시간표: 올라가 있는 파일의 내용 해시가 같으면(다른 PC가 올렸어도) 건너뜀 → 커밋·Pages 빌드 없음
     const vj=await encV2(v,rqv?{rq:rqv}:{});const vu=`${R}/contents/view.json`;const cur=await gh('GET',vu+`?t=${Date.now()}`);
-    let same=false,older=false;if(cur.status===200&&cur.j&&cur.j.content){try{const j=JSON.parse(Buffer.from(String(cur.j.content).replace(/\n/g,''),'base64').toString('utf8'));same=j.enc===2&&!!j.h&&j.h===vj.h&&j.salt===vj.salt;older=!same&&viewOlder(vj,j)}catch(e){}}
+    let same=false,older=false;if(cur.status===200&&cur.j&&cur.j.content){try{const j=JSON.parse(Buffer.from(String(cur.j.content).replace(/\n/g,''),'base64').toString('utf8'));same=j.enc===2&&!!j.h&&j.h===vj.h&&j.salt===vj.salt;older=!same&&await viewOlderNas(vj,j)}catch(e){}}
     GH.older=older;if(older)try{logErr('publishGh',new Error('view.json 안 올림: 이 PC 시간표가 더 오래됨'))}catch(e){}
     GH.skipped=(same||older)&&!files.length;if(!same&&!older)files.push({path:'view.json',buf:Buffer.from(JSON.stringify(vj))});
     /* 가지를 못 읽으면(새 빈 저장소 등) 예전처럼 파일마다 올림 */
@@ -517,7 +525,9 @@ function sySave(){fs.writeFileSync(MOB,JSON.stringify(mob),'utf8')}
    meta.json = 마지막으로 양쪽이 같았던 판 번호 → 2분마다 어느 쪽이 새것인지 보고 맞춤(둘 다 바뀌었으면 나스 것 + GitHub 것 백업) */
 const NAS_DIR='Y-MATH시간표';
 const NS={ok:null,at:0,err:'',st:{},recAt:0,recBusy:false,mq:new Map(),mBusy:false,revAt:0,rev:false,cfgAt:0};
-const nsCfgPaths=()=>{const n=syCfg().nas;return n?[n.unc,n.drv].filter(Boolean):[]};
+const nsCfgPaths=()=>{const n=syCfg().nas;return n?[...new Set([n.use,n.unc,n.drv].filter(Boolean))]:[]};
+/* 4.31.2 PC마다 나스 드라이브 문자가 다를 때(관리자 PC는 Z:, 원장님 PC는 Y: 등): 같은 폴더 경로를 다른 문자에서 찾음 · 이미 Y-MATH시간표\동기화가 있는 곳만(엉뚱한 드라이브에 폴더를 만들지 않게) · 찾으면 n.use에 기억 */
+const nsAlts=()=>{const n=syCfg().nas;const m=n&&/^([A-Za-z]):[\\/](.*)$/.exec(n.drv||'');if(!m||process.platform!=='win32')return [];return 'ZYXWVUTSRQPONMLKJIHGFED'.split('').filter(d=>d!==m[1].toUpperCase()).map(d=>d+':\\'+m[2])};
 function nsBase(){const n=syCfg().nas;return n&&n.use?n.use:''}
 const nsRoot=()=>nsBase()?path.join(nsBase(),NAS_DIR):'';
 const nsDir=sub=>path.join(nsRoot(),'동기화',sub);
@@ -528,9 +538,10 @@ const nsMode=()=>{const n=syCfg().nas;return !!(n&&!n.off&&n.seeded)}; /* 3.87.2
 async function nsUp(){if(!(await nsUpRaw()))return false;if(NS.seeded)return true;try{const mt=await nsMetaGet();if(mt._seeded){NS.seeded=true;const n=syCfg().nas;if(n&&!n.seeded){n.seeded=Date.now();sySave()}return true}}catch(e){}if(!NS.seeding){NS.seeding=true;nsSeed().then(ok=>{if(ok)return nsMetaMark()}).catch(()=>{}).finally(()=>{NS.seeding=false})}return false}
 async function nsMetaMark(){const m=await nsMetaGet();m._seeded=Date.now();await nsWrite(path.join(nsRoot(),'동기화','meta.json'),Buffer.from(JSON.stringify(m)));NS.seeded=true;const n=syCfg().nas;if(n){n.seeded=Date.now();sySave()}}
 async function nsUpRaw(){if(process.env.YMT_NONAS)return false;const n=syCfg().nas;if(!n||n.off||!nsCfgPaths().length)return false;const iv=+process.env.YMT_NSUP||0;if(NS.ok!==null&&Date.now()-NS.at<(iv||(NS.ok?60000:20000)))return NS.ok;NS.at=Date.now();
-  for(const b of nsCfgPaths()){try{await nsT(fs.promises.access(b));const r=path.join(b,NAS_DIR,'동기화');for(const s of ['branches','locks','shared'])await nsT(fs.promises.mkdir(path.join(r,s),{recursive:true}));
-      const t=path.join(r,'.w_'+(syCfg().dev||'x'));await nsT(fs.promises.writeFile(t,String(Date.now())));await nsT(fs.promises.unlink(t));if(n.use!==b){n.use=b;sySave()}NS.ok=true;NS.err='';return true}catch(e){NS.err=e.message}}
-  NS.ok=false;return false}
+  const C0=nsCfgPaths();const AL=Date.now()-(NS.altAt||0)>120000?(NS.altAt=Date.now(),nsAlts().filter(x=>!C0.includes(x))):[]; /* 4.31.5 다른 드라이브 문자 찾기는 2분에 한 번(끊긴 드라이브에서 오래 기다리지 않게) · 평소엔 20초마다 다시 붙어 봄 */
+  let e1='';for(const b of [...C0,...AL]){try{await nsT(fs.promises.access(b));const r=path.join(b,NAS_DIR,'동기화');if(!C0.includes(b))await nsT(fs.promises.access(path.join(r,'branches')));for(const s of ['branches','locks','shared'])await nsT(fs.promises.mkdir(path.join(r,s),{recursive:true}));
+      const t=path.join(r,'.w_'+(syCfg().dev||'x'));await nsT(fs.promises.writeFile(t,String(Date.now())));await nsT(fs.promises.unlink(t));if(n.use!==b){n.use=b;sySave()}NS.ok=true;NS.err='';return true}catch(e){if(C0.includes(b)&&(b===n.drv||!e1))e1=e.message}} /* 4.31.7 오류 문구는 설정된 폴더(Z: 등) 것 — 다른 문자 찾기(D: 등) 것이 덮지 않게 */
+  NS.err=e1||NS.err;NS.ok=false;return false}
 async function nsList(sub){const d=nsDir(sub);const names=(await nsT(fs.promises.readdir(d))).filter(n=>n.endsWith('.json'));const out=[];
   for(const n of names){const fp=path.join(d,n),k=sub+'/'+n;let st;try{st=await nsT(fs.promises.stat(fp))}catch(e){if(e.code==='ENOENT')continue;throw e}
     let c=NS.st[k];if(!c||c.m!==st.mtimeMs||c.s!==st.size){let b;try{b=await nsT(fs.promises.readFile(fp))}catch(e){if(e.code==='ENOENT')continue;throw e}c=NS.st[k]={m:st.mtimeMs,s:st.size,sha:blobSha(b)}}
@@ -577,7 +588,7 @@ async function nsUnlock(id,force){const c=syCfg();const fp=path.join(nsDir('lock
 async function nsShLock(fp){const lk=fp+'.lk';for(let i=0;i<30;i++){try{const h=await nsT(fs.promises.open(lk,'wx'));await h.close();return lk}catch(e){if(e.code!=='EEXIST')throw e;try{const st=await fs.promises.stat(lk);if(Date.now()-st.mtimeMs>10000)await fs.promises.unlink(lk)}catch(_){}await new Promise(r=>setTimeout(r,100))}}throw new Error('공유 자료를 다른 PC가 쓰는 중이에요')}
 /* 다른 PC에 나스 폴더 알려 주기: GitHub sync/nas.json(암호화) — 관리자 PC가 정하면 지점 PC가 받아서 씀 */
 async function nsCfgShare(){try{const n=syCfg().nas;if(!n)return;await ghPut('sync/nas.json',syEnc({unc:n.unc||'',drv:n.drv||'',off:!!n.off,at:n.at||Date.now()}),'나스 폴더')}catch(e){}}
-async function nsCfgFetch(){if(Date.now()-NS.cfgAt<300000)return;NS.cfgAt=Date.now();try{const o=syDec(await syRaw(`${syBase()}/nas.json`));const c=syCfg();const n=c.nas||{};if(o&&(o.at||0)>(n.at||0)){c.nas={unc:o.unc,drv:o.drv,off:!!o.off,at:o.at};NS.ok=null;NS.seeded=false;sySave()}}catch(e){}}
+async function nsCfgFetch(force){if(!force&&Date.now()-NS.cfgAt<300000)return null;NS.cfgAt=Date.now();try{const o=syDec(await syRaw(`${syBase()}/nas.json`));const c=syCfg();const n=c.nas||{};if(o&&(o.at||0)>(n.at||0)){c.nas={unc:o.unc,drv:o.drv,off:!!o.off,at:o.at};NS.ok=null;NS.seeded=false;sySave()}return o||null}catch(e){return null}}
 /* 드라이브 문자(Z:) → \\나스\공유 (PC마다 문자가 달라도 되게) */
 function nsUNC(p){return new Promise(ok=>{const m=/^([A-Za-z]):[\\/]?(.*)$/.exec(p||'');if(!m||process.platform!=='win32')return ok('');require('child_process').execFile('net',['use'],{windowsHide:true,timeout:5000},(e,so)=>{if(e)return ok('');
   const L=String(so||'').split(/\r?\n/).find(l=>new RegExp('\\s'+m[1]+':\\s+\\\\\\\\','i').test(l));const r=L&&/(\\\\[^\s]+)/.exec(L);ok(r?path.join(r[1],m[2]||''):'')})})}
@@ -600,7 +611,11 @@ const LOCKC={}; // 잠금 파일 내용은 판 번호(sha)가 같으면 다시 �
 ipcMain.handle('syncPull',async(e,known,opt)=>{if(!syReady())return {ok:false,err:'연동이 꺼져 있어요'};
   {const g=await nsGate();if(g==='nas'){try{if(!mob.ghOwner)ghConnect().catch(()=>{});if(nsRevokedSoon()){syWipe();return {ok:false,revoked:true,err:'프로그램 관리자가 이 PC의 연결을 끊었어요'}}nsCfgFetch();const r=await nsPull(known,opt);SY.last=Date.now();SY.err='';return r}catch(err){nsDown(err);if(nsMode()){SY.err=NSDOWN();return {ok:false,err:SY.err}}}}
     else if(g==='down'){nsCfgFetch();SY.err=NSDOWN();return {ok:false,err:SY.err}}}
-  nsCfgFetch();
+  /* 4.31.1 나스 위치를 아직 모르는 PC(새로 연결·다시 설치)는 GitHub 옛 사본(나스로 옮긴 뒤로 안 바뀜)을 받지 않게:
+     나스 위치를 바로 받아 와서 나스로 받고, 나스가 원본인데 이 PC가 못 닿으면 옛 사본 대신 '나스에 연결되지 않아요' */
+  {if(!mob.ghOwner)try{await ghConnect()}catch(e){}const c0=syCfg();if((!c0.nas||!c0.nas.seeded)&&Date.now()-NS.cfgAt>60000)await nsCfgFetch(true);const n1=syCfg().nas;
+    if(n1&&!n1.off){if(await nsUp()){try{if(nsRevokedSoon()){syWipe();return {ok:false,revoked:true,err:'프로그램 관리자가 이 PC의 연결을 끊었어요'}}const r=await nsPull(known,opt);SY.last=Date.now();SY.err='';return r}catch(err){nsDown(err)}}
+      SY.err='나스에 연결되지 않아 받지 못했어요 · 이 PC에서 나스(Z:) 폴더가 열리는지 봐 주세요'+(NS.err?' ('+NS.err+')':'');return {ok:false,err:SY.err}}}
   try{if(!mob.ghOwner)await ghConnect();if(await syRevoked()){syWipe();return {ok:false,revoked:true,err:'프로그램 관리자가 이 PC의 연결을 끊었어요'}}const list=await syDir('branches');const out=[];
     for(const f of list){if(known&&known[f.id]===f.sha)continue;try{out.push({id:f.id,sha:f.sha,data:syDec(await syRaw(`${syBase()}/branches/${f.id}.json`))})}catch(err){out.push({id:f.id,sha:f.sha,err:'풀지 못했어요(관리자 키가 다름)'})}}
     let locks=opt&&opt.noLocks?null:{};if(locks)try{for(const l of await syDir('locks')){try{const hit=LOCKC[l.id];if(hit&&hit.sha===l.sha){locks[l.id]=hit;continue}locks[l.id]=LOCKC[l.id]=Object.assign(JSON.parse((await syRaw(`${syBase()}/locks/${l.id}.json`)).toString('utf8')),{sha:l.sha})}catch(err){}}}catch(err){}
@@ -655,7 +670,7 @@ ipcMain.handle('syncCode',(e,branchId,opt)=>{const c=syCfg();if(c.role!=='owner'
   if(!vw&&(!branchId||branchId==='*')){try{const pk=updPriv();if(pk)o.s=pk.export({type:'pkcs8',format:'pem'})}catch(err){}}return 'YMT1.'+Buffer.from(JSON.stringify(o)).toString('base64url')});
 ipcMain.handle('syncJoin',async(e,code,name)=>{let o;try{o=JSON.parse(Buffer.from(String(code).trim().replace(/^YMT1\./,''),'base64url').toString('utf8'));if(!o.t||!o.k||!o.r)throw 0}catch(err){return {ok:false,err:'코드가 올바르지 않아요 · 프로그램 관리자에게 받은 코드를 통째로 붙여넣어 주세요'}}
   const c=syCfg();ghSetToken(o.t);mob.ghRepo=o.r;mob.ghOwner=o.o;if(o.p)mob.pin=o.p;mob.ghOn=true;sySetKey(o.k);c.on=true;if(o.u)c.pub=o.u;if(o.s&&o.b==='*'&&!o.vw){try{if(safeStorage.isEncryptionAvailable()){c.signEnc=safeStorage.encryptString(o.s).toString('base64');delete c.signPlain}else c.signPlain=o.s}catch(err){}}c.role=o.vw?'viewer':o.b==='*'?'owner':o.st?'staff':'branch';if(o.vw){delete c.signEnc;delete c.signPlain}c.branch=o.b==='*'?'':o.b;c.name=String(name||'').slice(0,20)||(o.st&&o.st.n?o.st.n+' 행정':'')||(c.role==='owner'||c.role==='viewer'?'원장님':'지점 관리자');c.dev=crypto.randomBytes(6).toString('hex');delete c.beat;sySave();
-  try{await ghConnect()}catch(err){return {ok:false,err:err.message}}return {ok:true,info:syInfo()}});
+  try{await ghConnect()}catch(err){return {ok:false,err:err.message}}try{await nsCfgFetch(true)}catch(e){} /* 4.31.1 연결하자마자 나스 위치부터 받아서 처음 받기도 나스에서 */return {ok:true,info:syInfo()}});
 /* 이 PC에서 로그아웃(지점·행정 PC): 내 잠금 풀고 연결된 PC 목록에서 빠진 뒤 열쇠·키·에듀OK 계정을 지움 · data면 시간표·기록·백업까지 → 다시 시작하면 처음 화면 */
 ipcMain.handle('syncLogout',async(e,o)=>{const c=syCfg();if(c.on&&c.role==='owner')return {ok:false,err:'관리자 PC는 여기서 로그아웃할 수 없어요'};
   try{if(syReady()){if(!mob.ghOwner)await ghConnect();let ids=[];try{ids=(JSON.parse(fs.readFileSync(FILE,'utf8')).branches||[]).map(b=>b.id)}catch(err){}
@@ -671,10 +686,16 @@ ipcMain.handle('syncName',(e,n)=>{syCfg().name=String(n||'').slice(0,20);sySave(
 async function syRevoked(){try{const c0=syCfg();if(await nsUpRaw()){const b=await nsRead(path.join(nsRoot(),'동기화','revoke.json')).catch(()=>null);if(b){try{const o=syDec(b);if(o&&o[c0.dev])return true}catch(e){}}}}catch(e){}try{const r=await fetch(API()+`/repos/${mob.ghOwner}/${mob.ghRepo}/contents/sync/revoke.json?t=${Date.now()}`,{headers:{'Authorization':'Bearer '+ghToken(),'Accept':'application/vnd.github.raw+json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'ymath-timetable'}});
   if(!r.ok)return false;const o=syDec(Buffer.from(await r.arrayBuffer()));const c=syCfg();return !!(o&&o[c.dev])}catch(e){return false}}
 function syWipe(){const c=syCfg();c.on=false;['keyEnc','keyPlain','signEnc','signPlain','admPw','beat','home'].forEach(k=>delete c[k]);c.revoked=Date.now();delete mob.ghTok;delete mob.ghTokPlain;mob.ghOn=false;mob.rq={};sySave()}
-ipcMain.handle('syncBeat',async(e,ver)=>{const c=syCfg();if(!syReady())return false;const d={name:c.name||'',role:c.role||'owner',branch:c.branch||'',ver:String(ver||''),day:new Date().toISOString().slice(0,10),...(appStale()?{stale:1}:{})};const sig=JSON.stringify(d);
+/* 4.31.3 폰 시간표와 이 PC 비교: 올라가 있는 view.json의 지점별 적용 시각(평문 sa)과 이 PC 자료의 적용 시각 → 화면이 '폰이 옛것'·'이 PC가 옛것' 띠를 띄움 */
+const VC={at:0,r:null};
+ipcMain.handle('viewCheck',async(e,force)=>{if(!mob.ghOn||!ghToken()||!mob.ghRepo)return null;if(!force&&VC.r&&Date.now()-VC.at<240000)return VC.r;VC.at=Date.now();
+  try{if(!mob.ghOwner)await ghConnect(); /* 4.31.4 연결 확인은 처음 한 번만 → 비교 한 번에 GitHub 읽기 1번 */const R=`/repos/${mob.ghOwner}/${mob.ghRepo}`;const cur=await gh('GET',`${R}/contents/view.json?t=${Date.now()}`);if(cur.status!==200||!cur.j||!cur.j.content)return (VC.r=null);
+    const j=JSON.parse(Buffer.from(String(cur.j.content).replace(/\n/g,''),'base64').toString('utf8'));let db={branches:[]};try{db=JSON.parse(fs.readFileSync(FILE,'utf8'))}catch(err){}
+    const loc={};(db.branches||[]).forEach(b=>{loc[b.id]=(b._sync&&b._sync.at)||0});VC.r={remote:j.sa||{},local:loc,fmt:+j.fmt||0,myFmt:VIEW_FMT,can:!isRO()&&!appStale(),at:Date.now()};return VC.r}catch(err){return (VC.r=null)}});
+ipcMain.handle('syncBeat',async(e,ver,ex)=>{const c=syCfg();if(!syReady())return false;const d={name:c.name||'',role:c.role||'owner',branch:c.branch||'',ver:String(ver||''),day:new Date().toISOString().slice(0,10),...(appStale()?{stale:1}:{}),...(ex&&ex.lag?{lag:String(ex.lag).slice(0,60)}:{})};const sig=JSON.stringify(d);
   if(c.beat===sig)return false;
   /* 4.10.0 PC 확인 쪽지: 기본은 나스(동기화\devices · GitHub 빌드 없음) · 설정에서 GitHub로 고를 수 있음(c.beatGh) */
-  if(!c.beatGh&&nsMode()){try{if(!(await nsUpRaw()))return false; /* 나스를 안 쓰는 PC(나스 설정 없음)는 예전처럼 GitHub */const d0=nsDir('devices');await nsT(fs.promises.mkdir(d0,{recursive:true}));await nsWrite(path.join(d0,c.dev+'.json'),syEnc(d));c.beat=sig;sySave();return true}catch(err){return false}}
+  if(!c.beatGh&&nsMode()){try{if(!(await nsUpRaw())){if(!d.lag)return false;throw 0} /* 4.31.3 나스가 안 닿는데 '최신 못 받음'이면 GitHub로라도 알림(관리자 PC 목록은 둘 다 읽음) */const d0=nsDir('devices');await nsT(fs.promises.mkdir(d0,{recursive:true}));await nsWrite(path.join(d0,c.dev+'.json'),syEnc(d));c.beat=sig;sySave();return true}catch(err){if(!d.lag)return false}}
   try{if(!mob.ghOwner)await ghConnect();await ghPut(`sync/devices/${c.dev}.json`,syEnc(d),'PC 확인 · '+(c.name||''));c.beat=sig;sySave();return true}catch(err){return false}});
 ipcMain.handle('syncBeatWhere',(e,gh)=>{const c=syCfg();if(gh!==undefined){c.beatGh=!!gh;delete c.beat;sySave()}return {gh:!!c.beatGh}});
 ipcMain.handle('syncDevices',async()=>{const c=syCfg();if(!syReady()||c.role!=='owner')return {ok:false,list:[]};
