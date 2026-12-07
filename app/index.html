@@ -1610,6 +1610,26 @@ details.stathide{gap:0}details.stathide>summary{cursor:pointer;font-size:13px;co
 .exskl{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:-4px 2px 10px;font-size:12.5px;color:var(--muted)}.exskl b{color:var(--ink,#1b2540);font-weight:600}.exskl .lnk{border:0;background:none;color:var(--acc,#1f2f5c);font:inherit;font-size:12px;cursor:pointer;padding:2px 4px;opacity:.75;text-decoration:underline;text-underline-offset:3px;transition:opacity .15s}.exskl .lnk:hover{opacity:1}
 .exch{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.exch button{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:var(--panel);color:var(--fg);cursor:pointer;transition:opacity .15s}.exch button[aria-pressed="false"]{opacity:.4;text-decoration:line-through}
 .cnasg i.stu{background:color-mix(in srgb,#2b7a78 16%,transparent);color:#22605e}:root[data-theme="dark"] .cnasg i.stu{color:#8fd3cf}
+
+/* 4.30.9 통계: 기준 시간표(가안) · 학년 한 칸 · 지금과 차이 · 선생님별 가중치 */
+.stvsel{display:inline-flex;align-items:center;gap:6px;margin-left:12px;font-size:12.5px;color:var(--muted)}
+.stvsel select{font:inherit;font-size:13px;color:var(--fg);padding:4px 26px 4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.stup{display:inline-flex;align-items:center;gap:5px;margin-left:10px;font-size:12.5px;color:var(--fg);cursor:pointer}
+.stup input{accent-color:var(--acc,var(--fg))}
+.stdf{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:1px;white-space:nowrap}
+.stdf em{font-style:normal;font-weight:600}.stdf em.up{color:#2f7a55}.stdf em.dn{color:#b4453c}
+.stwtd{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+.stwtd summary{cursor:pointer;font-size:12.5px;color:var(--fg);list-style:none;display:flex;gap:8px;align-items:baseline}
+.stwtd summary::-webkit-details-marker{display:none}
+.stwtd summary::before{content:'';width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .2s;margin-right:2px;opacity:.6}
+.stwtd[open] summary::before{transform:rotate(45deg)}
+.stwtd summary b{color:var(--acc,var(--fg));font-weight:600}
+.stwtl{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.stwtr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:12px;padding:4px 0}
+.stwtr>b{width:64px;font-weight:600}
+.stwtr label{display:inline-flex;align-items:center;gap:4px;color:var(--muted)}
+.stwtr input{width:46px;font:inherit;font-size:12px;padding:3px 5px;border:1px solid var(--line);border-radius:6px;text-align:right}
+.stwtr input:placeholder-shown{background:transparent;border-style:dashed}
 </style>
 </head>
 <body>
@@ -3974,7 +3994,7 @@ var qrcode = function() {
 /* 4.01.0 펼침 메뉴(details.impm·.thm): 바깥을 누르거나 항목을 고르면 닫힘 */
 document.addEventListener('click',e=>{document.querySelectorAll('details.impm[open],details.thm[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.impm-l button'))d.open=false})},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details.impm[open],details.thm[open]').forEach(d=>d.open=false)});
-const APPVER='4.30.7', APPDATE='2026-12-03';
+const APPVER='4.31.7', APPDATE='2026-12-03';
 const DAYS=['월','화','수','목','금','토','일'];
 // 파스텔 추천 색 52가지 (밝은 24 + 조금 진한 24 + 무채색 4)
 const PALETTE=['#F1C9C5','#F1D4C5','#F1DFC5','#F1EAC5','#EEF1C5','#E3F1C5','#D8F1C5','#CDF1C5','#C5F1C9','#C5F1D4','#C5F1DF','#C5F1EA','#C5EEF1','#C5E3F1','#C5D8F1','#C5CDF1','#C9C5F1','#D4C5F1','#DFC5F1','#EAC5F1','#F1C5EE','#F1C5E3','#F1C5D8','#F1C5CD','#E3A6A0','#E3B7A0','#E3C7A0','#E3D8A0','#DEE3A0','#CDE3A0','#BCE3A0','#ABE3A0','#A0E3A6','#A0E3B7','#A0E3C7','#A0E3D8','#A0DEE3','#A0CDE3','#A0BCE3','#A0ABE3','#A6A0E3','#B7A0E3','#C7A0E3','#D8A0E3','#E3A0DE','#E3A0CD','#E3A0BC','#E3A0AB','#E5E1D8','#D8DEE6','#E8D9CF','#D9E4D7'];
@@ -4663,10 +4683,10 @@ function accSums(){const set=(k,t)=>{const e=document.querySelector(`.accs[data-
   const q=RQS&&RQS.info;set('rqBox',q&&q.ready?'켜짐'+(RQS.list.filter(x=>!x.bad).length?` · 남은 등록 ${RQS.list.filter(x=>!x.bad).length}건`:''):'꺼짐');
   set('데이터','백업 저장, 폴더 열기');set('데이터 관리','백업 불러오기, 전체 초기화');set('강사용 지점 보기','선생님은 자기 지점 · 지점장은 다른 지점 시간표만');set('지점',b.name);set('화면 크기','글씨·화면 배율')}
 function viewSettings(){
-  const b=B();const cur=V(),sch=b.sched&&b.versions.find(v=>v.id===b.sched.ver);
+  const b=B();const cur=V(),schL=schedL(b).map(x=>b.versions.find(q=>q.id===x.ver)).filter(Boolean),sch=schL[0];
   /* 삭제 막는 건 지금 시간표·예정 시간표·특강에 있을 때만. 지난 버전에만 있으면 지울 수 있고 그 시간표엔 '(삭제된 강사)'로 남아요 */
   const inV=(v,t)=>!!v&&(v.sessions.some(o=>o.t===t)||v.classes.some(c=>(c.members[t]||[]).length));
-  const used=t=>inV(cur,t)||inV(sch,t)||(b.specials||[]).some(x=>x.t===t);const usedOld=t=>!used(t)&&b.versions.some(v=>v!==cur&&v!==sch&&inV(v,t));
+  const used=t=>inV(cur,t)||schL.some(q=>inV(q,t))||(b.specials||[]).some(x=>x.t===t);const usedOld=t=>!used(t)&&b.versions.some(v=>v!==cur&&!schL.includes(v)&&inV(v,t));
   let h=`<div class="card-h"><h2>설정</h2><span class="hint">Y-MATH 시간표 ${APPVER} (${APPDATE})</span>${admBtnHTML()}</div>
   <div class="sec"><h3>지점</h3><div class="row"><label for="bName">지점 이름</label><input id="bName" value="${esc(b.name)}"></div></div>
   <div class="sec"><h3>요일별 교시와 시작 시간</h3><div class="days">`;
@@ -4706,7 +4726,7 @@ function fmtAt(iso){const t=new Date(iso);return `${t.getFullYear()}.${t.getMont
 function renderVPanel(){
   const p=$('vpanel');if(p.hidden)return;const b=B();
   p.innerHTML=`<div class="vrow"><b>시간표 보관함</b><span class="hint">학기·기간마다 시간표를 따로 보관해요. 복사해서 새 기간 시간표를 만들고 고치면 이전 것은 그대로 남아요.</span></div>`+
-  b.versions.map(v=>{const live=v.id===b.current,sc=b.sched&&b.sched.ver===v.id,open=v.id===V().id;return `<div class="vrow${sc?' vsched':''}"><input data-vname="${v.id}" value="${esc(v.name)}" aria-label="시간표 이름"><span class="vtag${live?' live':sc?' sc':''}">${live?'지금 시간표':sc?`예정 · ${ntMd(b.sched.from)}부터${b.sched.pub?' · 공개':' · 비공개'}`:'보관'}</span><span class="hint">반 ${v.classes.length} · 수업 ${v.sessions.length}</span>${open?'<b class="hint">(이 PC에서 보는 중)</b>':`<button class="btn" data-vopen="${v.id}">열기</button>`}${live?'':`<button class="btn" data-vsched="${v.id}">${sc?'예정 바꾸기':'예정으로 정하기'}</button><button class="btn" data-vdiff="${v.id}">바뀌는 점</button><button class="btn" data-vlive="${v.id}" title="바로 지금 시간표로 (수정 모드)">지금 시간표로</button>`}<button class="btn" data-vcopy="${v.id}">복사해서 새 시간표</button><button class="btn danger" data-vdel="${v.id}" ${b.versions.length<2||live?'disabled':''}>삭제</button></div>`}).join('')+
+  b.versions.map(v=>{const live=v.id===b.current,sc0=schedOf(b,v.id),sc=!!sc0,open=v.id===V().id;return `<div class="vrow${sc?' vsched':''}"><input data-vname="${v.id}" value="${esc(v.name)}" aria-label="시간표 이름"><span class="vtag${live?' live':sc?' sc':''}">${live?'지금 시간표':sc?`예정 · ${ntMd(sc0.from)}부터${sc0.pub?' · 공개':' · 비공개'}`:'보관'}</span><span class="hint">반 ${v.classes.length} · 수업 ${v.sessions.length}</span>${open?'<b class="hint">(이 PC에서 보는 중)</b>':`<button class="btn" data-vopen="${v.id}">열기</button>`}${live?'':`<button class="btn" data-vsched="${v.id}">${sc?'예정 바꾸기':'예정으로 정하기'}</button><button class="btn" data-vdiff="${v.id}">바뀌는 점</button><button class="btn" data-vlive="${v.id}" title="바로 지금 시간표로 (수정 모드)">지금 시간표로</button>`}<button class="btn" data-vcopy="${v.id}">복사해서 새 시간표</button><button class="btn danger" data-vdel="${v.id}" ${b.versions.length<2||live?'disabled':''}>삭제</button></div>`}).join('')+
   `<div class="vrow"><button class="btn" data-act="siOpen">시트 엑셀로 새 시간표 만들기</button><span class="hint">구글 시트에서 받은 시간표 .xlsx를 읽어 이 지점의 새 시간표로</span></div>`+
   (bridge&&bridge.bkList?`<div class="vrow"><button class="btn" data-act="bkrOpen">백업에서 되살리기</button><span class="hint">자동 백업(30분마다)에서 이 지점 시간표를 골라 새 시간표로 넣어요 · 지금 시간표는 그대로</span></div>`:'')+
   `<div class="vrow" style="margin-top:8px"><b>적용 기록</b><span class="hint">[적용]할 때마다 적용하기 전 시간표가 남아요 · ${HIST.length}개</span><button class="btn" data-act="histOpen" ${HIST.length?'':'disabled'}>적용 기록 열기</button></div>`;
@@ -4738,7 +4758,7 @@ function render(){
   if(STF&&UI.view==='admin')UI.view='grid'; /* 행정 PC = 지점장 PC와 같음(3.72.0): 자기 지점 수정 모드·설정 · 다른 지점은 시간표만 */
   const b=B();
   $('brSel').disabled=false;$('brSel').innerHTML=brSort(DB.branches).map(x=>`<option value="${x.id}" ${x.id===b.id?'selected':''}>${esc(x.name)}</option>`).join('');
-  $('verSel').innerHTML=b.versions.map(x=>`<option value="${x.id}" ${x.id===V().id?'selected':''}>${esc(x.name)}${x.id===b.current?' (지금)':b.sched&&b.sched.ver===x.id?` (예정 ${ntMd(b.sched.from)})`:''}</option>`).join('');if(typeof schedBar==='function')schedBar();
+  $('verSel').innerHTML=b.versions.map(x=>`<option value="${x.id}" ${x.id===V().id?'selected':''}>${esc(x.name)}${x.id===b.current?' (지금)':schedOf(b,x.id)?` (예정 ${ntMd(schedOf(b,x.id).from)})`:''}</option>`).join('');if(typeof schedBar==='function')schedBar();
   $('undoBtn').disabled=!hist.u.length;$('redoBtn').disabled=!hist.r.length;
   {const VO=typeof pcViewOnly==='function'&&pcViewOnly(b);const HID=['students','teacher','grades','export'];if(VO&&HID.includes(UI.view))UI.view='grid';document.querySelectorAll('.tab').forEach(t=>{if(HID.includes(t.dataset.v))t.hidden=VO});UI._vo=VO} /* 지점장 PC가 다른 지점을 볼 때: 시간표만 */
   document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===(UI.view==='student'?'students':UI.view)));
@@ -4907,9 +4927,11 @@ function moveStudent(id,fromSid,toSid,mode){const v=V();const fo=v.sessions.find
 /* 예정 시간표 같이 고치기: 지금 시간표에서 반에 학생을 넣거나 빼면, 바뀔 예정 시간표의 같은 이름 반에도 똑같이 */
 function schedVer(){const b=B();if(!b.sched||V().id!==b.current)return null;const sv=b.versions.find(x=>x.id===b.sched.ver);return sv&&sv.id!==b.current?sv:null}
 function schedTwin(c){const sv=schedVer();return sv&&c?{sv,tw:sv.classes.find(x=>tnm(x.name)===tnm(c.name))||null}:null}
-function schedAdd(c,t,id){const r=schedTwin(c);if(r&&!r.tw)nxQueue(id,c.name,t);if(!r||!r.tw)return;const m=r.tw.members=r.tw.members||{};const key=(m[t]!==undefined||r.sv.sessions.some(o=>o.cls===r.tw.id&&o.t===t))?t:Object.keys(m)[0];if(!key)return;m[key]=m[key]||[];if(!m[key].includes(id))m[key].push(id)}
-function schedDel(c,id,t){const r=schedTwin(c);if(r&&!r.tw)nxQueueDel(id,c.name);if(!r||!r.tw)return;Object.keys(r.tw.members||{}).forEach(k=>{if(t&&k!==t&&r.tw.members[t]!==undefined)return;r.tw.members[k]=r.tw.members[k].filter(x=>x!==id)})}
-function schedMsg(c){const r=schedTwin(c);if(!r)return '';return r.tw?` · 예정 시간표(${mdS(B().sched.from)}~)에도 반영`:` · 예정 시간표엔 '${c.name}' 반이 없어 어느 반에 넣을지 물어볼게요`}
+function schedSVs(){const b=B();if(V().id!==b.current)return [];return schedL(b).map(x=>b.versions.find(q=>q.id===x.ver)).filter(sv=>sv&&sv.id!==b.current)}
+/* 4.31.0 예정이 여러 개면 같은 이름 반이 있는 예정 시간표 모두에 같이 · '어느 반에 넣을까요?'는 가장 가까운 예정만 */
+function schedAdd(c,t,id){const r=schedTwin(c);if(r&&!r.tw)nxQueue(id,c.name,t);if(!c)return;schedSVs().forEach(sv=>{const tw=sv.classes.find(x=>tnm(x.name)===tnm(c.name));if(!tw)return;const m=tw.members=tw.members||{};const key=(m[t]!==undefined||sv.sessions.some(o=>o.cls===tw.id&&o.t===t))?t:Object.keys(m)[0];if(!key)return;m[key]=m[key]||[];if(!m[key].includes(id))m[key].push(id)})}
+function schedDel(c,id,t){const r=schedTwin(c);if(r&&!r.tw)nxQueueDel(id,c.name);if(!c)return;schedSVs().forEach(sv=>{const tw=sv.classes.find(x=>tnm(x.name)===tnm(c.name));if(!tw)return;Object.keys(tw.members||{}).forEach(k=>{if(t&&k!==t&&tw.members[t]!==undefined)return;tw.members[k]=tw.members[k].filter(x=>x!==id)})})}
+function schedMsg(c){const r=schedTwin(c);if(!r)return '';const n=schedSVs().filter(sv=>sv.classes.some(x=>tnm(x.name)===tnm(c.name))).length;return r.tw?` · 예정 시간표(${mdS(B().sched.from)}~${n>1?` 외 ${n-1}개`:''})에도 반영`:` · 예정 시간표엔 '${c.name}' 반이 없어 어느 반에 넣을지 물어볼게요`}
 /* 4.14.0 예정 시간표에 같은 이름 반이 없을 때: 학생을 넣고 나면 '예정 시간표에서는 어느 반에 넣을까요?'를 물어봄 */
 function nxQueue(sid,cname,t){UI.nxQ=UI.nxQ||[];if(!UI.nxQ.some(x=>x.sid===sid&&x.cname===cname))UI.nxQ.push({sid,cname,t,br:B().id});clearTimeout(UI.nxT);UI.nxT=setTimeout(nxFlush,450)}
 /* 4.14.1 반대로 뺄 때: 예정 시간표에 같은 이름 반이 없고 그 학생이 예정 시간표 어딘가에 있으면 '어느 반에서 뺄까요?' */
@@ -5203,11 +5225,11 @@ document.addEventListener('click',async e=>{
   if(ds.zoom){if(bridge)bridge.zoom(+ds.zoom);return}
   if(ds.gz){zmTo(zmStep(+ds.gz));return}
   if(ds.vopen){vvSet(ds.vopen);return}
-  if(ds.vlive){const id=ds.vlive;const v=B().versions.find(x=>x.id===id);commit(()=>{const b=B();b.current=id;if(b.sched&&b.sched.ver===id)delete b.sched},`'${v?v.name:''}'을(를) 지금 시간표로 정했어요 · [적용]하면 선생님들께 보여요`);vvSet('');return}
+  if(ds.vlive){const id=ds.vlive;const v=B().versions.find(x=>x.id===id);commit(()=>{const b=B();const L=schedL(b).filter(x=>x.ver!==id);b.current=id;schedPut(b,L)},`'${v?v.name:''}'을(를) 지금 시간표로 정했어요 · [적용]하면 선생님들께 보여요`);vvSet('');return}
   if(ds.vsched){schedDlg(ds.vsched);return}
   if(ds.vdiff){schedDiffDlg(ds.vdiff);return}
   if(ds.vcopy){const b=B();const src=b.versions.find(v=>v.id===ds.vcopy);commit(()=>{const nv=JSON.parse(JSON.stringify(src));nv.id=uid('v');nv.name=src.name+' 복사';const cmap={};nv.classes.forEach(c=>{const n=uid('c');cmap[c.id]=n;c.from=c.id;c.id=n});nv.sessions.forEach(o=>{o.id=uid('x');o.cls=cmap[o.cls]});b.versions.push(nv);UI.vv=UI.vv||{};UI.vv[b.id]=nv.id},'새 시간표를 만들었어요 · 지금 이 시간표을 고치는 중이고, 선생님들께는 지금 시간표가 그대로 보여요');UI.picked=null;UI.sel=null;UI.hl=new Set();UI.cls=null;return}
-  if(ds.vdel){if(!armed(el,'v'+ds.vdel))return;if(ds.vdel===B().current){toast('지금 시간표는 지울 수 없어요 · 다른 시간표를 지금 시간표로 정한 뒤 지워 주세요',4500);return}commit(()=>{const b=B();b.versions=b.versions.filter(v=>v.id!==ds.vdel);if(b.sched&&b.sched.ver===ds.vdel)delete b.sched;if(UI.vv&&UI.vv[b.id]===ds.vdel)delete UI.vv[b.id]},'보관함에서 지웠어요');UI.cls=null;return}
+  if(ds.vdel){if(!armed(el,'v'+ds.vdel))return;if(ds.vdel===B().current){toast('지금 시간표는 지울 수 없어요 · 다른 시간표를 지금 시간표로 정한 뒤 지워 주세요',4500);return}commit(()=>{const b=B();b.versions=b.versions.filter(v=>v.id!==ds.vdel);{const L=schedL(b).filter(x=>x.ver!==ds.vdel);schedPut(b,L)}if(UI.vv&&UI.vv[b.id]===ds.vdel)delete UI.vv[b.id]},'보관함에서 지웠어요');UI.cls=null;return}
   UI.stOK=['missingAway','missApply','addStudent','rvSame','rvNew','rvrGo'].includes(ds.act)?1:0;try{
   switch(ds.act){
     case 'avEdit':{if(UI._draft)await resumeDraft(true);else await enterEdit();renderAvail();break}
@@ -5230,6 +5252,8 @@ document.addEventListener('click',async e=>{
     case 'mobSave':mobSave();break;
     case 'syEnable':syEnable();break;
     case 'updRestart':{await saveNow();bridge.relaunch();break}
+    case 'pendTheirs':{await pendTheirs();break}
+    case 'pendAsk':{SYNC.askedAt=0;await syncPull();if(syPend().length){const r=await bridge.syncPull(DB.syncKnown||{},{noLocks:true}).catch(()=>null);if(r&&r.ok){const c=(r.changed||[]).some(x=>syPend().includes(x.id));if(!c)toast('다른 PC가 고친 게 없어요 · 이 PC 수정을 올리는 중이에요');await syncResend(r)}}break}
     case 'updLater':$('updBar').hidden=true;fitGrid();break;
     case 'updNow':updReload();break;
     case 'syJoinDlg':syJoinDlg();break;
@@ -6102,7 +6126,7 @@ const isStaff=()=>syOn()&&SYNC.info.role==='staff'; // 행정 선생님 PC: 소�
 const myBr=()=>!syOn()?'':(SYNC.info.role==='owner'||SYNC.info.role==='viewer')?(SYNC.info.home&&DB.branches.some(b=>b.id===SYNC.info.home)?SYNC.info.home:(DB.branches[0]||{}).id):SYNC.info.branch;
 const canEditB=id=>!isViewer()&&(!syOn()||isOwner()||id===myBr());
 const syBName=id=>{const b=DB.branches.find(x=>x.id===id);return b?b.name:'지점'};
-const syPend=()=>DB.syncPending||[];
+const syPend=()=>(typeof isViewer==='function'&&isViewer())?[]:(DB.syncPending||[]); /* 4.31.1 열람 전용 PC는 고친 게 있을 수 없으니 늘 받은 것으로 덮음 */
 function syMerge(target,r,known){const present=new Set(r.present.map(x=>x.id));const names=[];
   r.changed.forEach(c=>{if(c.err||!c.data)return;if(syHeld(c.id))return;if(syPend().includes(c.id))return;const i=target.branches.findIndex(b=>b.id===c.id);
     migB(c.data);if(i>=0){if(JSON.stringify(target.branches[i])!==JSON.stringify(c.data)){target.branches[i]=c.data;names.push(c.data)}}else{target.branches.push(c.data);names.push(c.data)}});
@@ -6149,10 +6173,15 @@ function syConflictDlg(list){return new Promise(res=>{const m=$('modal');m.hidde
   <div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button class="btn" data-cf="cancel">취소</button><button class="btn" data-cf="theirs">상대 것 받기 · 내 수정 버리기</button><button class="btn danger" data-cf="mine">내 수정으로 덮어쓰기</button></div></div>`;
   const h=e=>{const b=e.target.closest('[data-cf]');if(!b)return;e.stopPropagation();m.removeEventListener('click',h,true);m.hidden=true;res(b.dataset.cf)};m.addEventListener('click',h,true)})}
 /* 올리지 못한 적용(오프라인·충돌) 다시 보내기 — 받기 직후에 */
-async function syncResend(r){if(SYNC.pushing)return;const pend=syPend().filter(id=>DB.branches.some(b=>b.id===id)&&canEditB(id));
+async function syncResend(r){if(SYNC.pushing)return;let pend=syPend().filter(id=>DB.branches.some(b=>b.id===id)&&canEditB(id));
   if(!pend.length){if(syPend().length){DB.syncPending=[];await saveNow()}return}if(UI.edit||!r||!r.ok)return;
   const known=DB.syncKnown=DB.syncKnown||{};let force=new Set();
-  const conf=r.changed.filter(c=>!c.err&&c.data&&pend.includes(c.id)).map(c=>({id:c.id,by:(c.data._sync||{}).by||'다른 관리자',at:(c.data._sync||{}).at||0,sha:c.sha,data:c.data}));
+  let conf=r.changed.filter(c=>!c.err&&c.data&&pend.includes(c.id)).map(c=>({id:c.id,by:(c.data._sync||{}).by||'다른 관리자',at:(c.data._sync||{}).at||0,sha:c.sha,data:c.data}));
+  /* 4.31.5 붙잡힌 수정 자동 정리: 이 PC가 하루 넘게 못 올린 수정 때문에 그 지점이 옛것으로 멈춰 있으면, 묻지 않고 다른 PC(나스) 것을 받음 · 이 PC 수정은 백업(내수정_버림_자동) */
+  {const age=id=>{const b=DB.branches.find(x=>x.id===id);const at=b&&b._sync&&b._sync.at;return at?Date.now()-at:0};const auto=conf.filter(c=>age(c.id)>SY_AUTO_MS);
+    if(auto.length){try{await bridge.backupNamed(JSON.stringify(DB),'내수정_버림_자동')}catch(e){}auto.forEach(c=>{const i=DB.branches.findIndex(b=>b.id===c.id);if(i>=0)DB.branches[i]=c.data;else DB.branches.push(c.data);known[c.id]=c.sha});
+      const ids=new Set(auto.map(c=>c.id));pend=pend.filter(id=>!ids.has(id));conf=conf.filter(c=>!ids.has(c.id));DB.syncPending=syPend().filter(id=>!ids.has(id));await saveNow();render();
+      toast(`${auto.map(c=>syBName(c.id)).join(', ')}: 이 PC에서 하루 넘게 못 올린 수정 대신 다른 PC 것을 받았어요 · 이 PC 수정은 백업(내수정_버림_자동)에 남아요`,8000);if(!pend.length)return}}
   if(conf.length){if(SYNC.askedAt&&Date.now()-SYNC.askedAt<600000)return;SYNC.askedAt=Date.now();const ch=await syConflictDlg(conf);if(ch==='cancel')return;
     if(ch==='theirs'){try{await bridge.backupNamed(JSON.stringify(DB),'내수정_버림')}catch(e){}conf.forEach(c=>{const i=DB.branches.findIndex(b=>b.id===c.id);if(i>=0)DB.branches[i]=c.data;else DB.branches.push(c.data);known[c.id]=c.sha});
       DB.syncPending=pend.filter(id=>!conf.some(c=>c.id===id));await saveNow();render();if(!DB.syncPending.length){toast('상대 것을 받았어요');return}}
@@ -6205,7 +6234,7 @@ async function syncAfterApply(){if(!syOn())return;const ids=[...new Set([...SYNC
   if(!UI.edit){SYNC.held.clear();SYNC.lost={}}
   if(done.length)toast(`적용하고 다른 PC에도 올렸어요: ${done.map(syBName).join(', ')}`);renderSyncState()}
 async function syncAfterDiscard(){if(!syOn())return;await bridge.syncUnlock([...SYNC.mine]);SYNC.mine.clear();SYNC.offline.clear();SYNC.deleted.clear();SYNC.held.clear();SYNC.lost={};renderSyncState()}
-function renderSyncState(){const el=$('syncBadge');if(!el)return;if(!syOn()){el.hidden=true;return}el.hidden=false;
+function renderSyncState(){try{pendBar()}catch(e){}const el=$('syncBadge');if(!el)return;if(!syOn()){el.hidden=true;return}el.hidden=false;
   const b=B();const l=SYNC.locks[b.id];const mine=SYNC.mine.has(b.id);
   el.className='syncb'+(SYNC.err?' err':'')+(l&&!mine?' lock':'');
   if(syPend().length)el.className='syncb lock';
@@ -6252,7 +6281,7 @@ async function syJoin(){const code=$('sjCode').value.trim(),name=$('sjName').val
   try{await bridge.backupNamed(JSON.stringify(DB),'연동전')}catch(e){}
   const p=await bridge.syncPull({});if(!p.ok){toast('받지 못했어요: '+p.err,5000);return}
   const bs=p.changed.filter(c=>!c.err&&c.data).map(c=>c.data);if(!bs.length){toast('저장소에 지점이 없어요 · 프로그램 관리자 PC에서 연동을 먼저 켜야 해요',5000);return}
-  DB.branches=bs;DB.syncKnown={};p.changed.forEach(c=>{if(!c.err)DB.syncKnown[c.id]=c.sha});SYNC.locks=p.locks||{};
+  DB.branches=bs;DB.syncKnown={};DB.syncPending=[]; /* 4.31.1 새로 연결하면 예전 연결 때 못 올린 수정 표시도 버림(남아 있으면 그 지점은 계속 옛것으로 보였음) */p.changed.forEach(c=>{if(!c.err)DB.syncKnown[c.id]=c.sha});SYNC.locks=p.locks||{};
   DB.currentBranch=SYNC.info.branch&&bs.some(b=>b.id===SYNC.info.branch)?SYNC.info.branch:bs[0].id;HIST=[];histSave();
   // 이 PC에서 따로 해 둔 수정 초안은 학원 시간표와 섞이지 않게 정리 (백업 '연동전'에 남아 있음)
   UI._draft=null;try{await bridge.clearDraft()}catch(e){}const db=$('draftBar');if(db)db.hidden=true;
@@ -6308,6 +6337,42 @@ async function staleCheck(){if(!bridge||!bridge.appStale)return false;let s=fals
 function staleDlg(){$('modal').hidden=false;$('modal').innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="stlT" style="width:min(460px,100%)"><h2 id="stlT">다시 시작해야 저장돼요</h2>
   <div class="hint" style="line-height:1.7">새 버전을 받았는데 프로그램이 아직 예전 엔진으로 돌고 있어요. 이대로 저장하면 선생님 화면이 예전 방식으로 올라가 로그인이 안 될 수 있어서 막아 뒀어요.<br>다시 시작해도 <b>고친 내용은 그대로 남아요</b>${UI.edit?' (수정 중인 초안도 다시 열 수 있어요)':''}.</div>
   <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-act="closeModal">나중에</button><button class="btn pri" data-act="updRestart">지금 다시 시작</button></div></div>`}
+/* 4.30.8 못 올린 수정 띠: 나스가 끊긴 사이 [적용]한 지점은 '올리기 대기'로 남고, 그동안 그 지점은 다른 PC 변경을 받지 않음
+   (선택 창은 보기 모드·10분에 한 번만 떠서 놓치기 쉬움) → 늘 보이는 띠에서 바로 [다른 PC 것 받기] · 버리는 내 수정은 백업에 남김 */
+/* 4.31.3 폰 시간표 ↔ 이 PC 비교 띠 — 폰(view.json)의 지점별 적용 시각과 이 PC 자료를 5분마다 비교
+   폰이 3분 넘게 더 새것 = 이 PC가 최신을 못 받고 있음(원장님 PC처럼 나스가 안 닿는 경우) · 이 PC가 15분 넘게 더 새것 = 폰이 옛것(올리기가 막힘) */
+const LAG={pc:[],ph:[],newer:false,r:null};const SY_AUTO_MS=86400e3;
+async function lagCheck(force,rT){if(!rT&&(!bridge||!bridge.viewCheck||!syOn())){LAG.pc=[];LAG.ph=[];LAG.newer=false;return lagBar()}
+  const r=rT||await bridge.viewCheck(!!force).catch(()=>null);if(!r){LAG.pc=[];LAG.ph=[];LAG.newer=false;return lagBar()}
+  let pc=[];const ph=[];Object.keys(r.remote||{}).forEach(id=>{if(!(id in (r.local||{})))return;const rv=+r.remote[id]||0,lv=+r.local[id]||0;if(rv-lv>180000)pc.push(id);else if(lv-rv>900000&&r.can)ph.push(id)});
+  /* 4.31.6 폰이 더 새것이어도 나스에 이 PC가 안 받은 게 없으면(나스 sha = 받은 sha) 이 PC 탓이 아님 → 그 지점 PC가 나스에 못 올리는 중: 관리자·그 지점 관리 PC에만 따로 알림 */
+  let pk=null;if(pc.length&&bridge.syncPeek){try{pk=rT&&rT.peek!==undefined?rT.peek:await bridge.syncPeek()}catch(e){pk=null}}
+  const src=[];if(pk&&pk.b){const K=DB.syncKnown||{};pc=pc.filter(id=>{if(pk.b[id]&&K[id]===pk.b[id]){src.push(id);return false}return true})}
+  LAG.src=src.filter(id=>typeof canEditB!=='function'||canEditB(id)||SYNC.info&&SYNC.info.role==='owner');LAG.pc=pc;LAG.newer=(r.fmt||0)>(r.myFmt||0);LAG.ph=LAG.newer?[]:ph;LAG.r=r;lagBar();try{bridge.syncBeat(APPVER,pc.length?{lag:pc.map(syBName).join(', ')}:{})}catch(e){}}
+function lagBar(){let el=$('lagBar');const pc=UI.edit?[]:LAG.pc,ph=UI.edit?[]:LAG.ph,src=UI.edit?[]:(LAG.src||[]);if(!pc.length&&!ph.length&&!src.length&&!LAG.newer){if(el)el.hidden=true;return}
+  if(!el){el=document.createElement('div');el.id='lagBar';el.className='draftbar lagbar';const t=document.querySelector('.top');if(!t)return;t.appendChild(el)}
+  const r=LAG.r||{remote:{},local:{}};const tm=v=>v?fmtT(v):'없음';const nm=L=>L.map(id=>`${esc(syBName(id))} <small>(폰 ${tm(r.remote[id])} · 이 PC ${tm(r.local[id])})</small>`).join(', ');el.hidden=false;
+  if(pc.length||LAG.newer)el.innerHTML=`<b>이 PC가 최신 자료를 못 받고 있어요${pc.length?': '+nm(pc):''}</b><span class="hint">${LAG.newer?'폰에 더 새 판 프로그램이 올린 자료가 있어요 · 업데이트를 받아 다시 시작해 주세요 · ':''}폰에는 더 새 시간표가 올라가 있어요 · 이 PC에서 나스 폴더가 열리는지 확인해 주세요</span><button class="btn pri" data-act="lagPull">지금 받기</button>`;
+  else if(!ph.length)el.innerHTML=`<b>${src.map(id=>esc(syBName(id))).join(', ')} PC가 나스에 못 올리고 있어요</b><span class="hint">${src.map(id=>`${esc(syBName(id))}: 폰 ${tm(r.remote[id])} 적용본이 나스엔 아직 없어요(나스는 이 PC와 같은 ${tm(r.local[id])})`).join(' · ')} · 그 PC에서 나스 폴더가 열리는지 확인해 주세요 · 이 PC는 정상이에요</span>`;
+  else el.innerHTML=`<b>폰 시간표가 이 PC보다 옛것이에요: ${nm(ph)}</b><span class="hint">선생님 폰에 옛 시간표가 보이고 있어요</span><button class="btn pri" data-act="lagPush">폰에 지금 올리기</button>`}
+setTimeout(()=>lagCheck(),90000);setInterval(()=>lagCheck(),300000);
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-act="lagPull"],[data-act="lagPush"]');if(!b)return;e.stopPropagation();
+  if(b.dataset.act==='lagPull'){toast('받는 중…');try{await syncPull()}catch(_){}await lagCheck(true);toast(LAG.pc.length?'아직 못 받았어요 · 나스 연결을 확인해 주세요':'최신으로 받았어요',4000)}
+  else{toast('올리는 중…');let i=null;try{i=await bridge.ghNow()}catch(_){}await new Promise(r=>setTimeout(r,1500));await lagCheck(true);toast(i&&i.gh&&i.gh.err?'올리지 못했어요: '+i.gh.err:'폰에 올렸어요',4000)}},true);
+function pendBar(){let el=$('pendBar');const L=syOn()?syPend().filter(id=>DB.branches.some(b=>b.id===id)):[];
+  if(!L.length){if(el)el.hidden=true;return}
+  if(!el){el=document.createElement('div');el.id='pendBar';el.className='draftbar pendbar';const t=document.querySelector('.top');if(!t)return;t.appendChild(el)}
+  const nm=L.map(id=>{const b=DB.branches.find(x=>x.id===id);const at=b&&b._sync&&b._sync.at;return esc(syBName(id))+(at?` (${fmtT(at)})`:'')}).join(', ');
+  el.hidden=false;el.innerHTML=`<b>이 PC에만 있는 수정: ${nm}</b><span class="hint">나스에 아직 못 올려서 이 지점은 다른 PC가 고친 것을 받지 못하고 있어요${UI.edit?' · 수정 모드를 끝내면 고를 수 있어요':''}</span>${UI.edit?'':'<button class="btn pri" data-act="pendTheirs">다른 PC 것 받기</button><button class="btn" data-act="pendAsk">어느 쪽 남길지 고르기</button>'}`}
+async function pendTheirs(io){const B_=io||bridge;const L=syPend().slice();if(!L.length||UI.edit)return;
+  const k=Object.assign({},DB.syncKnown||{});L.forEach(id=>delete k[id]);let r;try{r=await B_.syncPull(k,{noLocks:true})}catch(e){r={ok:false}}
+  if(!r||!r.ok){toast('나스에 연결되지 않아 받지 못했어요 · 연결을 확인해 주세요',5000);return}
+  try{await B_.backupNamed(JSON.stringify(DB),'내수정_버림')}catch(e){}
+  const known=DB.syncKnown=DB.syncKnown||{};const got=[];
+  L.forEach(id=>{const c=(r.changed||[]).find(x=>x.id===id&&!x.err&&x.data);if(!c)return;migB(c.data);const i=DB.branches.findIndex(b=>b.id===id);if(i>=0)DB.branches[i]=c.data;else DB.branches.push(c.data);known[id]=c.sha;got.push(id)});
+  /* 나스에 그 지점이 아직 없으면(처음 올리는 지점) 받을 게 없음 → 그대로 둠 */
+  DB.syncPending=syPend().filter(id=>!got.includes(id));SYNC.askedAt=0;await saveNow();render();
+  toast(got.length?`다른 PC 것을 받았어요: ${got.map(syBName).join(', ')} · 이 PC 수정은 백업(내수정_버림)에 남아요`:'나스에 받을 자료가 없어요',5000)}
 function updBanner(v,st){let el=$('updBar');if(!el){el=document.createElement('div');el.id='updBar';el.className='draftbar updbar';document.querySelector('.top').appendChild(el)}
   el.hidden=false;el.innerHTML=`<b>${v?`새 버전 ${esc(v)}을(를) 받았어요`:'새 버전을 받았어요'}</b><span class="hint">프로그램을 다시 시작해야 적용돼요 · 3시간 지나면 안 쓰고 있을 때 저절로 다시 시작해요${st||UI.stale?' · 그 전까지 [적용]과 바로 저장은 막혀요':''}${UI.edit?' · 수정 중인 초안은 그대로 남아요':''}</span><button class="btn pri" data-act="updRestart">지금 다시 시작</button><button class="btn" data-act="updLater">나중에</button>`;fitGrid&&fitGrid()}
 
@@ -6513,7 +6578,7 @@ async function syDevsLoad(){const el=$('syDevs');if(!el||!bridge.syncDevices){if
   box.innerHTML=`<b>연결된 PC</b><span class="hint">각 PC가 켜질 때 여기에 나와요 · [연결 끊기]하면 그 PC는 다음 동기화(2분 안) 때 연동이 꺼지고 키가 지워져요. 시간표 파일은 그 PC에 남아요</span>
     <div class="row sybw"><span class="hint">이 PC의 확인 기록 남기는 곳</span><div class="seg"><button aria-pressed="${!bw.gh}" data-sybw="0">나스</button><button aria-pressed="${!!bw.gh}" data-sybw="1">GitHub</button></div><span class="hint">나스가 기본(GitHub 빌드 안 생김)</span></div>
     ${updStHTML()}
-    ${L.length?`<table class="tbl"><thead><tr><th>이름</th><th>역할</th><th>버전</th><th>마지막 확인</th><th></th></tr></thead><tbody>${L.map(d=>`<tr><td><b>${esc(d.name||'(이름 없음)')}</b>${d.me?' <span class="hint">이 PC</span>':''}</td><td>${d.role==='owner'?'프로그램 관리자':d.role==='viewer'?'열람 전용(원장님)':esc(syBName(d.branch))+(d.role==='staff'?' 행정 선생님':' 관리자')}</td><td class="mono">${esc(d.ver||'')}${d.stale?' <span class="rqw" title="새 버전을 받았지만 다시 시작하지 않았어요 · 그 PC에서 프로그램을 껐다 켜 주세요">· 다시 켜야 함</span>':''}</td><td>${md(d)}</td><td>${d.me?'':`<button class="btn danger" data-syrevoke="${esc(d.dev)}" data-n="${esc(d.name||'')}">연결 끊기</button>`}</td></tr>`).join('')}</tbody></table>`:'<div class="hint">아직 목록에 나온 PC가 없어요 · 이번 업데이트를 받은 PC부터 보여요</div>'}`}
+    ${L.length?`<table class="tbl"><thead><tr><th>이름</th><th>역할</th><th>버전</th><th>마지막 확인</th><th></th></tr></thead><tbody>${L.map(d=>`<tr><td><b>${esc(d.name||'(이름 없음)')}</b>${d.me?' <span class="hint">이 PC</span>':''}</td><td>${d.role==='owner'?'프로그램 관리자':d.role==='viewer'?'열람 전용(원장님)':esc(syBName(d.branch))+(d.role==='staff'?' 행정 선생님':' 관리자')}</td><td class="mono">${esc(d.ver||'')}${d.stale?' <span class="rqw" title="새 버전을 받았지만 다시 시작하지 않았어요 · 그 PC에서 프로그램을 껐다 켜 주세요">· 다시 켜야 함</span>':''}${d.lag?` <span class="rqw" title="폰에 올라간 시간표보다 이 PC 자료가 옛것 · 그 PC의 나스 연결을 확인해 주세요">· 최신 못 받음(${esc(d.lag)})</span>`:''}</td><td>${md(d)}</td><td>${d.me?'':`<button class="btn danger" data-syrevoke="${esc(d.dev)}" data-n="${esc(d.name||'')}">연결 끊기</button>`}</td></tr>`).join('')}</tbody></table>`:'<div class="hint">아직 목록에 나온 PC가 없어요 · 이번 업데이트를 받은 PC부터 보여요</div>'}`}
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-sybw]');if(!b||!bridge.syncBeatWhere)return;await bridge.syncBeatWhere(b.dataset.sybw==='1');try{bridge.syncBeat&&bridge.syncBeat(APPVER)}catch(_){}toast(b.dataset.sybw==='1'?'이 PC 확인 기록은 GitHub에 남겨요':'이 PC 확인 기록은 나스에 남겨요');syDevsLoad()});
 async function syRevokeGo(btn){if(!armed(btn,'rv'+btn.dataset.syrevoke,'한 번 더 누르면 끊어요'))return;btn.disabled=true;const r=await bridge.syncRevoke(btn.dataset.syrevoke);
   if(!r.ok){btn.disabled=false;toast('끊지 못했어요 · '+(r.err||''),4000);return}toast(`${btn.dataset.n||'그 PC'}의 연결을 끊었어요 · 그 PC가 켜져 있으면 2분 안에 연동이 꺼져요`,5000);syDevsLoad()}
@@ -6715,30 +6780,37 @@ function ntSave(del){const o=JSON.parse($('modal').dataset.nt||'{}');const k=ntK
 /* ===== 예정 시간표 — b.sched={ver,from,pub}: from(YYYY-MM-DD)이 되면 그 버전이 '지금 시간표'(b.current)로 바뀜
    선생님 화면은 view.json의 next로 날짜가 되면 스스로 바꿔 보여 주고(PC가 꺼져 있어도), PC는 켜져 있으면 데이터도 바꿔 둠(schedTick).
    pub=true면 선생님 브라우저에서 날짜 전에도 '예정 시간표 미리 보기'가 보임 ===== */
-function schedBar(){const el=$('vvBar');if(!el)return;const b=B(),v=V();const sc=b.sched&&b.sched.ver===v.id;
+/* 4.31.0 예정 시간표 여러 개(날짜별로 차례로) — b.scheds=[{ver,from,pub}] 날짜순 · b.sched는 늘 가장 가까운 것(예전 코드·옛 판 PC와 맞물림)
+   schedL(b): 둘을 합쳐 날짜순 목록(지금 시간표·없는 버전·날짜 없는 것 뺌) · schedPut: 목록을 저장하며 b.sched도 맞춤 */
+function schedL(b){if(!b)return [];const vs=new Set((b.versions||[]).map(v=>v.id));const m=new Map();(Array.isArray(b.scheds)?b.scheds:[]).forEach(x=>{if(x&&x.ver)m.set(x.ver,x)});if(b.sched&&b.sched.ver)m.set(b.sched.ver,b.sched);
+  return [...m.values()].filter(x=>vs.has(x.ver)&&x.ver!==b.current&&/^\d{4}-\d{2}-\d{2}$/.test(x.from||'')).sort((a,c)=>a.from<c.from?-1:a.from>c.from?1:0)}
+function schedOf(b,vid){return schedL(b).find(x=>x.ver===vid)||null}
+function schedPut(b,L){L=(L||[]).filter(x=>x&&x.ver).map(x=>({ver:x.ver,from:x.from,pub:!!x.pub})).sort((a,c)=>a.from<c.from?-1:a.from>c.from?1:0);if(L.length){b.sched=Object.assign({},L[0]);if(L.length>1)b.scheds=L;else delete b.scheds}else{delete b.sched;delete b.scheds}}
+function schedBar(){const el=$('vvBar');if(!el)return;const b=B(),v=V();const sc0=schedOf(b,v.id);const sc=!!sc0;
   if(v.id===b.current){el.hidden=true;return}el.hidden=false;
-  el.innerHTML=`<b>${esc(v.name)} ${sc?`· 예정 (${ntMd(b.sched.from)}부터)`:'· 보관함'}을 보는 중</b><span class="hint">이 PC에서만 보여요 · 선생님들께는 지금 시간표(${esc((b.versions.find(x=>x.id===b.current)||{}).name||'')})가 그대로 보여요${sc&&b.sched.pub?' · 예정 미리 보기는 공개 중':''}</span><button class="btn" data-vdiff="${v.id}">바뀌는 점</button>${sc?'':`<button class="btn" data-vsched="${v.id}">예정으로 정하기</button>`}<button class="btn pri" data-act="vvBack">지금 시간표로 돌아가기</button>`}
-function schedDlg(vid){const b=B(),v=b.versions.find(x=>x.id===vid);if(!v)return;const sc=b.sched&&b.sched.ver===vid?b.sched:null;
+  el.innerHTML=`<b>${esc(v.name)} ${sc?`· 예정 (${ntMd(sc0.from)}부터)`:'· 보관함'}을 보는 중</b><span class="hint">이 PC에서만 보여요 · 선생님들께는 지금 시간표(${esc((b.versions.find(x=>x.id===b.current)||{}).name||'')})가 그대로 보여요${sc&&sc0.pub?' · 예정 미리 보기는 공개 중':''}</span><button class="btn" data-vdiff="${v.id}">바뀌는 점</button>${sc?'':`<button class="btn" data-vsched="${v.id}">예정으로 정하기</button>`}<button class="btn pri" data-act="vvBack">지금 시간표로 돌아가기</button>`}
+function schedDlg(vid){const b=B(),v=b.versions.find(x=>x.id===vid);if(!v)return;const sc=schedOf(b,vid);const oth=schedL(b).filter(x=>x.ver!==vid);
   const d=new Date(),def=sc?sc.from:ntYmd(new Date(d.getFullYear(),d.getMonth()+1,1));
   $('modal').hidden=false;$('modal').innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="scT" style="width:min(520px,100%)"><h2 id="scT">예정 시간표 · ${esc(v.name)}</h2>
     <div class="hint" style="margin:-4px 0 12px">정한 날짜가 되면 이 시간표가 <b>지금 시간표</b>로 바뀌어요. 선생님 화면도 그날부터 저절로 바뀌어요(PC가 꺼져 있어도).</div>
     <div class="row"><label for="scFrom">시작 날짜</label><input type="date" id="scFrom" value="${esc(def)}" min="${ntToday()}"></div>
-    <div class="row"><label class="chk"><input type="checkbox" id="scPub" ${sc&&sc.pub?'checked':''}> 선생님들께 미리 보여 주기 (공개)</label><span class="hint">켜면 브라우저 시간표에 '예정 시간표 미리 보기'가 생겨요</span></div>
-    ${b.sched&&b.sched.ver!==vid?`<div class="box warn"><span>다른 시간표(${esc((b.versions.find(x=>x.id===b.sched.ver)||{}).name||'')})이 예정으로 잡혀 있어요 · 저장하면 이 시간표로 바뀌어요</span></div>`:''}
+    <div class="row"><label class="chk" style="white-space:nowrap;width:auto;flex:none"><input type="checkbox" id="scPub" ${sc&&sc.pub?'checked':''}> 선생님들께 미리 보여 주기 (공개)</label></div><div class="hint" style="margin:-6px 0 10px">켜면 선생님 폰 시간표에 '예정 시간표 미리 보기'가 생겨요</div>
+    ${oth.length?`<div class="box"><span>다른 예정 시간표: ${oth.map(x=>`<b>${esc((b.versions.find(q=>q.id===x.ver)||{}).name||'')}</b> ${esc(ntMd(x.from))}부터${x.pub?' (공개)':''}`).join(' · ')}<br>예정은 여러 개 잡을 수 있어요 · 날짜가 되면 차례로 지금 시간표가 돼요 (날짜는 서로 달라야 해요)</span></div>`:''}
     <div class="row" style="justify-content:flex-end;margin-top:12px">${sc?'<button class="btn danger" data-act="schedDel" style="margin-right:auto">예정 취소</button>':''}<button class="btn" data-act="closeModal">취소</button><button class="btn pri" data-act="schedSave">저장</button></div></div>`;
   $('modal').dataset.sc=vid}
 function schedSave(del){const vid=$('modal').dataset.sc;const from=($('scFrom')||{}).value||'';const pub=!!($('scPub')||{}).checked;
   if(!del&&!/^\d{4}-\d{2}-\d{2}$/.test(from)){toast('시작 날짜를 골라 주세요');return}
   if(!del&&from<=ntToday()){toast('내일 이후 날짜로 골라 주세요 · 오늘 바로 바꾸려면 [지금 시간표로]를 눌러요',4500);return}
+  if(!del){const cl=schedL(B()).find(x=>x.ver!==vid&&x.from===from);if(cl){toast(`${ntMd(from)}엔 이미 '${(B().versions.find(q=>q.id===cl.ver)||{}).name||''}'이(가) 예정돼 있어요 · 다른 날짜로 골라 주세요`,4500);return}}
   $('modal').hidden=true;const v=B().versions.find(x=>x.id===vid);
-  commit(()=>{const b=B();if(del)delete b.sched;else b.sched={ver:vid,from,pub}},del?'예정을 취소했어요':`'${v?v.name:''}'을(를) ${ntMd(from)}부터 지금 시간표로 바꾸게 정했어요${pub?' · 선생님들께 미리 보기 공개':''} · [적용]하면 반영돼요`)}
+  commit(()=>{const b=B();const L=schedL(b).filter(x=>x.ver!==vid);if(!del)L.push({ver:vid,from,pub});schedPut(b,L)},del?'예정을 취소했어요':`'${v?v.name:''}'을(를) ${ntMd(from)}부터 지금 시간표로 바꾸게 정했어요${pub?' · 선생님들께 미리 보기 공개':''} · [적용]하면 반영돼요`)}
 /* 날짜가 된 예정 시간표를 실제로 바꿔 둠 — 내가 고칠 수 있는 지점만, 수정 중이 아닐 때 */
 let schedBusy=false;
-async function schedTick(){if(schedBusy||typeof UI==='undefined'||UI.edit||UI.peek)return;const due=DB.branches.filter(b=>b.sched&&b.sched.from<=ntToday()&&b.versions.some(v=>v.id===b.sched.ver)&&(typeof canEditB!=='function'||canEditB(b.id)));if(!due.length)return;schedBusy=true;
-  try{for(const b of due){if(typeof syOn==='function'&&syOn()){try{await syncPull({silent:true})}catch(e){}const bb=DB.branches.find(x=>x.id===b.id);if(!bb||!bb.sched||bb.sched.from>ntToday())continue;const l=await bridge.syncLock(b.id);if(!l.ok)continue;SYNC.mine.add(b.id)}
-      const bb=DB.branches.find(x=>x.id===b.id);const old=JSON.stringify(DB.branches);const nv=bb.versions.find(v=>v.id===bb.sched.ver);
+async function schedTick(){if(schedBusy||typeof UI==='undefined'||UI.edit||UI.peek)return;const due=DB.branches.filter(b=>schedL(b).some(x=>x.from<=ntToday())&&(typeof canEditB!=='function'||canEditB(b.id)));if(!due.length)return;schedBusy=true;
+  try{for(const b of due){if(typeof syOn==='function'&&syOn()){try{await syncPull({silent:true})}catch(e){}const bb=DB.branches.find(x=>x.id===b.id);if(!bb||!schedL(bb).some(x=>x.from<=ntToday()))continue;const l=await bridge.syncLock(b.id);if(!l.ok)continue;SYNC.mine.add(b.id)}
+      const bb=DB.branches.find(x=>x.id===b.id);const old=JSON.stringify(DB.branches);const SL=schedL(bb);const dueL=SL.filter(x=>x.from<=ntToday());if(!dueL.length)continue;const go=dueL[dueL.length-1];const nv=bb.versions.find(v=>v.id===go.ver); /* 날짜가 지난 게 여럿이면(PC가 꺼져 있던 사이) 가장 늦은 것 */
       HIST.unshift({id:uid('h'),at:new Date().toISOString(),snap:old});if(HIST.length>200)HIST.length=200;histSave();
-      bb.current=bb.sched.ver;delete bb.sched;if(UI.vv)delete UI.vv[bb.id];DB.updated=new Date().toISOString();await saveNow();if(typeof syOn==='function'&&syOn())await syncAfterApply();
+      bb.current=go.ver;schedPut(bb,SL.filter(x=>x.from>ntToday()&&x.ver!==go.ver));if(UI.vv)delete UI.vv[bb.id];DB.updated=new Date().toISOString();await saveNow();if(typeof syOn==='function'&&syOn())await syncAfterApply();
       toast(`${bb.name} · 예정 시간표(${nv?nv.name:''})로 바뀌었어요`,5000)}
     render()}finally{schedBusy=false}}
 setTimeout(()=>{try{schedTick()}catch(e){}},8000);setInterval(()=>{if(!document.hidden)try{schedTick()}catch(e){}},30*60*1000);
@@ -6959,9 +7031,9 @@ async function examSave(){const f=$('exFrom').value,t=$('exTo').value,fh=($('exF
 async function examAutoSet(on){if(B().examAuto!==false===on)return;await quickChange(()=>{const b=B();if(on)delete b.examAuto;else b.examAuto=false},on?'시험 기간을 학교 정보에서 자동으로 잡아요':'시험 기간을 직접 입력해요')}
 
 /* ===== 강사 관리 (예전 설정의 '강사와 휴무 요일' + 선생님 연락처 + 한눈에 보는 숫자) ===== */
-function viewTeachers(){const b=B(),v=V(),sch=b.sched&&b.versions.find(x=>x.id===b.sched.ver);const td=todayStr(),wk=dPlus(td,7);const dn=['일','월','화','수','목','금','토'][new Date().getDay()];
+function viewTeachers(){const b=B(),v=V(),schL=schedL(b).map(x=>b.versions.find(q=>q.id===x.ver)).filter(Boolean),sch=schL[0];const td=todayStr(),wk=dPlus(td,7);const dn=['일','월','화','수','목','금','토'][new Date().getDay()];
   const inV=(x,t)=>!!x&&(x.sessions.some(o=>o.t===t)||x.classes.some(c=>(c.members[t]||[]).length));
-  const used=t=>inV(v,t)||inV(sch,t)||(b.specials||[]).some(x=>x.t===t);const usedOld=t=>!used(t)&&b.versions.some(x=>x!==v&&x!==sch&&inV(x,t));
+  const used=t=>inV(v,t)||schL.some(q=>inV(q,t))||(b.specials||[]).some(x=>x.t===t);const usedOld=t=>!used(t)&&b.versions.some(x=>x!==v&&!schL.includes(x)&&inV(x,t));
   const ed=!(typeof syOn==='function'&&syOn())||canEditB(b.id);const E=UI.edit;
   const rq=t=>(typeof RQS!=='undefined'&&RQS.list||[]).filter(x=>!x.bad&&x.br===b.id&&x.t===t).length;
   const nt=t=>(b.notes||[]).filter(n=>n.t===t&&(!n.until||n.until>=td)).length;
@@ -7031,9 +7103,15 @@ const r1=x=>Math.round(x*10)/10;
 /* 4.27.6 환산 = 학생별 총 타임 대비(부원장님): 학생마다 주당 듣는 타임을 다 더하고, 선생님 몫 = 그 학생과 하는 타임 ÷ 학생 총 타임 → 학생 1명은 전체에서 정확히 1명
    ('+'반·2+1·3+1 같은 규칙 없이 타임만으로) · 환산치 = 반마다 학생 한 명당 (그 선생님과 2타임 이상이면 1 · 1타임이면 0.5) × 학년 가중치 ÷ 10 — 나눠 맡아도 나누지 않음(2+2면 둘 다 1, 3+1이면 1과 0.5), 같은 학생을 두 반에서 가르치면 반마다 따로 · 가중치는 실적 통계 창에서 관리자가 바꿈(모든 지점 b.stw) */
 const STW_DEF={'고3':11,'고2':10,'고1':9,'중3':8,'기타':7};
-function stW(b){const o=Object.assign({},STW_DEF,(b&&b.stw)||((DB.branches||[]).find(x=>x.stw)||{}).stw||{});return g=>(o[g]!=null?+o[g]:+o['기타'])/10}
+/* 4.30.9 중2·중1 칸(비우면 '그 아래') · 선생님별 가중치(stwT[이름] — 상원쌤처럼 따로 쓰는 분, 빈 칸은 공통 값) · 모든 지점에 같은 값 */
+const STW_KEYS=[['고3','고3'],['고2','고2'],['고1','고1'],['중3','중3'],['중2','중2'],['중1','중1'],['기타','그 아래']];
+function stWT(){return ((DB.branches||[]).find(x=>x.stwT)||{}).stwT||{}}
+function stW(b){const o=Object.assign({},STW_DEF,(b&&b.stw)||((DB.branches||[]).find(x=>x.stw)||{}).stw||{});const TW=stWT();
+  const base=g=>o[g]!=null&&o[g]!==''?+o[g]:+o['기타'];return (g,tn)=>{const p=tn&&TW[tn];if(p){if(p[g]!=null&&p[g]!=='')return +p[g]/10;if(!(g in o)&&p['기타']!=null&&p['기타']!=='')return +p['기타']/10}return base(g)/10}}
 function stWObj(){return Object.assign({},STW_DEF,((DB.branches||[]).find(x=>x.stw)||{}).stw||{})}
-function stSnap(b){const v=(b.versions||[]).find(x=>x.id===b.current)||(b.versions||[])[0]||{classes:[],sessions:[]};const S={};(b.students||[]).forEach(s=>S[s.id]=s);
+/* 4.30.9 opt.vid = 다른 시간표(가안)로 셈 · opt.up = 학년 한 칸 올려서(다음 학년도 가안) */
+const ST_UP={'초1':'초2','초2':'초3','초3':'초4','초4':'초5','초5':'초6','초6':'중1','중1':'중2','중2':'중3','중3':'고1','고1':'고2','고2':'고3'};
+function stSnap(b,opt){opt=(opt&&typeof opt==='object')?opt:{};const vid=opt.vid||b.current;const v=(b.versions||[]).find(x=>x.id===vid)||(b.versions||[])[0]||{classes:[],sessions:[]};const S={};(b.students||[]).forEach(s=>S[s.id]=opt.up&&ST_UP[s.grade]?Object.assign({},s,{grade:ST_UP[s.grade]}):s);
   const tally=ids=>{const r={on:0,away:0,pre:0,out:0,g:{}};ids.forEach(id=>{const s=S[id];const k=stK(s);r[k]++;if(k==='on'){const g=s.grade||'미정';r.g[g]=(r.g[g]||0)+1}});return r};
   const ses=v.sessions||[];const mt={};ses.forEach(o=>{const k=o.cls+'|'+o.t;mt[k]=(mt[k]||0)+1});const tm=(c,t)=>mt[c+'|'+t]||0;
   const ct={};// 반·학생마다 그 반 주당 타임(그 학생이 명단에 있는 선생님들 합)
@@ -7041,10 +7119,10 @@ function stSnap(b){const v=(b.versions||[]).find(x=>x.id===b.current)||(b.versio
   const ns={},aIds={};const cById={};(v.classes||[]).forEach(c=>cById[c.id]=c);
   ses.forEach(o=>{const c=cById[o.cls];if(!c)return;let m=(c.members||{})[o.t]||[];if(o.x&&o.x.length)m=m.filter(id=>!o.x.includes(id));if(o.a&&o.a.length){m=m.concat(o.a);o.a.forEach(id=>{const k=o.cls+'|'+o.t;(aIds[k]=aIds[k]||new Set()).add(id)})}
     new Set(m).forEach(id=>{const k=o.cls+'|'+o.t+'|'+id;ns[k]=(ns[k]||0)+1;const k2=o.cls+'|'+id;ct[k2]=(ct[k2]||0)+1})});
-  const stT={};Object.entries(ns).forEach(([k,n])=>{const id=k.split('|')[2];stT[id]=(stT[id]||0)+n});const W=stW(b);let fwAll=0;
+  const stT={};Object.entries(ns).forEach(([k,n])=>{const id=k.split('|')[2];stT[id]=(stT[id]||0)+n});const W0=stW(b);let fwAll=0;
   const T=[];const allIds=new Set();
   const TG={gf:{},gx:{},gw:{}};const gadd=(o,g,v)=>{o[g]=(o[g]||0)+v};
-  (b.teachers||[]).forEach(t=>{const ids=new Set(),cls=[];let f=0,x=0,wk=0,fw=0;const gf={},gx={},gw={};
+  (b.teachers||[]).forEach(t=>{const W=g=>W0(g,tnm(t.name));const ids=new Set(),cls=[];let f=0,x=0,wk=0,fw=0;const gf={},gx={},gw={};
     (v.classes||[]).forEach(c=>{const m=[...new Set(((c.members||{})[t.id]||[]).concat([...(aIds[c.id+'|'+t.id]||[])]).filter(id=>S[id]))];const n=tm(c.id,t.id);if(!m.length&&!n)return;
       const parts=Object.keys(c.members||{}).concat(ses.filter(o=>o.cls===c.id).map(o=>o.t)).filter((q,i,a)=>a.indexOf(q)===i).map(q=>tm(c.id,q)).filter(Boolean).sort((p,q)=>q-p);
       m.forEach(id=>{ids.add(id);allIds.add(id)});const ty=tally(m);let cf=0,cx=0,cw=0;m.forEach(id=>{const q=stT[id];const n1=ns[c.id+'|'+t.id+'|'+id]||0;if(stK(S[id])==='on'&&n1&&q){const g=S[id].grade||'미정';const sh=n1/q,w=(n1>=2?1:0.5)*W(g);cf+=sh;cw+=w;cx+=n1;gadd(gf,g,sh);gadd(gx,g,n1);gadd(gw,g,w);gadd(TG.gf,g,sh);gadd(TG.gx,g,n1);gadd(TG.gw,g,w)}});
@@ -7088,17 +7166,20 @@ const STM={on:['재원','명'],f:['환산','명'],fw:['환산치',''],x:['학생
 const fN=v=>v==null?'·':Number.isInteger(v)?String(v):v.toFixed(1);
 function viewStats(){const {b,own,can,all,brs}=stScope();
   const seg=own&&DB.branches.length>1?`<span class="seg" role="group" aria-label="범위"><button data-act="stOne" aria-pressed="${!all}">${esc(b.name)}</button><button data-act="stAll" aria-pressed="${all}">전 지점 합계</button></span>`:'';
-  const head=`<div class="card-h"><h2>통계 · ${all?'전 지점':esc(b.name)}</h2><span class="hint">지금 시간표 기준 · 재원만 셈(휴원·예정은 따로)</span><span class="sp"></span>${seg}${can?'<button class="btn" data-act="stXlsx">엑셀로 저장</button>':''}</div>`;
+  const SV=stVsel(b,all);
+  const head=`<div class="card-h"><h2>통계 · ${all?'전 지점':esc(b.name)}</h2><span class="hint">${all?'지금 시간표 기준 · ':''}재원만 셈(휴원·예정은 따로)</span>${SV.html}<span class="sp"></span>${seg}${can?'<button class="btn" data-act="stXlsx">엑셀로 저장</button>':''}</div>`;
   if(!can)return head+`<div class="sec"><div class="empty-note">통계는 내 지점만 볼 수 있어요 · 위에서 내 지점(${esc(typeof syBName==='function'?syBName(myBr()):'')})을 골라 주세요</div></div>`;
-  const S=all?stMerge(brs.map(stSnap)):stSnap(b);const T=S.T.sort((x,y)=>y.f-x.f||y.on-x.on||x.name.localeCompare(y.name));
+  const S=all?stMerge(brs.map(b=>stSnap(b))):stSnap(b,{vid:SV.vid,up:SV.up});const T=S.T.sort((x,y)=>y.f-x.f||y.on-x.on||x.name.localeCompare(y.name));
+  const S0=SV.ga?stSnap(b):null;const F0=S0?Object.fromEntries(S0.T.map(t=>[t.k,t.fw])):null;
+  const dF=(now,v)=>{if(!S0)return '';const d=r1(v-(now||0));return `<small class="stdf" title="지금 시간표 환산치">지금 ${fN(now||0)} · <em class="${d>0?'up':d<0?'dn':''}">${d>0?'+':''}${fN(d)}</em></small>`};
   const gs0=stGr(Object.assign({},S.tot.g,S.tot.gx||{},...T.map(t=>t.g)));const gm0=['on','f','w','x'].includes(UI.stG)?UI.stG:'on';
   {const so=stSortGet();const GV0=o=>gm0==='f'?o.gf||{}:gm0==='w'?o.gw||{}:gm0==='x'?o.gx||{}:o.g;const val=t=>so.k==='name'?t.name:so.k.startsWith('g:')?(GV0(t)[so.k.slice(2)]||0):so.k==='cls'?t.cls.length:(t[so.k]||0);
    if(!(so.k==='f'&&so.d<0))T.sort((x,y)=>{const a=val(x),c=val(y);const r=typeof a==='string'?a.localeCompare(c,'ko'):a-c;return (so.d*r)||y.f-x.f||x.name.localeCompare(y.name)})}
   const gs=stGr(Object.assign({},S.tot.g,S.tot.gx||{},...T.map(t=>t.g)));const mx=Math.max(1,...T.map(t=>t.f));const gm=['on','f','w','x'].includes(UI.stG)?UI.stG:'on';const GV=o=>gm==='f'?o.gf||{}:gm==='w'?o.gw||{}:gm==='x'?o.gx||{}:o.g;const gc=(o,g)=>{const v=GV(o)[g];return v?`<td>${fN(gm==='f'||gm==='w'?r1(v):v)}</td>`:'<td class="z">·</td>'};
   const kpi=`<div class="stk"><div><b>${S.tot.on}</b><span>재원 학생</span></div><div><b>${S.tot.away}</b><span>휴원</span></div><div><b>${S.tot.pre}</b><span>입학 예정</span></div><div><b>${S.tot.x}</b><span>학생×타임 (주)</span></div><div><b>${T.length}</b><span>강사</span></div><div><b>${S.tot.nc}</b><span>반</span></div>${S.sp.n?`<div><b>${S.sp.on}</b><span>특강 학생 · ${S.sp.n}개</span></div>`:''}${(()=>{const ym=ymKST();const o=brs.reduce((a,x)=>a+x.students.filter(s=>s.status==='퇴원'&&(s.out||'').startsWith(ym)).length,0);const q=brs.reduce((a,x)=>a+(x.inq||[]).filter(i=>(i.reg||i.at||'').startsWith(ym)).length,0);return `<div><b>${o}</b><span>이번 달 퇴원</span></div><div><b>${q}</b><span>이번 달 입학 문의</span></div>`})()}</div>`;
   const tbl=`<div class="sec"><h3>강사별 실적 <span class="hint">재원 = 반 명단 사람 수 · <b>환산</b> = 학생마다 (나와 하는 타임 ÷ 그 학생 주당 총 타임)의 합 — 학생 1명은 모든 선생님 몫을 더하면 1명 · <b>환산치</b> = 반마다 학생 한 명당 내가 2타임 이상이면 1 · 1타임이면 0.5(나눠 맡아도 안 나눔) × 학년 가중치(고2 = 1) · <b>학생×타임</b> = 주당 (내 타임 × 학생) 합 · 학년 칸은 오른쪽에서 고른 기준</span><span class="seg sm" role="group" aria-label="학년 칸 기준" title="학년 칸에 무엇을 보여 줄지">${[['on','학년별 재원'],['f','학년별 환산'],['w','학년별 환산치'],['x','학년별 학생×타임']].map(([k,l])=>`<button data-stg="${k}" aria-pressed="${k===gm}">${l}</button>`).join('')}</span></h3><div class="stw"><table class="tbl sttbl"><thead><tr>${stTh('name','강사','l')}${gs.map(g=>stTh('g:'+g,esc(g),'')).join('')}${stTh('on','재원','tt')}${stTh('f','환산','tt')}${stTh('fw','환산치','tt')}${stTh('x','학생×타임','tt')}${stTh('wk','주당 타임','')}${stTh('away','휴원','')}${stTh('pre','예정','')}${stTh('cls','반','')}</tr></thead><tbody>
-    ${T.map(t=>`<tr><td class="l"><b>${esc(t.name)}</b>${all&&t.brs.length?`<small>${t.brs.map(esc).join('·')}</small>`:''}</td>${gs.map(g=>gc(t,g)).join('')}<td class="tt">${t.on}</td><td class="tt"><span class="stbar"><i style="width:${Math.max(4,Math.round(t.f/mx*100))}%"></i></span><span class="stn">${fN(t.f)}</span></td><td class="tt"><b>${fN(t.fw)}</b></td><td class="tt">${t.x}</td><td>${t.wk}</td><td class="${t.away?'':'z'}">${t.away||'·'}</td><td class="${t.pre?'':'z'}">${t.pre||'·'}</td><td>${t.cls.length}</td></tr>`).join('')||`<tr><td colspan="${gs.length+9}" class="hint">반에 들어간 학생이 없어요</td></tr>`}
-    </tbody><tfoot><tr><td class="l">합계</td>${gs.map(g=>gc(S.tot,g)).join('')}<td class="tt" title="중복 없이 센 학생 수">${S.tot.on}</td><td class="tt">${fN(S.tot.f)}</td><td class="tt"><b>${fN(S.tot.fw)}</b></td><td class="tt">${S.tot.x}</td><td>${S.tot.wk}</td><td>${S.tot.away||'·'}</td><td>${S.tot.pre||'·'}</td><td>${S.tot.nc}</td></tr></tfoot></table></div><div class="hint">합계의 재원은 중복 없이 센 학생 수예요 · 환산 합계는 시간표에 수업이 있는 재원 학생 수(한 명은 1명)예요.</div>${stWHTML(own)}</div>`;
+    ${T.map(t=>`<tr><td class="l"><b>${esc(t.name)}</b>${all&&t.brs.length?`<small>${t.brs.map(esc).join('·')}</small>`:''}</td>${gs.map(g=>gc(t,g)).join('')}<td class="tt">${t.on}</td><td class="tt"><span class="stbar"><i style="width:${Math.max(4,Math.round(t.f/mx*100))}%"></i></span><span class="stn">${fN(t.f)}</span></td><td class="tt"><b>${fN(t.fw)}</b>${dF(F0&&F0[t.k],t.fw)}</td><td class="tt">${t.x}</td><td>${t.wk}</td><td class="${t.away?'':'z'}">${t.away||'·'}</td><td class="${t.pre?'':'z'}">${t.pre||'·'}</td><td>${t.cls.length}</td></tr>`).join('')||`<tr><td colspan="${gs.length+9}" class="hint">반에 들어간 학생이 없어요</td></tr>`}
+    </tbody><tfoot><tr><td class="l">합계</td>${gs.map(g=>gc(S.tot,g)).join('')}<td class="tt" title="중복 없이 센 학생 수">${S.tot.on}</td><td class="tt">${fN(S.tot.f)}</td><td class="tt"><b>${fN(S.tot.fw)}</b>${S0?dF(S0.tot.fw,S.tot.fw):''}</td><td class="tt">${S.tot.x}</td><td>${S.tot.wk}</td><td>${S.tot.away||'·'}</td><td>${S.tot.pre||'·'}</td><td>${S.tot.nc}</td></tr></tfoot></table></div><div class="hint">합계의 재원은 중복 없이 센 학생 수예요 · 환산 합계는 시간표에 수업이 있는 재원 학생 수(한 명은 1명)예요.</div>${stWHTML(own,T)}</div>`;
   const cls=`<div class="sec"><h3>강사별 반 목록 <span class="hint">구조 = 반 전체 주당 타임을 선생님별로(3+2 등) · 진한 숫자가 내 타임</span></h3><div class="stcl">${T.map(t=>`<div class="stc"><div class="stch"><b>${esc(t.name)}</b><span>재원 ${t.on} · 환산 ${fN(t.f)} · 주 ${t.wk}타임</span></div>${t.cls.slice().sort((a,c)=>c.my-a.my||c.on-a.on).map(c=>`<div class="stcr"><span class="n">${all?`<small>${esc(c.br)}</small> `:''}${esc(c.n)}<em class="sps">${stSp(c)}</em></span><span class="g">${esc(stGtxt(c.g))||'—'}</span><span class="c">${c.on}${c.away||c.pre?`<small>${c.away?` 휴${c.away}`:''}${c.pre?` 예${c.pre}`:''}</small>`:''}</span></div>`).join('')}</div>`).join('')}</div></div>`;
   const SP=S.sp.T.sort((x,y)=>y.x-x.x);
   const sp=`<div class="sec"><h3>특강 <span class="hint">정규 실적과 따로 · 끝나지 않은 특강만 · 주당 타임 = 요일 수</span></h3>${SP.length?`<div class="stw"><table class="tbl sttbl"><thead><tr><th class="l">강사</th><th class="l">특강</th><th class="tt">재원</th><th class="tt">학생×타임</th><th>주당 타임</th></tr></thead><tbody>
@@ -7113,10 +7194,24 @@ function viewStats(){const {b,own,can,all,brs}=stScope();
   const ntw=S.nt.length?`<div class="stnt"><b>시간표에 타임이 없는 반 ${S.nt.length}개</b><span>명단은 있는데 그 선생님 수업이 시간표에 없어서 환산·학생×타임이 0으로 잡혀요 · 시간표에 넣으면 바로 반영돼요</span><div>${S.nt.map(x=>`<i>${all?esc(x.br)+' · ':''}${esc(x.n)}${x.t?' · '+esc(x.t)+'T':''}</i>`).join('')}</div></div>`:'';
   return head+ntw+kpi+tbl+cls+sp+cnStatsHTML(brs)+mon}
 /* 4.27.6 학년 가중치(환산치) — 관리자만 바꿈 · 모든 지점에 같은 값 */
-function stWHTML(own){const o=stWObj();const L=[['고3','고3'],['고2','고2'],['고1','고1'],['중3','중3'],['기타','그 아래']];
-  return `<div class="stwt"><span class="hint">학년 가중치 <small>(고2 = 1명)</small></span>${L.map(([k,l])=>own&&!(typeof isViewer==='function'&&isViewer())?`<label>${l}<input type="number" min="0" max="99" step="1" data-stw="${k}" value="${o[k]}"></label>`:`<span>${l} <b>${o[k]}</b></span>`).join('')}${own?'<span class="hint">바꾸면 바로 저장돼요</span>':''}</div>`}
-document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.dataset||t.dataset.stw===undefined)return;const v=Math.max(0,Math.min(99,Math.round(+t.value||0)));const k=t.dataset.stw;const o=stWObj();o[k]=v;
-  await quickChange(()=>{DB.branches.forEach(b=>{b.stw=Object.assign({},o)})},`학년 가중치를 바꿨어요 (${k==='기타'?'그 아래':k} ${v})`,DB.branches.map(b=>b.id));render()});
+function stWHTML(own,T){const o=stWObj();const ed=own&&!(typeof isViewer==='function'&&isViewer());const v=k=>o[k]!=null&&o[k]!==''?o[k]:'';
+  const com=`<div class="stwt"><span class="hint">학년 가중치 <small>(고2 = 10이 1명)</small></span>${STW_KEYS.map(([k,l])=>ed?`<label>${l}<input type="number" min="0" max="99" step="0.5" data-stw="${k}" value="${v(k)}"${k!=='기타'&&v(k)===''?` placeholder="${o['기타']}"`:''}></label>`:`<span>${l} <b>${v(k)===''?o['기타']:v(k)}</b></span>`).join('')}${ed?'<span class="hint">바꾸면 바로 저장돼요 · 중2·중1을 비우면 그 아래 값</span>':''}</div>`;
+  if(!ed)return com;const TW=stWT();const names=[...new Set((T||[]).map(t=>t.name))];const nT=names.filter(n=>TW[tnm(n)]&&Object.values(TW[tnm(n)]).some(x=>x!==''&&x!=null)).length;
+  return com+`<details class="stwtd"${UI.stwOpen?' open':''}><summary>선생님별 가중치${nT?` <b>${nT}명 따로</b>`:''} <span class="hint">비운 칸은 위 공통 값 · 관리자만 보여요</span></summary><div class="stwtl">${names.map(n=>{const p=TW[tnm(n)]||{};return `<div class="stwtr"><b>${esc(n)}</b>${STW_KEYS.map(([k,l])=>`<label>${l}<input type="number" min="0" max="99" step="0.5" data-stwt="${esc(tnm(n))}|${k}" value="${p[k]!=null?p[k]:''}" placeholder="${v(k)===''?o['기타']:v(k)}"></label>`).join('')}</div>`}).join('')}</div></details>`}
+/* 4.30.9 통계 기준 시간표 고르기(가안도) · 학년 한 칸 올리기: 적용일이 내년 이후인 가안은 자동으로 켬, 스위치로 바꿈 */
+function stVsel(b,all){if(all||!b)return {html:'',vid:b&&b.current,up:false,ga:false};UI.stV=UI.stV||{};UI.stUp=UI.stUp||{};
+  const L=(b.versions||[]).filter(x=>!x.trash);let vid=UI.stV[b.id];if(!L.some(x=>x.id===vid))vid=b.current;const ga=vid!==b.current;
+  const sc=(schedOf(b,vid)||{}).from||'';const auto=ga&&!!sc&&sc.slice(0,4)>todayStr().slice(0,4);const k=b.id+'|'+vid;const up=ga&&(k in UI.stUp?!!UI.stUp[k]:auto);
+  const html=`<label class="stvsel">시간표 <select data-stv="1">${L.map(x=>`<option value="${esc(x.id)}"${x.id===vid?' selected':''}>${esc(x.name)}${x.id===b.current?' (지금)':''}</option>`).join('')}</select></label>${ga?`<label class="stup" title="다음 학년도 가안이면 학생 학년을 하나씩 올려서 가중치를 매겨요${auto?' · 적용일이 내년이라 자동으로 켰어요':''}"><input type="checkbox" data-stup="1"${up?' checked':''}> 학년 한 칸 올려서 셈</label>`:''}`;
+  return {html,vid,up,ga}}
+const stRe=()=>{if(UI.statPop&&typeof statPopRender==='function')statPopRender();else render()};
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset)return;const b=B();if(t.dataset.stv){UI.stV=UI.stV||{};UI.stV[b.id]=t.value;stRe()}else if(t.dataset.stup){UI.stUp=UI.stUp||{};const vid=(UI.stV||{})[b.id]||b.current;UI.stUp[b.id+'|'+vid]=t.checked;stRe()}});
+document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('stwtd'))UI.stwOpen=t.open},true);
+document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.dataset||t.dataset.stwt===undefined)return;const [tn,k]=t.dataset.stwt.split('|');const raw=String(t.value).trim();const v=raw===''?'':Math.max(0,Math.min(99,Math.round((+raw||0)*2)/2));
+  const TW=JSON.parse(JSON.stringify(stWT()));const p=TW[tn]=TW[tn]||{};if(v==='')delete p[k];else p[k]=v;if(!Object.keys(p).length)delete TW[tn];
+  await quickChange(()=>{DB.branches.forEach(b=>{b.stwT=JSON.parse(JSON.stringify(TW))})},`선생님별 가중치를 바꿨어요 (${k==='기타'?'그 아래':k} ${v===''?'공통':v})`,DB.branches.map(b=>b.id));stRe()});
+document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.dataset||t.dataset.stw===undefined)return;const raw=String(t.value).trim();const k=t.dataset.stw;if(raw===''&&!['중2','중1'].includes(k))return;const v=raw===''?'':Math.max(0,Math.min(99,Math.round((+raw||0)*2)/2));const o=stWObj();if(v==='')delete o[k];else o[k]=v;
+  await quickChange(()=>{DB.branches.forEach(b=>{b.stw=Object.assign({},o)})},`학년 가중치를 바꿨어요 (${k==='기타'?'그 아래':k} ${v===''?'그 아래 값':v})`,DB.branches.map(b=>b.id));stRe()});
 /* 강사별 실적 표 정렬: 열 머리를 누르면 그 기준(다시 누르면 반대) · 이 PC에 기억 · 기본 환산 많은 순 */
 function stSortGet(){try{const o=JSON.parse(localStorage.getItem('ymt_stsort')||'null');if(o&&o.k)return o}catch(e){}return {k:'f',d:-1}}
 function stSortSet(k){const o=stSortGet();const n=o.k===k?{k,d:-o.d}:{k,d:k==='name'?1:-1};try{localStorage.setItem('ymt_stsort',JSON.stringify(n))}catch(e){}}
@@ -7155,7 +7250,7 @@ function stXlsxData(){const {b,all,brs}=stScope();const S=all?stMerge(brs.map(st
 function stXlsx(){const {b,all}=stScope();const u8=xlsxMake(stXlsxData());const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u8],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
   a.download=`와이매쓰_통계_${all?'전지점':b.name}_${todayStr()}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('엑셀 파일을 만들었어요 · 저장할 곳을 고르세요')}
 /* ===== 퇴원: 지금·예정 시간표 반 명단과 특강에서 빼고, 학생은 '퇴원'으로 남김 ===== */
-function stOutVers(b){const vs=[(b.versions||[]).find(x=>x.id===b.current)];if(b.sched)vs.push((b.versions||[]).find(x=>x.id===b.sched.ver));return vs.filter((v,i,a)=>v&&a.indexOf(v)===i)}
+function stOutVers(b){const vs=[(b.versions||[]).find(x=>x.id===b.current)];schedL(b).forEach(s=>vs.push((b.versions||[]).find(x=>x.id===s.ver)));return vs.filter((v,i,a)=>v&&a.indexOf(v)===i)}
 function stOutCls(b,id){let n=0;stOutVers(b).forEach(v=>v.classes.forEach(c=>{if(Object.values(c.members||{}).some(a=>a.includes(id)))n++}));(b.specials||[]).forEach(x=>{if((x.members||[]).includes(id))n++});return n}
 function stOutApply(b,id){stOutVers(b).forEach(v=>(v.sessions||[]).forEach(o=>{if(o.a)o.a=o.a.filter(x=>x!==id);if(o.x)o.x=o.x.filter(x=>x!==id)}));stOutVers(b).forEach(v=>v.classes.forEach(c=>Object.keys(c.members||{}).forEach(t=>{c.members[t]=c.members[t].filter(x=>x!==id)})));(b.specials||[]).forEach(x=>{if(x.members)x.members=x.members.filter(y=>y!==id)})}
 /* ===== 입학 문의(입학 희망생): 지점마다 b.inq · PC에서만(지점장·행정 선생님) · 강사용 폰에는 안 나감
@@ -10961,6 +11056,9 @@ const HELP=[
   ${HF('stats','실적 통계 — 강사마다 학년별 재원·환산·학생×타임')}
   <li>지금 시간표 기준으로 강사마다 <b>학년별 재원</b>, <b>환산</b>(4.27.6부터 <b>학생별 총 타임 대비</b> — 학생마다 일주일 총 타임 중 그 선생님과 하는 타임 비율. 대수 3타임 + 대수+ 1타임이면 0.75·0.25, 학생 한 명은 모든 선생님 몫을 더하면 1명), <b>환산치</b>(반마다 학생 한 명당 그 선생님이 <b>2타임 이상이면 1 · 1타임이면 0.5</b> — 나눠 맡아도 나누지 않아요(2+2면 둘 다 1, 3+1이면 1과 0.5) — 에 학년 가중치를 곱함. 고3 11 · 고2 10 · 고1 9 · 중3 8 · 그 아래 7, 고2 = 1 기준), <b>학생×타임</b>, 주당 타임. <b>특강</b>은 따로 세요.</li>
   <li><b>학년 가중치</b>는 강사별 실적 표 아래에서 관리자 PC가 바꿀 수 있어요(모든 지점에 같은 값). 월별 기록의 환산은 2026년 11월부터 새 방식이라 그 전 달은 ·로 보여요.</li>
+  <li><b>가안으로 보기</b>(4.30.9): 창 위 <b>[시간표 ▾]</b>에서 가안을 고르면 그 시간표로 셈해요. 적용일이 내년인 가안은 <b>학년 한 칸 올려서 셈</b>이 자동으로 켜지고(중2 → 중3 가중치), 스위치로 끌 수 있어요. 환산치 칸 아래에 <b>지금 값 · 차이</b>가 같이 나와요.</li>
+  <li><b>중2·중1 칸</b>과 <b>선생님별 가중치</b>(4.30.9): 공통 가중치에 중2·중1이 따로 생겼고(비우면 그 아래 값), 아래 <b>[선생님별 가중치]</b>를 펼치면 선생님마다 다른 값을 넣을 수 있어요. 비운 칸은 공통 값 · 0.5 단위 · 관리자 PC에서만 보이고 고칠 수 있어요.</li>
+  ${HF('stga','실적 통계 — 가안 고르기 · 학년 한 칸 · 지금과 차이 (데모 자료)')}
   <li><b>표 머리(강사·초6·중1… 학년·환산·주당 타임 등)를 누르면 그 칸으로 정렬</b>돼요. 한 번 더 누르면 반대로(▲ 오름 · ▼ 내림). 고른 정렬은 다음에 열어도 그대로예요.</li>
   <li>월별 기록은 그달 마지막 상태가 남아요. [엑셀로 저장]도 돼요. 지점장은 자기 지점만 봐요.</li></ul>`},
  {id:'cls',t:'반 관리',b:`
@@ -10997,6 +11095,8 @@ const HELP=[
   ${HF('ver','보관함 — 시간표안 여러 개, 예정으로 정하기, 적용 기록')}
   <ul><li><b>[보관함]</b>: 같은 지점에 여러 시간표안(예: 10월안, 겨울안)을 두고 바꿔 봐요.</li>
   <li><b>예정 시간표</b>: [복사해서 새 시간표] → 고친 뒤 <b>[예정으로 정하기]</b>로 시작 날짜를 고르면 그날부터 지금 시간표로 바뀌어요(PC가 꺼져 있어도). <b>미리 보여 주기(공개)</b>를 켜면 선생님 폰에 "○/○부터 시간표가 바뀌어요 [미리 보기]". <b>[바뀌는 점]</b>으로 달라지는 반·학생을 비교해요.</li>
+  <li><b>예정 여러 개</b>(4.31.0): 날짜가 다르면 예정 시간표를 여러 개 잡을 수 있어요(예: 12/14부터 겨울 시간표, 1/1부터 새 학년 시간표). 날짜가 되면 차례로 지금 시간표가 되고, PC가 꺼져 있다 켜져서 여러 날짜가 지났으면 가장 늦은 것으로 바뀌어요. 같은 날짜는 두 개 못 잡아요. 선생님 폰에는 띠 하나로 "시간표가 2번 바뀌어요 · 12/14 · 1/1 [미리 보기]"가 뜨고, 미리 보기에서 날짜를 눌러 골라 봐요(공개한 것만). 지금 시간표에서 학생을 넣고 빼면 같은 이름 반이 있는 예정 시간표 모두에 같이 들어가요.</li>
+  ${HF('schedm','예정으로 정하기 — 다른 예정 시간표 안내 (데모 자료)')}
   <li><b>적용 기록</b>: [적용]할 때마다 그 전 시간표가 남아요. [보기]로 지난 시간표를 보고, [되돌리기](두 번)로 초안으로 불러와요. 기록은 <b>최근 30개는 모두</b>, 그 전 것은 <b>하루에 마지막 1개씩 90일</b> 동안 남고 더 오래된 건 저절로 정리돼요(4.11.0).</li>
   <li>저장은 자동이고 30분마다 data\\backup에 백업이 쌓여요.</li>
   <li><b>[백업에서 되살리기]</b>(4.25.2): 다른 PC가 옛 자료로 올려서 시간표가 덮였을 때 써요. 왼쪽에서 <b>백업 시각</b>을 고르면 그때 이 PC에 있던 이 지점 시간표가 <b>반·수업 수</b>, 그때 마지막으로 올린 사람과 함께 보이고, <b>지금보다 많으면 주황</b>으로 표시돼요. <b>[새 시간표로 넣기]</b>를 누르면 '<i>이름 (되살림 시각)</i>'으로 보관함에 복사돼 열려요 — 지금 시간표는 그대로. 확인하고 [지금 시간표로] 또는 필요한 반만 옮긴 뒤 <b>[적용]</b>하세요. 수정 모드에서만 넣을 수 있어요.</li>
@@ -11121,6 +11221,12 @@ const HELP=[
   <li><b>나스가 끊겼을 때</b>(4.27.3): 수정 모드든, 보기 모드에서 바로 넣는 보강·휴강·시간 변경이든 <b>이 PC엔 바로 저장</b>돼요. 안내에 "나스에 연결되지 않아 이 PC에 저장했어요"가 뜨고, 나스가 다시 열리면 <b>자동으로 올라가요</b>("밀려 있던 적용을 올렸어요"). 끊긴 사이 다른 PC도 같은 지점을 고쳤으면 연결될 때 어느 쪽을 남길지 물어봐요(버리는 쪽도 백업 폴더에 남아요).</li>
   <li>나스 폴더는 관리자 PC [설정 → 지점 연동 → 나스 폴더]에서 바꾸거나 끌 수 있고, 지점 PC는 몇 분 안에 따라와요. 프로그램 업데이트도 나스에서 먼저 받아요(서명 확인은 똑같이).</li>
   <li>겹쳐서 고친 경우 [적용] 때 [상대 것 받기 / 내 수정으로 덮어쓰기]를 물어봐요. 버리는 쪽은 백업에 남아요.</li>
+  <li><b>이 PC에만 있는 수정 띠</b> (4.30.8): 나스가 끊긴 사이 [적용]한 지점은 올라갈 때까지 다른 PC가 고친 것을 받지 않아요. 그동안 화면 위에 <b>이 PC에만 있는 수정: 지점 (시각)</b> 띠가 늘 떠 있어요. 옛 자료로 고친 거라면 <b>[다른 PC 것 받기]</b>(이 PC 수정은 백업 '내수정_버림'에 남음), 꼭 남겨야 하면 <b>[어느 쪽 남길지 고르기]</b>.</li>
+  <li><b>새로 연결·다시 설치한 PC</b>(4.31.1): 연결하자마자 나스 위치부터 받아서 나스의 최신 자료를 받아요. 나스가 원본인데 이 PC가 나스에 못 닿으면, 예전 GitHub 사본(나스로 옮긴 뒤로 안 바뀜)을 받지 않고 '나스에 연결되지 않아 받지 못했어요'를 띄워요. 다시 연결하면 예전 연결 때 못 올린 수정 표시도 지워지고, <b>열람 전용 PC</b>는 늘 받은 자료로 덮어요.</li>
+  <li><b>폰 시간표와 비교 띠</b>(4.31.3): 5분마다 폰에 올라간 시간표의 지점별 적용 시각과 이 PC 자료를 비교해요. 폰이 더 새것이면 <b>"이 PC가 최신 자료를 못 받고 있어요"</b>(나스가 안 닿는 PC 등 · [지금 받기]), 이 PC가 15분 넘게 더 새것이면 <b>"폰 시간표가 이 PC보다 옛것이에요"</b>([폰에 지금 올리기])가 떠요. 최신을 못 받는 PC는 관리자 PC [연결된 PC] 목록에도 <b>최신 못 받음</b>으로 표시돼요. PC마다 나스 드라이브 문자가 달라도(Z:·Y:) 같은 폴더를 찾아 써요(4.31.2).</li>
+  <li><b>저절로 바로잡기</b>(4.31.5): ① 이 PC가 하루 넘게 못 올린 수정 때문에 어떤 지점이 옛것으로 멈춰 있으면, 묻지 않고 다른 PC(나스) 것을 받아요. 이 PC 수정은 백업 '내수정_버림_자동'에 남아요(하루 안이면 지금처럼 띠·고르기 창). ② 나스가 끊기면 20초마다 다시 붙어 보고, 2분마다 다른 드라이브 문자(Z:·Y:…)와 네트워크 주소에서도 같은 폴더를 찾아요. 붙으면 바로 받아요.</li>
+  ${HF('lagbar','폰 시간표와 비교 띠 (데모 자료)')}
+  ${HF('pendbar','이 PC에만 있는 수정 띠 (데모 자료)')}
   <li>인터넷이 끊겨도 고치고 적용할 수 있어요. 연결되면 자동으로 올라가요("⏳ 올리기 대기").</li>
   <li><b>이 PC에서 로그아웃</b>: [설정 → 지점 연동]의 [이 PC에서 로그아웃](행정 PC는 위쪽 '행정 선생님 PC' 띠). 두 번 누르면 이 PC의 열쇠·에듀OK 계정을 지워요.</li></ul>`},
  {id:'staffpc',t:'행정 선생님 PC',b:`
