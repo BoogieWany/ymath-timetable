@@ -4037,7 +4037,7 @@ var qrcode = function() {
 /* 4.01.0 펼침 메뉴(details.impm·.thm): 바깥을 누르거나 항목을 고르면 닫힘 */
 document.addEventListener('click',e=>{document.querySelectorAll('details.impm[open],details.thm[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.impm-l button'))d.open=false})},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details.impm[open],details.thm[open]').forEach(d=>d.open=false)});
-const APPVER='4.31.14', APPDATE='2026-12-03';
+const APPVER='4.32.1', APPDATE='2026-12-03';
 const DAYS=['월','화','수','목','금','토','일'];
 // 파스텔 추천 색 52가지 (밝은 24 + 조금 진한 24 + 무채색 4)
 const PALETTE=['#F1C9C5','#F1D4C5','#F1DFC5','#F1EAC5','#EEF1C5','#E3F1C5','#D8F1C5','#CDF1C5','#C5F1C9','#C5F1D4','#C5F1DF','#C5F1EA','#C5EEF1','#C5E3F1','#C5D8F1','#C5CDF1','#C9C5F1','#D4C5F1','#DFC5F1','#EAC5F1','#F1C5EE','#F1C5E3','#F1C5D8','#F1C5CD','#E3A6A0','#E3B7A0','#E3C7A0','#E3D8A0','#DEE3A0','#CDE3A0','#BCE3A0','#ABE3A0','#A0E3A6','#A0E3B7','#A0E3C7','#A0E3D8','#A0DEE3','#A0CDE3','#A0BCE3','#A0ABE3','#A6A0E3','#B7A0E3','#C7A0E3','#D8A0E3','#E3A0DE','#E3A0CD','#E3A0BC','#E3A0AB','#E5E1D8','#D8DEE6','#E8D9CF','#D9E4D7'];
@@ -4122,7 +4122,7 @@ document.addEventListener('click',e=>{const m=$('sxm');if(!m)return;const b=e.ta
   if(k==='one')commit(()=>{const q=V().sessions.find(x=>x.id===sid);(q.x=q.x||[]).push(id)},`${sname(id)} · ${C(o.cls).name} ${o.d}요일 수업만 뺐어요 (다른 요일은 그대로)`);
   else if(k==='t')removeStudent(id,sid,true);else if(k==='all')removeStudent(id,sid,false);else if(k==='pick')sesPickDlg(o.cls,o.t,id)},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s1o]');if(b&&UI.sp1){UI.sp1.on[b.dataset.s1o]=!UI.sp1.on[b.dataset.s1o];sesPickDraw();return}
-  const g=e.target.closest&&e.target.closest('[data-ses1]');if(g){const [cid,t,sid]=g.dataset.ses1.split('|');if(!UI.edit&&!(typeof isStaff==='function'&&isStaff()&&V().id===B().current)){toast('수정 모드에서 바꿀 수 있어요');return}sesPickDlg(cid,t,sid||UI.student)}});
+  const g=e.target.closest&&e.target.closest('[data-ses1]');if(g){const [cid,t,sid]=g.dataset.ses1.split('|');if(!UI.edit&&!(false/* 4.32.1 행정 PC: 반 배정(넣기·빼기·듣는 수업) 못 함 */)){toast('수정 모드에서 바꿀 수 있어요');return}sesPickDlg(cid,t,sid||UI.student)}});
 function activeMembers(o){return members(o).filter(active)}
 function isHigh(id){const s=S(id);return !!s&&/^고/.test(s.grade||'')}
 // 학생 시간 조건: avail['요일|교시'] = 'no'(수업 불가) | 'pref'(선호)
@@ -4227,7 +4227,7 @@ const brSort=(L=>{const k=x=>{const m=/^(.*?)(\d+)\s*관/.exec(x.name||'');retur
 function commit(fn,msg){
   if(typeof isViewer==='function'&&isViewer()){toast(RO_MSG);return}
   if(AUTO.prev&&!/자동 배치 안/.test(msg||'')){toast('자동 배치 미리보기 중이에요. 위쪽에서 [적용] 또는 [취소]를 먼저 누르세요');return}
-  if(!UI.edit&&((typeof isStaff==='function'&&isStaff()&&UI.stOK)||UI.anyOK)){quickChange(fn,msg);return} // 행정 선생님 허용 일 · 에듀OK 명부 반영은 보기 모드에서도 바로 저장 // 행정 선생님: 허용된 일만 바로 저장
+  if(!UI.edit&&((typeof isStaff==='function'&&isStaff())||UI.anyOK)){quickChange(fn,msg);return} /* 4.32.1 행정 PC: 수정 모드 없음 — 학생 정보류는 보기 모드에서 바로 저장, 시간표를 건드리는 것은 quickChange가 막음 */ // 행정 선생님 허용 일 · 에듀OK 명부 반영은 보기 모드에서도 바로 저장 // 행정 선생님: 허용된 일만 바로 저장
   if(!UI.edit){toast('보기 모드예요. 위쪽 보기·수정 스위치를 켜야 고칠 수 있어요');render();return}
   if(typeof syncGuard==='function'&&!syncGuard())return;
   hist.u.push(dbSnap());if(hist.u.length>80)hist.u.shift();hist.r=[];
@@ -4238,7 +4238,7 @@ let ORIG=null;
 const hashStr=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)};
 const baseHashOf=db=>Object.fromEntries((db.branches||[]).map(b=>[b.id,hashStr(JSON.stringify(b))]));
 async function enterEdit(){if(UI.entering)return;UI.entering=true;renderMode();try{await enterEditGo()}finally{UI.entering=false;renderMode()}}
-async function enterEditGo(){if(typeof isViewer==='function'&&isViewer()){toast(RO_MSG);return}if(fmtNew(B())){fmtBlock(B());return}if(typeof syOn==='function'&&syOn()){await syncPull({silent:true,noLocks:false});if(!await syncLockCur())return}
+async function enterEditGo(){if(typeof isViewer==='function'&&isViewer()){toast(RO_MSG);return}if(typeof isStaff==='function'&&isStaff()){toast(STF_NO('시간표 수정'));return}if(fmtNew(B())){fmtBlock(B());return}if(typeof syOn==='function'&&syOn()){await syncPull({silent:true,noLocks:false});if(!await syncLockCur())return}
   ORIG=JSON.stringify(DB);DB._baseHash=baseHashOf(DB);try{if(bridge)await bridge.backupNamed(ORIG,'수정전')}catch(e){}
   UI.edit=true;hist.u=[];hist.r=[];document.body.classList.add('editing');await saveNow();render();toast('수정 모드 · 원본은 백업해 뒀어요')}
 // 초안 보관: 수정 내용은 초안 파일에 그대로 두고 원본 보기로 돌아감 → 며칠 뒤 스위치를 켜면 이어서
@@ -4246,7 +4246,7 @@ async function holdEdit(){await saveNow();UI._draft=JSON.stringify(DB);if(ORIG)D
   hist.u=[];hist.r=[];UI.picked=null;UI.sel=null;render();toast('초안을 보관했어요 · 지금은 원본 시간표예요. 스위치를 켜면 이어서 고칠 수 있어요')}
 function draftAge(){try{const d=JSON.parse(UI._draft||'null');if(!d||!d.updated)return '';const t=new Date(d.updated);return `${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`}catch(e){return ''}}
 async function applyEdit(){if(UI.applying)return;UI.applying=true;renderMode();try{await applyEditGo();if(!UI.edit&&typeof ynTTPush==='function')ynTTPush();if(!UI.edit&&typeof ywTick==='function')setTimeout(ywTick,1500)}finally{UI.applying=false;renderMode()}}
-async function applyEditGo(){if(UI.stale||await staleCheck()){staleDlg();return}{const nb=DB.branches.find(b=>fmtNew(b)&&canEditB(b.id));if(nb){fmtBlock(nb);return}}if(typeof syOn==='function'&&syOn()){const pre=await syncPreApply();if(pre.conflicts.length){const ch=await syConflictDlg(pre.conflicts);if(ch==='cancel'){render();return}
+async function applyEditGo(){if(typeof isStaff==='function'&&isStaff()){toast(STF_NO('시간표 수정'));await discardEdit();render();return}if(UI.stale||await staleCheck()){staleDlg();return}{const nb=DB.branches.find(b=>fmtNew(b)&&canEditB(b.id));if(nb){fmtBlock(nb);return}}if(typeof syOn==='function'&&syOn()){const pre=await syncPreApply();if(pre.conflicts.length){const ch=await syConflictDlg(pre.conflicts);if(ch==='cancel'){render();return}
     if(ch==='theirs'){try{if(bridge)await bridge.backupNamed(JSON.stringify(DB),'내수정_버림')}catch(e){}await discardEdit();await syncPull({full:true});toast('상대 것을 받고 내 수정은 버렸어요 · 버린 것은 백업 폴더에 있어요',5000);return}
     SYNC.force=new Set(pre.conflicts.map(c=>c.id))}}
   delete DB._baseHash;
@@ -4259,6 +4259,7 @@ async function discardEdit(){if(ORIG)DB=JSON.parse(ORIG);UI.edit=false;document.
   ORIG=null;hist.u=[];hist.r=[];UI.picked=null;UI.sel=null;render();toast('초안을 버리고 원래 시간표로 돌아왔어요');if(typeof syOn==='function'&&syOn())await syncAfterDiscard()}
 function renderMode(){const m=$('modeBox');if(!m)return;
   if(typeof isViewer==='function'&&isViewer()){m.innerHTML='<span class="robadge" title="전 지점을 볼 수 있지만 고칠 수는 없어요">열람 전용</span>';return}
+  if(typeof isStaff==='function'&&isStaff()&&!UI.edit){m.innerHTML='<span class="robadge" title="학생 정보·상태·연락처, 입학 문의, 업무, 자체시험 점수, 학교 정보는 바로 고칠 수 있어요 · 시간표(반·수업·반 배정·보관함)는 지점장·관리자 PC에서">행정 · 시간표는 보기만</span>';return}
   // 보기 ↔ 수정 토글. 수정 중에 끄면 [적용] / [버리기] 중 고르기
   m.innerHTML=`<span class="mtg"><span class="${UI.edit?'':'on'}">보기</span><button class="tgl mtgl" id="modeTgl" role="switch" aria-checked="${UI.edit}" aria-label="수정 모드" title="${UI.edit?'끄면 적용 · 버리기 · 보관하고 나가기 중에 골라요':'켜면 원본을 백업하고 수정 모드로'}"><i></i></button><span class="${UI.edit?'on ed':''}">수정${UI.edit?' · 초안':''}</span></span>`
     +(UI.applying?`<span class="mbtns"><button class="btn pri busy" disabled><i class="spin"></i>적용 중…</button></span>`:UI.entering?`<span class="mbtns"><span class="mbusy"><i class="spin"></i>수정 모드 준비 중…</span></span>`:'')
@@ -4379,11 +4380,11 @@ function renderPop(){const pe=$('cardPop');if(!pe)return;
   if(UI.pop&&String(UI.pop).startsWith('sp:')){const s=UI.view==='grid'&&SPC(UI.pop.slice(3));if(!s){pe.hidden=true;UI.pop=null}else renderPopSp(pe,s);return}
   const o=UI.pop&&UI.view==='grid'&&V().sessions.find(x=>x.id===UI.pop);
   const ch=o&&document.querySelector(`#gridScroll .chip[data-sid="${o.id}"]`);if(!o||!ch){pe.hidden=true;if(!o)UI.pop=null;return}
-  const c=C(o.cls),mem=members(o),act=mem.filter(active),bg=c.color||'#9aa3b5',ed=UI.edit;/* 4.25.4 학년 섞인 반: 이름 옆 작은 학년 + 위쪽 요약 */const grOf=id=>{const s1=S(id);return (s1&&s1.grade)||''};const grC={};act.forEach(id=>{const g=grOf(id);if(g)grC[g]=(grC[g]||0)+1});const GO_=['초1','초2','초3','초4','초5','초6','중1','중2','중3','고1','고2','고3'];const grK=Object.keys(grC).sort((x,y)=>(GO_.indexOf(x)+99)%99-(GO_.indexOf(y)+99)%99);const mixG=grK.length>1;const vo=typeof pcViewOnly==='function'&&pcViewOnly(B()); /* 3.94.1 이름 누르면 학생 정보 창 */const stfX=!ed&&typeof isStaff==='function'&&isStaff()&&V().id===B().current;
+  const c=C(o.cls),mem=members(o),act=mem.filter(active),bg=c.color||'#9aa3b5',ed=UI.edit;/* 4.25.4 학년 섞인 반: 이름 옆 작은 학년 + 위쪽 요약 */const grOf=id=>{const s1=S(id);return (s1&&s1.grade)||''};const grC={};act.forEach(id=>{const g=grOf(id);if(g)grC[g]=(grC[g]||0)+1});const GO_=['초1','초2','초3','초4','초5','초6','중1','중2','중3','고1','고2','고3'];const grK=Object.keys(grC).sort((x,y)=>(GO_.indexOf(x)+99)%99-(GO_.indexOf(y)+99)%99);const mixG=grK.length>1;const vo=typeof pcViewOnly==='function'&&pcViewOnly(B()); /* 3.94.1 이름 누르면 학생 정보 창 */const stfX=false; /* 4.32.1 행정 PC는 반에서 빼기 없음 */
   pe.innerHTML=`<div class="cp-h" style="background:${bg};color:${txtColor(bg)}"><b>${esc(c.name)}</b><span>${esc(tn(o.t))}T · ${o.d} ${esc(pname(o.d,o.p).replace(/^(저녁|주말)\s*/,''))} ${esc(ptime(o.d,o.p))} · ${act.length}명${mixG?`<em class="cp-gr">${grK.map(g=>`${esc(g)} ${grC[g]}`).join(' · ')}</em>`:''}</span><button class="cp-x" data-act="closePop" aria-label="닫기">×</button></div>
     <div class="cp-nm${mixG?' mixg':''}">${mem.length?mem.map(id=>{const s0=S(id);const n=((s0&&s0.status==='휴원')?`<s>${esc(sname(id))}</s>`:esc(sname(id))+nameMark(id))+(mixG&&grOf(id)?`<small class="cp-g">${esc(grOf(id))}</small>`:'')+((o.a||[]).includes(id)?'<small class="s1t" title="반 학생은 아니고 이 수업만 들어요">이 수업만</small>':'');const nb=vo?n:`<button class="snb" data-sti="${id}" title="학생 정보 보기">${n}</button>`;return ed?`<span class="snm sn" draggable="true" data-snm="${id}" data-from="${o.id}" title="끌어서 다른 반 카드에 놓기">${n}<i class="sx" data-sx="${id}|${o.id}" title="이 반에서 빼기">×</i></span>`:stfX?`<span class="snm sn stx">${nb}<i class="sx" data-sx="${id}|${o.id}" title="이 반에서 빼기 (두 번 누르면 바로 저장)">×</i></span>`:`<span class="sn">${nb}</span>`}).join(''):'<span class="hint">명단이 비어 있어요</span>'}</div>
-    ${ed||(typeof isStaff==='function'&&isStaff()&&V().id===B().current)?`<div class="cp-add"><button data-act="qaOpen" data-o="${o.id}">+ 학생 넣기 · 신입 등록</button></div>`:''}${o.id&&V().id===B().current?`<div class="cp-add"><button data-act="exOpen" data-o="${o.id}">당일 변경 · 휴강 / 대강 / 시간 이동</button></div>`:''}
-    <div class="cp-tip">${(o.x||[]).length?`<span class="s1x">이 수업만 빠진 학생: ${o.x.map(id=>ed?`<button data-ses1="${o.cls}|${o.t}|${id}" title="듣는 요일 고르기">${esc(sname(id))}</button>`:esc(sname(id))).join(', ')}</span>`:''}${ed?'이름을 끌어서 다른 반 카드에 놓으면 옮겨요 · × 빼기(이 수업만 · 반 전체)':'수정 모드에서 학생을 넣거나 신입을 바로 등록할 수 있어요'}</div>`;
+    ${ed||(false/* 4.32.1 행정 PC: 반 배정(넣기·빼기·듣는 수업) 못 함 */)?`<div class="cp-add"><button data-act="qaOpen" data-o="${o.id}">+ 학생 넣기 · 신입 등록</button></div>`:''}${o.id&&V().id===B().current&&!(typeof isStaff==='function'&&isStaff())?`<div class="cp-add"><button data-act="exOpen" data-o="${o.id}">당일 변경 · 휴강 / 대강 / 시간 이동</button></div>`:''}
+    <div class="cp-tip">${(o.x||[]).length?`<span class="s1x">이 수업만 빠진 학생: ${o.x.map(id=>ed?`<button data-ses1="${o.cls}|${o.t}|${id}" title="듣는 요일 고르기">${esc(sname(id))}</button>`:esc(sname(id))).join(', ')}</span>`:''}${ed?'이름을 끌어서 다른 반 카드에 놓으면 옮겨요 · × 빼기(이 수업만 · 반 전체)':(typeof isStaff==='function'&&isStaff())?'반 배정·당일 변경은 지점장·관리자 PC에서 · 학생 이름을 누르면 학생 정보':'수정 모드에서 학생을 넣거나 신입을 바로 등록할 수 있어요'}</div>`;
   pe.hidden=false;const r=ch.getBoundingClientRect(),w=pe.offsetWidth,h=pe.offsetHeight;
   let x=r.right+8;if(x+w>window.innerWidth-8)x=r.left-w-8;if(x<8)x=Math.min(window.innerWidth-w-8,r.left);
   let y=r.top;if(y+h>window.innerHeight-8)y=Math.max(8,window.innerHeight-h-8);
@@ -4622,7 +4623,7 @@ function viewStudent(){
   V().sessions.forEach(o=>{if((o.a||[]).includes(s.id)&&!mine.some(m=>m.c.id===o.cls&&m.t===o.t)){const c=C(o.cls);if(c){const R=sesDays(c.id,o.t,s.id);mine.push({c,t:o.t,n:R.on.length,R,only:1})}}});
   mine.sort((a,b)=>sortKo(a.c.name,b.c.name));
   const opts=[];V().classes.slice().sort((a,b)=>sortKo(a.name,b.name)).forEach(c=>{const ts=new Set([...Object.keys(c.members),...V().sessions.filter(o=>o.cls===c.id).map(o=>o.t)]);ts.forEach(t=>{if(!(c.members[t]||[]).includes(s.id)&&T(t))opts.push({v:c.id+'|'+t,l:`${c.name} · ${tn(t)}T`})})});
-  const clsRow=`<div class="tools stucls"><b>수강 반</b>${mine.length?mine.map(m=>`<span class="cchip" style="--c:${esc(m.c.color||'#9aa3b5')}"><i></i>${esc(m.c.name)} <small>${esc(tn(m.t))}T · 주 ${m.n}${m.only||m.R.part?` · ${m.R.on.map(o=>o.d).join('·')}만`:''}</small>${(UI.edit||(typeof isStaff==='function'&&isStaff()&&V().id===B().current))&&m.R.os.length>1?`<button class="cx s1c" data-ses1="${m.c.id}|${m.t}|${s.id}" title="듣는 요일 고르기 (한 수업만 빼기·넣기)">요일</button>`:''}${(UI.edit||(typeof isStaff==='function'&&isStaff()&&V().id===B().current))&&!m.only?`<button class="cx" data-stuout="${m.c.id}|${m.t}" title="이 반에서 빼기" aria-label="${esc(m.c.name)}에서 빼기">×</button>`:''}</span>`).join(''):'<span class="hint">아직 없음</span>'}
+  const clsRow=`<div class="tools stucls"><b>수강 반</b>${mine.length?mine.map(m=>`<span class="cchip" style="--c:${esc(m.c.color||'#9aa3b5')}"><i></i>${esc(m.c.name)} <small>${esc(tn(m.t))}T · 주 ${m.n}${m.only||m.R.part?` · ${m.R.on.map(o=>o.d).join('·')}만`:''}</small>${(UI.edit||(false/* 4.32.1 행정 PC: 반 배정(넣기·빼기·듣는 수업) 못 함 */))&&m.R.os.length>1?`<button class="cx s1c" data-ses1="${m.c.id}|${m.t}|${s.id}" title="듣는 요일 고르기 (한 수업만 빼기·넣기)">요일</button>`:''}${(UI.edit||(false/* 4.32.1 행정 PC: 반 배정(넣기·빼기·듣는 수업) 못 함 */))&&!m.only?`<button class="cx" data-stuout="${m.c.id}|${m.t}" title="이 반에서 빼기" aria-label="${esc(m.c.name)}에서 빼기">×</button>`:''}</span>`).join(''):'<span class="hint">아직 없음</span>'}
     ${UI.edit?`<span class="sp"></span><select id="stuIn"><option value="">반에 넣기…</option>${opts.map(o=>`<option value="${o.v}">${esc(o.l)}</option>`).join('')}</select>`:'<span class="hint">수정 모드에서 반을 빼거나 넣을 수 있어요</span>'}</div>`;
   return `<div class="card-h"><button class="btn sm" data-act="stuBack" title="학생 관리로">← 학생 관리</button><h2>학생 주간 시간표</h2><span class="hint">학생 관리에서 이름 → [주간 시간표] · Ctrl+K로 학생 찾기</span></div><div class="tools"><label for="sFind" class="hint">찾기</label><input id="sFind" list="stuList" placeholder="이름 입력" autocomplete="off" style="width:150px"><datalist id="stuList">${st.map(x=>`<option value="${esc(lab(x))}"></option>`).join('')}</datalist><label for="sSel" class="hint">학생</label><select id="sSel">${st.map(x=>`<option value="${x.id}" ${x.id===s.id?'selected':''}>${esc(sname(x.id))} · ${esc(x.school||'')} ${esc(x.grade||'')}${x.status==='휴원'?' (휴원)':''}</option>`).join('')}</select>
   <span class="hint">주 ${os.length}타임${s.status==='휴원'?' · 휴원 중':''}</span><span class="sp"></span>
@@ -5160,12 +5161,12 @@ function armed(btn,key,txt){if(btn.dataset.armed===key)return true;document.quer
 
 /* ================= 이벤트 ================= */
 document.addEventListener('click',async e=>{
-  const so=e.target.closest&&e.target.closest('[data-stuout]');if(so){const [cid,tid]=so.dataset.stuout.split('|');const sid=UI.student;const STX=!UI.edit&&typeof isStaff==='function'&&isStaff();if(STX&&!armed(so,'so'+so.dataset.stuout,'빼기?'))return;UI.stOK=STX?1:0;try{commit(()=>{const c=C(cid);c.members[tid]=(c.members[tid]||[]).filter(x=>x!==sid);schedDel(c,sid,tid)},`${sname(sid)}을(를) ${C(cid).name}(${tn(tid)}T)에서 뺐어요${schedMsg(C(cid))}${STX?'':' · 되돌리기 가능'}`)}finally{UI.stOK=0}return}
+  const so=e.target.closest&&e.target.closest('[data-stuout]');if(so){const [cid,tid]=so.dataset.stuout.split('|');const sid=UI.student;const STX=false;if(!UI.edit&&typeof isStaff==='function'&&isStaff()){toast(STF_NO('반 배정'));return}UI.stOK=STX?1:0;try{commit(()=>{const c=C(cid);c.members[tid]=(c.members[tid]||[]).filter(x=>x!==sid);schedDel(c,sid,tid)},`${sname(sid)}을(를) ${C(cid).name}(${tn(tid)}T)에서 뺐어요${schedMsg(C(cid))}${STX?'':' · 되돌리기 가능'}`)}finally{UI.stOK=0}return}
   const and=e.target.closest&&e.target.closest('[data-anndel]');if(and){if(!armed(and,'ad'+and.dataset.anndel,'한 번 더 누르면 내려요'))return;annDel(and.dataset.anndel);return}
   const syr=e.target.closest&&e.target.closest('[data-syrevoke]');if(syr){syRevokeGo(syr);return}
   const syc=e.target.closest&&e.target.closest('[data-sycode]');if(syc){const id=syc.dataset.sycode;const code=await bridge.syncCode(id);if(!code){toast('코드를 만들 수 없어요');return}syCodeDlg(code,id==='*'?'프로그램 관리자 다른 PC용':syBName(id));return}
   const syu=e.target.closest&&e.target.closest('[data-syunlock]');if(syu){if(!armed(syu,'su'+syu.dataset.syunlock))return;const r=await bridge.syncUnlock([syu.dataset.syunlock],true);toast(r[syu.dataset.syunlock]?'잠금을 풀었어요':'풀지 못했어요');await syncPull({silent:true});syncRender();return}
-  const sx=e.target.closest&&e.target.closest('[data-sx]');if(sx){e.stopPropagation();const [id,sid]=sx.dataset.sx.split('|');if(!UI.edit&&typeof isStaff==='function'&&isStaff()){if(!armed(sx,'sx'+sx.dataset.sx,'빼기?'))return;UI.stOK=1;try{removeStudent(id,sid,false)}finally{UI.stOK=0}return}if(!e.shiftKey&&!String(sid).startsWith('sp:')&&sxMenu(sx,id,sid))return;removeStudent(id,sid,e.shiftKey);return}
+  const sx=e.target.closest&&e.target.closest('[data-sx]');if(sx){e.stopPropagation();const [id,sid]=sx.dataset.sx.split('|');if(!UI.edit&&typeof isStaff==='function'&&isStaff()){toast(STF_NO('반 배정'));return;UI.stOK=1;try{removeStudent(id,sid,false)}finally{UI.stOK=0}return}if(!e.shiftKey&&!String(sid).startsWith('sp:')&&sxMenu(sx,id,sid))return;removeStudent(id,sid,e.shiftKey);return}
   if(UI.pop&&!(e.target.closest&&(e.target.closest('#cardPop')||e.target.closest('.chip[data-sid]')||e.target.closest('.chip[data-spid]')||e.target.closest('#dropMenu')||e.target.closest('#modal'))))closePop();
   const hl=e.target.closest&&e.target.closest('[data-help]');if(hl){e.preventDefault();helpGo(hl.dataset.help);return}
   const nc=e.target.closest&&e.target.closest('.nchip');if(nc){if(UI.edit)noteDlg(null,null,null,nc.dataset.note);else toast('수정 모드에서 고칠 수 있어요');return}
@@ -5565,7 +5566,7 @@ function qaDlgHTML(title,sub,s,withName){const b=B();const schools=[...new Set(b
       <label class="qal" for="qaFrom">첫 수업일 <span class="hint">앞날이면 입학 예정 · 지난 날이면 그날부터 재원(입학일) · 비우면 바로 재원</span></label><input id="qaFrom" type="date" value="${esc(s&&s.from||'')}">
     <div class="admerr" id="qaErr"></div>
     <div class="row" style="justify-content:flex-end"><button class="btn" data-act="closeModal">취소</button><button class="btn pri" id="qaGo" data-act="qaSave">${withName?'넣기':'저장'}</button></div></div>`}
-function qaOpen(sid){if(!UI.edit&&!(typeof isStaff==='function'&&isStaff())){toast('수정 모드에서 넣을 수 있어요');return}const o=V().sessions.find(x=>x.id===sid);if(!o)return;
+function qaOpen(sid){if(!UI.edit){toast(typeof isStaff==='function'&&isStaff()?STF_NO('반 배정'):'수정 모드에서 넣을 수 있어요');return}const o=V().sessions.find(x=>x.id===sid);if(!o)return;
   UI.qa={mode:'add',sid};$('modal').hidden=false;$('modal').innerHTML=qaDlgHTML(`${esc(C(o.cls).name)} · ${esc(tn(o.t))}T에 학생 넣기`,'있는 학생은 이름을 고르면 바로 들어가고, 처음 보는 이름이면 신입으로 등록해요',null,true);
   if(V().sessions.filter(x=>x.cls===o.cls&&x.t===o.t).length>1){const er=$('qaErr');if(er)er.insertAdjacentHTML('beforebegin',`<label class="chk qaone"><input type="checkbox" id="qaOne"> <span><b>이 수업만</b> 듣기 <small class="hint">${esc(sesLab(o))} · 반 명단엔 안 넣고 이 요일만</small></span></label>`)}
   setTimeout(()=>{const i=$('qaName');if(i)i.focus()},50)}
@@ -5776,7 +5777,7 @@ document.addEventListener('dragstart',e=>{if(!UI.edit||!e.dataTransfer)return;co
 document.addEventListener('dragend',()=>{MODK={shift:false,ctrl:false}},true);
 
 /* ================= 시작 ================= */
-async function resumeDraft(yes){const dr=UI._draft;UI._draft=null;$('draftBar').hidden=true;hist.u=[];hist.r=[];
+async function resumeDraft(yes){if(yes&&typeof isStaff==='function'&&isStaff()){toast(STF_NO('시간표 수정'));yes=false}const dr=UI._draft;UI._draft=null;$('draftBar').hidden=true;hist.u=[];hist.r=[];
   if(yes&&dr){if(typeof syOn==='function'&&syOn()){await syncPull({silent:true})}ORIG=JSON.stringify(DB);try{DB=JSON.parse(dr);DB.branches.forEach(migB);histAdopt(DB)}catch(e){toast('초안을 읽지 못했어요');return}
     if(typeof syOn==='function'&&syOn()){const cur=JSON.parse(ORIG);const base=DB._baseHash||{};const dk=DB.syncKnown||{};
       // 초안에서 내가 고친 지점만 초안 것을 쓰고(그 지점의 기준 sha도 초안 때 것 → 적용 때 충돌 확인), 나머지는 지금 받은 것
@@ -6172,9 +6173,20 @@ const myBr=()=>!syOn()?'':(SYNC.info.role==='owner'||SYNC.info.role==='viewer')?
 const canEditB=id=>!isViewer()&&(!syOn()||isOwner()||id===myBr());
 const syBName=id=>{const b=DB.branches.find(x=>x.id===id);return b?b.name:'지점'};
 const syPend=()=>(typeof isViewer==='function'&&isViewer())?[]:(DB.syncPending||[]); /* 4.31.1 열람 전용 PC는 고친 게 있을 수 없으니 늘 받은 것으로 덮음 */
+/* 4.32.0 옛 자료가 새 자료를 덮지 못하게: 지점마다 판 번호(_sync.rev · 올릴 때마다 +1)
+   받은 것(나스)이 이 PC 것보다 옛 판이면 받지 않음 → 이 지점을 고칠 수 있는 PC면 '올리기 대기'로 돌려 이 PC 것을 나스에 다시 올림(syncResend) · 같은 판인데 내용이 다르면 어느 쪽을 남길지 물음
+   판 번호가 없는 자료(4.31.x 이하 PC가 올린 것)는 적용 시각으로: 5분 넘게 옛것일 때만 안 받음 */
+const SY_OLD_MS=5*60e3;const syRevOf=b=>{const r=b&&b._sync&&b._sync.rev;return r==null?null:+r};const syPushed=b=>{const y=(b&&b._sync)||{};return y.base!=null?+y.base:(y.rev==null?null:+y.rev)}; /* 나스에 올라가 있어야 할 내 판 */
+function syCmp(loc,inc,noAt){const lr=syPushed(loc),ir=syRevOf(inc);if(lr!=null&&ir!=null)return ir>lr?'take':ir<lr?'old':'tie';if(noAt)return 'take';const la=(loc&&loc._sync&&loc._sync.at)||0,ia=(inc&&inc._sync&&inc._sync.at)||0;return la-ia>SY_OLD_MS?'old':'take'}
+function syRevDone(res,known){Object.keys((res&&res.shas)||{}).forEach(id=>{const b=DB.branches.find(x=>x.id===id);if(b&&b._sync){const rv=(res.revs||{})[id];if(rv!=null)b._sync.rev=rv;delete b._sync.base}});((res&&res.conflicts)||[]).forEach(c=>{if(c&&c.rev)delete known[c.id]})} /* 올라간 지점: 나스가 매긴 판 번호로 맞춤 · 판 번호 충돌은 다음 받기 때 다시 읽어 물어보게 */
+function syLg(...a){try{if(bridge&&bridge.syLog)bridge.syLog(...a)}catch(e){}}
 function syMerge(target,r,known){const present=new Set(r.present.map(x=>x.id));const names=[];
   r.changed.forEach(c=>{if(c.err||!c.data)return;if(syHeld(c.id))return;if(syPend().includes(c.id))return;const i=target.branches.findIndex(b=>b.id===c.id);
-    migB(c.data);if(i>=0){if(JSON.stringify(target.branches[i])!==JSON.stringify(c.data)){target.branches[i]=c.data;names.push(c.data)}}else{target.branches.push(c.data);names.push(c.data)}});
+    migB(c.data);if(i>=0){const loc=target.branches[i];if(JSON.stringify(loc)!==JSON.stringify(c.data)){const k=(typeof isViewer==='function'&&isViewer())?'take':syCmp(loc,c.data);
+        if(k!=='take'){const can=canEditB(c.id);if(target===DB)syLg('받지 않음',c.id,k==='old'?'나스가 옛 판':'같은 판·다른 내용','나스 판',syRevOf(c.data),'이 PC 판',syRevOf(loc),can?'→ 올리기 대기':'(이 PC는 못 고치는 지점 — 그대로 둠)');
+          if(can){if(!(DB.syncPending||[]).includes(c.id))DB.syncPending=[...(DB.syncPending||[]),c.id];if(k==='old')(SYNC.healL=SYNC.healL||new Set()).add(c.id);return}if(k==='old')return}
+        if(syRevOf(c.data)==null&&syRevOf(loc)!=null){c.data._sync=Object.assign({},c.data._sync||{},{rev:syRevOf(loc)})} /* 옛 프로그램이 올린 것: 판 번호를 이어 줌 */
+        target.branches[i]=c.data;names.push(c.data)}}else{target.branches.push(c.data);names.push(c.data)}});
   const before=target.branches.length;const keep=target.branches.filter(b=>!(known[b.id]&&!present.has(b.id)&&!syHeld(b.id)));
   if(!keep.length&&before)return names; /* 3.87.1 받은 쪽이 텅 비었으면(새 저장소·빈 나스 등) 지점을 다 지우지 않음 */
   target.branches=keep;
@@ -6212,11 +6224,13 @@ async function syncPreApply(){if(!syOn())return {conflicts:[]};let r;try{r=await
   let o=null;if(ORIG){try{o=JSON.parse(ORIG)}catch(e){}}
   syMerge(DB,others,known);if(o){syMerge(o,others,known);o.syncKnown=known;ORIG=JSON.stringify(o)}
   others.changed.forEach(c=>{if(!c.err&&!syPend().includes(c.id))known[c.id]=c.sha});return {conflicts}}
+/* 4.32.1 [내 수정으로 덮어쓰기]는 그 지점 주인만: 지점장 PC는 자기 지점 · 관리자 PC도 자기 지점(home)만 — 다른 지점은 그 지점장이 우선 · 행정 PC는 못 함 */
+function syCanForce(list){if(!syOn())return true;if(typeof isStaff==='function'&&isStaff())return false;if(isViewer())return false;const mine=myBr();return (list||[]).every(c=>c.id===mine)}
 function syConflictDlg(list){return new Promise(res=>{const m=$('modal');m.hidden=false;m.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="scfT" style="width:min(600px,100%)"><h2 id="scfT">다른 PC가 먼저 고쳤어요</h2>
   ${list.map(c=>`<div class="box warn"><span><b>${esc(syBName(c.id))}</b> · <b>${esc(c.by)}</b> 님이 ${fmtT(c.at)}에 적용한 내용이 있어요. 지금 내 수정과 겹쳐요.</span></div>`).join('')}
-  <div class="hint">어느 쪽을 남길지 골라 주세요. 버리는 쪽도 이 PC의 백업 폴더에 남아요.</div>
-  <div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button class="btn" data-cf="cancel">취소</button><button class="btn" data-cf="theirs">상대 것 받기 · 내 수정 버리기</button><button class="btn danger" data-cf="mine">내 수정으로 덮어쓰기</button></div></div>`;
-  const h=e=>{const b=e.target.closest('[data-cf]');if(!b)return;e.stopPropagation();m.removeEventListener('click',h,true);m.hidden=true;res(b.dataset.cf)};m.addEventListener('click',h,true)})}
+  <div class="hint">${syCanForce(list)?'어느 쪽을 남길지 골라 주세요. 버리는 쪽도 이 PC의 백업 폴더에 남아요.':'<b>덮어쓰기는 그 지점 지점장 PC에서만 할 수 있어요.</b> 상대 것을 받으면 내 수정은 이 PC의 백업 폴더(내수정_버림)에 남아요 · [취소]하면 내 수정을 이 PC에 둔 채 나중에 다시 물어요.'}</div>
+  <div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button class="btn" data-cf="cancel">취소</button><button class="btn${syCanForce(list)?'':' pri'}" data-cf="theirs">상대 것 받기 · 내 수정 버리기</button>${syCanForce(list)?'<button class="btn danger" data-cf="mine">내 수정으로 덮어쓰기</button>':''}</div></div>`;
+  const h=e=>{const b=e.target.closest('[data-cf]');if(!b)return;e.stopPropagation();m.removeEventListener('click',h,true);m.hidden=true;res(b.dataset.cf==='mine'&&!syCanForce(list)?'cancel':b.dataset.cf)};m.addEventListener('click',h,true)})}
 /* 올리지 못한 적용(오프라인·충돌) 다시 보내기 — 받기 직후에 */
 async function syncResend(r){if(SYNC.pushing)return;let pend=syPend().filter(id=>DB.branches.some(b=>b.id===id)&&canEditB(id));
   if(!pend.length){if(syPend().length){DB.syncPending=[];await saveNow()}return}if(UI.edit||!r||!r.ok)return;
@@ -6227,12 +6241,16 @@ async function syncResend(r){if(SYNC.pushing)return;let pend=syPend().filter(id=
     if(auto.length){try{await bridge.backupNamed(JSON.stringify(DB),'내수정_버림_자동')}catch(e){}auto.forEach(c=>{const i=DB.branches.findIndex(b=>b.id===c.id);if(i>=0)DB.branches[i]=c.data;else DB.branches.push(c.data);known[c.id]=c.sha});
       const ids=new Set(auto.map(c=>c.id));pend=pend.filter(id=>!ids.has(id));conf=conf.filter(c=>!ids.has(c.id));DB.syncPending=syPend().filter(id=>!ids.has(id));await saveNow();render();
       toast(`${auto.map(c=>syBName(c.id)).join(', ')}: 이 PC에서 하루 넘게 못 올린 수정 대신 다른 PC 것을 받았어요 · 이 PC 수정은 백업(내수정_버림_자동)에 남아요`,8000);if(!pend.length)return}}
-  if(conf.length){if(SYNC.askedAt&&Date.now()-SYNC.askedAt<600000)return;SYNC.askedAt=Date.now();const ch=await syConflictDlg(conf);if(ch==='cancel')return;
+  /* 4.32.0 나스 것이 이 PC가 이미 올린 판보다 옛것이면(나스가 옛 파일로 돌아감) 묻지 않고 이 PC 것으로 다시 올림 */
+  const heal=new Set();conf=conf.filter(c=>{const loc=DB.branches.find(b=>b.id===c.id);if(loc&&(syCmp(loc,c.data,true)==='old'||(SYNC.healL&&SYNC.healL.has(c.id)&&(loc._sync||{}).base==null))){heal.add(c.id);force.add(c.id);return false}return true});
+  if(conf.length){if(SYNC.askedAt&&Date.now()-SYNC.askedAt<600000){if(!heal.size)return;pend=pend.filter(id=>heal.has(id)||!conf.some(c=>c.id===id));conf=[]}}
+  if(conf.length){SYNC.askedAt=Date.now();const ch=await syConflictDlg(conf);if(ch==='cancel')return;
     if(ch==='theirs'){try{await bridge.backupNamed(JSON.stringify(DB),'내수정_버림')}catch(e){}conf.forEach(c=>{const i=DB.branches.findIndex(b=>b.id===c.id);if(i>=0)DB.branches[i]=c.data;else DB.branches.push(c.data);known[c.id]=c.sha});
       DB.syncPending=pend.filter(id=>!conf.some(c=>c.id===id));await saveNow();render();if(!DB.syncPending.length){toast('상대 것을 받았어요');return}}
-    else force=new Set(conf.map(c=>c.id))}
+    else conf.forEach(c=>force.add(c.id))}
   const items=DB.syncPending.map(id=>{const b=DB.branches.find(x=>x.id===id);return {id,sha:known[id],data:b,force:force.has(id)}});
-  const res=await bridge.syncPush(items);Object.assign(known,res.shas||{});const done=Object.keys(res.shas||{});
+  const res=await bridge.syncPush(items);Object.assign(known,res.shas||{});syRevDone(res,known);const done=Object.keys(res.shas||{});
+  {const hd=done.filter(id=>heal.has(id));if(hd.length){syLg('옛 판 나스를 이 PC 것으로 다시 올림',hd.join());hd.forEach(id=>SYNC.healL&&SYNC.healL.delete(id));toast(`나스에 옛 자료가 있어서 이 PC의 새 자료로 다시 올렸어요: ${hd.map(syBName).join(', ')} · 나스에 있던 것은 백업(충돌_상대본)에 남아요`,8000)}}
   DB.syncPending=DB.syncPending.filter(id=>!done.includes(id));
   if(done.length){await bridge.syncUnlock(done);done.forEach(id=>{SYNC.mine.delete(id);SYNC.offline.delete(id)});toast(`밀려 있던 적용을 올렸어요: ${done.map(syBName).join(', ')}`)}
   await saveNow();renderSyncState()}
@@ -6266,12 +6284,12 @@ function syncGuard(){if(!syOn())return true;const id=B().id;
 async function syncAfterApply(){if(!syOn())return;const ids=[...new Set([...SYNC.mine,...SYNC.offline,...SYNC.held])].filter(id=>DB.branches.some(b=>b.id===id)&&canEditB(id));
   const known=DB.syncKnown=DB.syncKnown||{};const me=SYNC.info.name||'';
   const force=SYNC.force||new Set();SYNC.force=null;
-  const items=ids.map(id=>{const b=DB.branches.find(x=>x.id===id);if(typeof mstatStamp==='function')mstatStamp(b);b._sync={by:me,at:Date.now()};return {id,sha:known[id],data:b,force:force.has(id)}});
+  const items=ids.map(id=>{const b=DB.branches.find(x=>x.id===id);if(typeof mstatStamp==='function')mstatStamp(b);{const y=b._sync||{};const pr=y.rev==null?0:+y.rev;b._sync={by:me,at:Date.now(),rev:pr+1,base:y.base!=null?+y.base:pr}} /* 4.32.0 판 번호 · base=나스에 올라가 있는 판(못 올린 채 또 고쳐도 그대로) */return {id,sha:known[id],data:b,force:force.has(id)}});
   [...SYNC.deleted].forEach(id=>{if(DB.branches.some(b=>b.id===id))SYNC.deleted.delete(id)}); /* 4.05.0 H11: 되돌리기로 다시 있는 지점은 안 지움 */
   if(SYNC.deleted.size&&isOwner()){try{await bridge.syncDelete([...SYNC.deleted])}catch(e){}SYNC.deleted.forEach(id=>delete known[id]);SYNC.deleted.clear()}
   /* 4.05.0 M15: 올리기 '전에' 올리기 대기로 적어 두고 저장 → 올리다 창을 닫거나 꺼져도 다음에 켜면 다시 올림 · 성공한 것만 지움 */
   let r={ok:true,shas:{}};if(items.length){DB.syncPending=[...new Set([...syPend(),...items.map(x=>x.id)])];SYNC.pushing=true;try{if(bridge.pushBusy)bridge.pushBusy(true)}catch(e){}try{await saveNow()}catch(e){}
-    try{r=await bridge.syncPush(items)}catch(e){r={ok:false,err:e.message,shas:{}}}finally{SYNC.pushing=false;try{if(bridge.pushBusy)bridge.pushBusy(false)}catch(e){}}Object.assign(known,r.shas||{})}
+    try{r=await bridge.syncPush(items)}catch(e){r={ok:false,err:e.message,shas:{}}}finally{SYNC.pushing=false;try{if(bridge.pushBusy)bridge.pushBusy(false)}catch(e){}}Object.assign(known,r.shas||{});syRevDone(r,known)}
   const done=Object.keys(r.shas||{});const left=ids.filter(id=>!done.includes(id));if(done.length)DB.syncPending=syPend().filter(id=>!done.includes(id));
   if(left.length){DB.syncPending=[...new Set([...syPend(),...left])];
     toast((r.conflicts&&r.conflicts.length?'다른 PC가 먼저 고쳐서 아직 올리지 못했어요 · 잠시 뒤 어느 쪽을 남길지 물어볼게요':syNet()+'에 연결되면 자동으로 올릴게요')+` (${left.map(syBName).join(', ')})`,6000)}
@@ -6340,7 +6358,7 @@ async function syEnable(){const name=($('syName')&&$('syName').value.trim())||'�
   if(items.length){const r2=await bridge.syncPush(items);Object.assign(known,r2.shas||{});if(!r2.ok){toast(r2.err,5000)}}
   await bridge.save(JSON.stringify(DB),{quiet:true});syncStartTimer();render();toast('지점 연동을 켰어요 · 지점 코드를 만들 수 있어요')}
 function syncStartTimer(){clearInterval(SYNC.timer);if(syOn())SYNC.timer=setInterval(()=>{const al=()=>{try{if(typeof ckAlign==='function')ckAlign()}catch(e){}};if(!document.hidden)syncPull({silent:false}).then(al);else if(realOwner())syncPull({silent:true}).then(al) /* 3.78.4: 부원장님 PC는 최소화돼 있어도 받아서 코드 맞추기 */;updTick()},120000)}
-async function syncInit(){if(!bridge||!bridge.syncInfo){SYNC.ready=true;render();return}try{SYNC.info=await bridge.syncInfo()}catch(e){SYNC.ready=true;render();return}SYNC.ready=true;if(!syOn()){render();return}render();if(admLocked()||isStaff()||SYNC.info.role==='branch'){const mb=myBr();if(mb&&DB.branches.some(b=>b.id===mb)&&DB.currentBranch!==mb&&!UI.edit){DB.currentBranch=mb;render()}} /* 켜면 내 지점부터 (지점장·행정·잠근 관리자 PC) */
+async function syncInit(){if(!bridge||!bridge.syncInfo){SYNC.ready=true;render();return}try{SYNC.info=await bridge.syncInfo()}catch(e){SYNC.ready=true;render();return}SYNC.ready=true;if(isStaff()&&UI.edit){try{await bridge.backupNamed(JSON.stringify(DB),'행정_초안')}catch(e){}try{await discardEdit()}catch(e){}setTimeout(()=>toast('행정 PC는 이제 시간표를 보기만 해요 · 켜 두었던 수정 초안은 백업 폴더(행정_초안)에 남겼어요',8000),800)} /* 4.32.1 행정 PC: 업데이트 전에 켜 둔 수정 모드는 버림(초안은 백업에 있음) */if(!syOn()){render();return}render();if(admLocked()||isStaff()||SYNC.info.role==='branch'){const mb=myBr();if(mb&&DB.branches.some(b=>b.id===mb)&&DB.currentBranch!==mb&&!UI.edit){DB.currentBranch=mb;render()}} /* 켜면 내 지점부터 (지점장·행정·잠근 관리자 PC) */
   await syncPull({silent:true});try{if(bridge.ghLater)bridge.ghLater()}catch(e){} // 받은 뒤에 올림 — 옛 시간표가 먼저 올라가지 않게
   syncStartTimer();window.addEventListener('focus',()=>{syncPull().then(()=>{try{if(typeof ckAlign==='function')ckAlign()}catch(e){}})});renderSyncState();setTimeout(updTick,3000);setTimeout(()=>{try{if(typeof ckAlign==='function')ckAlign()}catch(e){}},6000) /* 3.78.4 지점장이 바꾼 자기 코드 맞추기 */}
 /* 3.87.0 나스 동기화: 4초마다 나스 파일 판 번호만 훑어서(가벼움) 바뀐 게 있으면 그때 받기 · 나스가 안 열리면 아무것도 안 함(2분 GitHub 받기 그대로) */
@@ -6929,11 +6947,25 @@ function exDlg(sid){const b=B(),o=V().sessions.find(x=>x.id===sid);if(!o)return;
   $('modal').dataset.ex=sid}
 document.addEventListener('click',e=>{const k=e.target.closest&&e.target.closest('[data-exk]');if(!k)return;document.querySelectorAll('[data-exk]').forEach(x=>x.setAttribute('aria-pressed',String(x===k)));document.querySelectorAll('.exopt').forEach(r=>r.hidden=r.dataset.for!==k.dataset.exk)});
 /* bid: 바꾸는 지점(없으면 지금 지점) · 배열이면 여러 지점을 한 번에(같은 이름 선생님 = 한 사람이라 전 지점에 같이 적을 때) */
+/* 4.32.1 행정 PC가 바꿀 수 없는 것(시간표): 시간표 묶음(versions — 학생을 반에서 '빼는' 것만 됨: 퇴원·휴원 처리) · 지금/예정 시간표 · 강사 · 요일·교시 · 칸 메모 · 당일 변경·공지(지나서 지워지는 것만 됨) · 가중치·폰 코드·지점장 */
+const STF_NO=w=>`행정 PC에서는 ${w}을(를) 바꿀 수 없어요 · 지점장·관리자 PC에서 해 주세요`;
+function stfDeny(b0,b1){if(!b0||!b1)return '';const J=x=>JSON.stringify(x===undefined?null:x);
+  for(const [k,w] of [['current','지금 시간표'],['sched','예정 시간표'],['scheds','예정 시간표'],['teachers','강사 정보'],['days','요일·교시'],['notes','시간표 메모'],['stw','통계 가중치'],['own','폰 코드'],['vw','폰 코드'],['mgr','지점장'],['name','지점 이름']])if(J(b0[k])!==J(b1[k]))return w;
+  for(const [k,w] of [['ex','당일 변경'],['ann','공지']]){const A=new Set((b0[k]||[]).map(J));if((b1[k]||[]).some(x=>!A.has(J(x))))return w}
+  const V0=b0.versions||[],V1=b1.versions||[];if(V0.length!==V1.length)return '시간표(보관함)';
+  for(let i=0;i<V0.length;i++){const a=V0[i],z=V1[i];const strip=v=>J(Object.assign({},v,{classes:(v.classes||[]).map(c=>Object.assign({},c,{members:null})),sessions:(v.sessions||[]).map(o=>Object.assign({},o,{a:null}))}));if(strip(a)!==strip(z))return '시간표(반·수업)';
+    for(let k=0;k<(a.classes||[]).length;k++){const m0=a.classes[k].members||{},m1=z.classes[k].members||{};for(const t of Object.keys(m1)){const A=new Set(m0[t]||[]);if(!(t in m0)||(m1[t]||[]).some(id=>!A.has(id)))return '반 배정'}}
+    for(let k=0;k<(a.sessions||[]).length;k++){const A=new Set(a.sessions[k].a||[]);if((z.sessions[k].a||[]).some(id=>!A.has(id)))return '반 배정'}}
+  return ''}
 async function quickChange(fn,msg,bid){if(typeof isViewer==='function'&&isViewer()){toast(RO_MSG);return false}if(typeof staleCheck==='function'&&(UI.stale||await staleCheck())){staleDlg();return false}const bids=Array.isArray(bid)?bid:bid?[bid]:[B().id];const BB=()=>DB.branches.find(x=>x.id===bids[0])||B();for(const id of bids){const bb=DB.branches.find(x=>x.id===id);if(bb&&fmtNew(bb)){fmtBlock(bb);return false}}if(UI.edit){commit(fn,msg+' · [적용]하면 반영돼요');return true}
   if(UI.peek||(typeof AUTO!=='undefined'&&AUTO.prev)){toast('지금 보고 있는 미리보기를 먼저 닫아 주세요');return false}
   let offQ=[];if(typeof syOn==='function'&&syOn()){for(const id of bids)if(!canEditB(id)){toast('다른 지점은 보기만 할 수 있어요');return false}
     await syncPull({silent:true});for(const id of bids){const l=await bridge.syncLock(id);if(!l.ok&&l.offline){offQ.push(id);SYNC.offline.add(id);continue}/* 4.27.3 나스가 끊겨도 이 PC에 저장 → 연결되면 올림(밀린 적용) */if(!l.ok){offQ.forEach(x=>SYNC.offline.delete(x));const nb=DB.branches.find(x=>x.id===id)||BB();if(!l.offline&&typeof canForceUnlock==='function'&&canForceUnlock(id)){lockForceDlg(id,l);return false}toast(`${l.by||'다른 관리자'} 님이 ${nb.name}을(를) 고치고 있어요 · 끝나면 다시 해 주세요`,5000);return false}SYNC.mine.add(id)}}
-  fn();if(typeof sesNorm==='function')sesNorm();DB.updated=new Date().toISOString();await saveNow();let offL=[];if(typeof syOn==='function'&&syOn()){await syncAfterApply();offL=offQ.filter(id=>syPend().includes(id));offQ.forEach(id=>SYNC.offline.delete(id))}render();toast(offL.length?msg+` · ${syNet()}에 연결되지 않아 이 PC에 저장했어요 · 연결되면 자동으로 올라가요`:msg+' · 선생님 화면에 몇 분 안에(최대 7분) 보여요',offL.length?6000:4000);return true}
+  const stf=typeof isStaff==='function'&&isStaff();const pre=stf?bids.map(id=>JSON.stringify(DB.branches.find(x=>x.id===id)||null)):null;
+  fn();if(typeof sesNorm==='function')sesNorm();
+  if(stf){let bad='';bids.forEach((id,k)=>{if(bad)return;bad=stfDeny(JSON.parse(pre[k]),DB.branches.find(x=>x.id===id))});
+    if(bad){bids.forEach((id,k)=>{const i=DB.branches.findIndex(x=>x.id===id);if(i>=0&&pre[k]!=='null')DB.branches[i]=JSON.parse(pre[k])});offQ.forEach(id=>SYNC.offline.delete(id));try{if(typeof syOn==='function'&&syOn())await syncAfterDiscard()}catch(e){}render();toast(STF_NO(bad),5000);return false}}
+  DB.updated=new Date().toISOString();await saveNow();let offL=[];if(typeof syOn==='function'&&syOn()){await syncAfterApply();offL=offQ.filter(id=>syPend().includes(id));offQ.forEach(id=>SYNC.offline.delete(id))}render();toast(offL.length?msg+` · ${syNet()}에 연결되지 않아 이 PC에 저장했어요 · 연결되면 자동으로 올라가요`:msg+' · 선생님 화면에 몇 분 안에(최대 7분) 보여요',offL.length?6000:4000);return true}
 async function exSave(){const sid=$('modal').dataset.ex;const o=V().sessions.find(x=>x.id===sid);if(!o)return;const k=(document.querySelector('[data-exk][aria-pressed="true"]')||{}).dataset.exk||'cancel';
   const x={id:uid('e'),date:$('exDate').value,sid,kind:k,memo:($('exMemo').value||'').trim()};
   if(k==='sub')x.t=$('exSubT').value;if(k==='move'){x.p=+$('exP').value;x.t=$('exMT').value;if(isNaN(x.p)){toast('옮길 교시를 골라 주세요');return}}
@@ -7913,7 +7945,7 @@ function adOps(b,x){const out=[];const td=todayStr();const by=x.mgr?(String(x.by
     case 'anDel':{b.ann=annLive(b).filter(i=>i.id!==a.id);break}
     default:throw '모르는 요청'}}catch(e){out.push(typeof e==='string'?e:'오류')}}
   return out}
-async function adApply(){const L=(RQS.ad||[]);if(!L.length||RQS.adBusy||UI.edit||UI.peek||(typeof AUTO!=='undefined'&&AUTO.prev)||UI.stale)return;RQS.adBusy=true;
+async function adApply(){if(typeof isStaff==='function'&&isStaff())return; /* 4.32.1 폰 관리 요청(반 넣기 등)은 지점장·관리자 PC가 반영 */const L=(RQS.ad||[]);if(!L.length||RQS.adBusy||UI.edit||UI.peek||(typeof AUTO!=='undefined'&&AUTO.prev)||UI.stale)return;RQS.adBusy=true;
   try{const bad=L.filter(x=>x.adBad||!x.ops);for(const x of bad){try{await bridge.rqClose(x.num,false)}catch(e){}}
     const ok=L.filter(x=>!x.adBad&&x.ops).sort((a,z)=>(a.pat||a.at)-(z.pat||z.at));
     for(const br of [...new Set(ok.map(x=>x.br))]){const b0=DB.branches.find(i=>i.id===br);if(!b0)continue;const xs=ok.filter(x=>x.br===br);
@@ -10938,7 +10970,7 @@ const HELP=[
   ${HF('cpgr','학년 섞인 반의 명단 창 (데모 자료)')}
   <li>카드를 누르면 명단 창 아래 <b>[+ 학생 넣기 · 신입 등록]</b>. 있는 학생은 이름을 고르면 바로 들어가고, 처음 보는 이름이면 <b>신입</b>으로 등록돼요. 학교·학년은 나중에 자동 점검의 <b>'신입 정보'</b>를 눌러 넣어도 돼요.</li>
   ${HF('qa','학생 넣기 · 신입 등록 창 — 이름을 치면 비슷한 학생이 떠요')}
-  <li>보기 모드에서도(지점장·행정 PC) 카드의 [+ 학생 넣기]와 × 두 번으로 바로 넣고 빼요.</li>
+  <li><b>행정 PC</b>(4.32.1): 시간표는 <b>보기만</b> 해요 — 수정 모드, 반에 학생 넣기·빼기, 당일 변경, 보관함·예정 시간표, 강사 정보는 지점장·관리자 PC에서. 행정 PC에서 바로 되는 것: <b>학생 추가·정보·연락처·상태(휴원·퇴원 — 퇴원하면 반에서 빠지는 것까지)·가능 시간, 입학 문의, 업무·메모 시트, 명부 가져오기, 자체시험 점수, 학교 정보, 내보내기</b>. 막힌 것을 누르면 "행정 PC에서는 ○○을(를) 바꿀 수 없어요"라고 알려 주고 원래대로 둬요.</li>
   <li><b>예정 시간표 같이 고치기</b>: 바뀔 예정 시간표가 있을 때 지금 시간표에서 학생을 넣거나 빼면, 예정 시간표의 <b>같은 이름 반</b>에도 똑같이 들어가요.</li>
   <li><b>예정 시간표에 같은 반이 없을 때</b> (4.14.0): 예정 시간표에서 반 이름이 바뀌었거나 없어진 반에 학생을 넣으면, 넣은 직후 <b>"예정 시간표에는 어느 반에 넣을까요?"</b> 창이 떠요. 학생마다 예정 시간표의 반·선생님을 고르고 [예정 시간표에 넣기], 나중에 하려면 [넣지 않기]. 시간표 칸의 [+ 학생 넣기]·반 관리·학생 주간 시간표·입학 문의(입학 예정·바로 재원)에서 넣을 때 모두 물어보고, 폰 관리 화면에서 넣을 때는 보내기 전에 물어봐요.${HF('nxask','예정 시간표에 같은 이름 반이 없으면 어느 반에 넣을지 물어봐요')} 반대로 <b>뺄 때</b>도(4.14.1) 그 학생이 예정 시간표의 다른 이름 반에 들어 있으면 <b>"예정 시간표에서는 어느 반에서 뺄까요?"</b>를 물어봐요 — 체크한 반에서만 빠지고, [그대로 두기]면 예정 시간표엔 남아요.</li></ul>`},
  {id:'student',t:'학생 주간 시간표 · 시간 조건 · 문자용 복사',b:`
@@ -10946,7 +10978,7 @@ const HELP=[
   <ul><li><b>여는 법</b>: [학생 관리]에서 이름을 누르면 학생 정보 창 → 수강 반 옆 <b>[주간 시간표]</b>. Ctrl+K로 학생 이름을 찾아서 열어도 돼요. 왼쪽 위 <b>[← 학생 관리]</b>로 돌아가요. 위쪽 학생 칸에서 다른 학생으로 바로 바꿀 수 있어요. (예전 [학생별] 탭 — 4.01.3에 탭은 뺐어요)</li>
   <li><b>재원생 전체 PDF</b>는 [학생 관리] 위쪽 단추로 옮겼어요.</li>
   <li><b>수강 반</b> 줄에서 × 빼기, [반에 넣기…]가 돼요.</li>
-  <li><b>[시간 조건]</b>: 요일·교시 칸마다 <b>보통 → 선호 → 수업 불가</b>. 행정 선생님 PC에서도 칸을 눌러 고친 뒤 <b>[저장]</b>. 불가 시간에 수업이 있으면 자동 점검에 오류로 떠요.</li>
+  <li><b>[시간 조건]</b>: 요일·교시 칸마다 <b>보통 → 선호 → 수업 불가</b>. 학생 가능 시간은 행정 선생님 PC에서도 칸을 눌러 고친 뒤 <b>[저장]</b>. 불가 시간에 수업이 있으면 자동 점검에 오류로 떠요.</li>
   ${HF('avail','시간 조건 — 칸을 누를 때마다 보통 → 선호 → 불가')}
   <li><b>[문자용 복사]</b>: 이름 없이 <i>월·수 17:00~18:30 중1 A1 (서성완T)</i>처럼 요일·시간·반만 글로 복사돼요 — 문자·카톡에 붙여 넣으면 돼요. 폰에서는 학생 카드 아래 <b>[시간표 복사]</b>.</li></ul>`},
  {id:'students',t:'학생 관리 (상태 · 연락처 · 신입 · 퇴원)',b:`
@@ -11312,6 +11344,8 @@ const HELP=[
   <li><b>새로 연결·다시 설치한 PC</b>(4.31.1): 연결하자마자 나스 위치부터 받아서 나스의 최신 자료를 받아요. 나스가 원본인데 이 PC가 나스에 못 닿으면, 예전 GitHub 사본(나스로 옮긴 뒤로 안 바뀜)을 받지 않고 '나스에 연결되지 않아 받지 못했어요'를 띄워요. 다시 연결하면 예전 연결 때 못 올린 수정 표시도 지워지고, <b>열람 전용 PC</b>는 늘 받은 자료로 덮어요.</li>
   <li><b>폰 시간표와 비교 띠</b>(4.31.3): 5분마다 폰에 올라간 시간표의 지점별 적용 시각과 이 PC 자료를 비교해요. 폰이 더 새것이면 <b>"이 PC가 최신 자료를 못 받고 있어요"</b>(나스가 안 닿는 PC 등 · [지금 받기]), 이 PC가 15분 넘게 더 새것이면 <b>"폰 시간표가 이 PC보다 옛것이에요"</b>([폰에 지금 올리기])가 떠요. 최신을 못 받는 PC는 관리자 PC [연결된 PC] 목록에도 <b>최신 못 받음</b>으로 표시돼요. PC마다 나스 드라이브 문자가 달라도(Z:·Y:) 같은 폴더를 찾아 써요(4.31.2).</li>
   <li><b>저절로 바로잡기</b>(4.31.5): ① 이 PC가 하루 넘게 못 올린 수정 때문에 어떤 지점이 옛것으로 멈춰 있으면, 묻지 않고 다른 PC(나스) 것을 받아요. 이 PC 수정은 백업 '내수정_버림_자동'에 남아요(하루 안이면 지금처럼 띠·고르기 창). ② 나스가 끊기면 20초마다 다시 붙어 보고, 2분마다 다른 드라이브 문자(Z:·Y:…)와 네트워크 주소에서도 같은 폴더를 찾아요. 붙으면 바로 받아요.</li>
+  <li><b>[내 수정으로 덮어쓰기]는 그 지점 주인만</b>(4.32.1): 다른 PC와 수정이 겹쳤을 때, 덮어쓰기 단추는 <b>그 지점 지점장 PC</b>(관리자 PC는 자기 지점일 때)에만 보여요. 관리자 PC라도 다른 지점은 그 지점장이 우선이라 [상대 것 받기]와 [취소]만 있고, 행정 PC에는 없어요. 받으면 내 수정은 백업(내수정_버림)에 남아요.</li>
+  <li><b>옛 자료가 새 자료를 덮지 못해요</b>(4.32.0): 지점 시간표마다 <b>판 번호</b>가 있어서 [적용]할 때마다 하나씩 올라가요. ① 나스에서 받은 것이 이 PC 것보다 <b>옛 판</b>이면 받지 않고, 이 PC의 새 자료를 나스에 다시 올려요(나스에 있던 옛 파일은 백업 폴더의 <b>충돌_상대본</b>에 남음) — 프로그램을 껐다 켜거나 폰 요청이 들어와도 어제 고친 것이 그 전 상태로 돌아가지 않아요. ② 이 PC 자료가 옛 바탕 위에서 고친 것이면 올리기가 막히고 어느 쪽을 남길지 물어요. ③ 나스에 쓴 뒤에는 <b>다시 읽어서 똑같은지 확인</b>하고, 다르면 다시 써요. ④ 받기·올리기·충돌은 <b>data\\sync.log</b>에 한 줄씩 남아요(지점·판 번호·누가·언제만 — 학생·시간표 내용은 안 적어요). 판 번호가 없는 옛 프로그램(4.31 이하)이 올린 것은 적용 시각으로 견줘요.</li>
   ${HF('lagbar','폰 시간표와 비교 띠 (데모 자료)')}
   ${HF('pendbar','이 PC에만 있는 수정 띠 (데모 자료)')}
   <li>인터넷이 끊겨도 고치고 적용할 수 있어요. 연결되면 자동으로 올라가요("⏳ 올리기 대기").</li>
