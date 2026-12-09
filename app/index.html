@@ -4037,7 +4037,7 @@ var qrcode = function() {
 /* 4.01.0 펼침 메뉴(details.impm·.thm): 바깥을 누르거나 항목을 고르면 닫힘 */
 document.addEventListener('click',e=>{document.querySelectorAll('details.impm[open],details.thm[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.impm-l button'))d.open=false})},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details.impm[open],details.thm[open]').forEach(d=>d.open=false)});
-const APPVER='4.32.1', APPDATE='2026-12-03';
+const APPVER='4.32.4', APPDATE='2026-12-03';
 const DAYS=['월','화','수','목','금','토','일'];
 // 파스텔 추천 색 52가지 (밝은 24 + 조금 진한 24 + 무채색 4)
 const PALETTE=['#F1C9C5','#F1D4C5','#F1DFC5','#F1EAC5','#EEF1C5','#E3F1C5','#D8F1C5','#CDF1C5','#C5F1C9','#C5F1D4','#C5F1DF','#C5F1EA','#C5EEF1','#C5E3F1','#C5D8F1','#C5CDF1','#C9C5F1','#D4C5F1','#DFC5F1','#EAC5F1','#F1C5EE','#F1C5E3','#F1C5D8','#F1C5CD','#E3A6A0','#E3B7A0','#E3C7A0','#E3D8A0','#DEE3A0','#CDE3A0','#BCE3A0','#ABE3A0','#A0E3A6','#A0E3B7','#A0E3C7','#A0E3D8','#A0DEE3','#A0CDE3','#A0BCE3','#A0ABE3','#A6A0E3','#B7A0E3','#C7A0E3','#D8A0E3','#E3A0DE','#E3A0CD','#E3A0BC','#E3A0AB','#E5E1D8','#D8DEE6','#E8D9CF','#D9E4D7'];
@@ -5052,21 +5052,24 @@ function parseRoster(buf){
   const tables=[...doc.querySelectorAll('table')];
   let tb=null,hdrRow=-1;
   for(const t of tables){const rows=[...t.rows];const i=rows.findIndex(r=>[...r.cells].some(c=>c.textContent.trim()==='학생')&&[...r.cells].some(c=>c.textContent.trim()==='반'));if(i>=0&&(!tb||rows.length<tb.rows.length||true)){tb=t;hdrRow=i}}
-  if(!tb)throw new Error('명부 표(학생·반 칸)를 찾지 못했어요');
+  /* 4.32.4 에듀OK 엑셀의 칸 이름이 전부 '??'로 깨져 나오는 경우(2026-12 문자 인증이 생긴 뒤): 이름 대신 자리로 읽음 — 44칸짜리 재학생명부(No·학생·성별·생년월일·학교·학년·입학일·전화·학생 핸드폰·…·보호자 핸드폰(12번째·15번째)·…·반(27번째))일 때만 */
+  let GARB=false;const QQ=/^\?+\d?$/;
+  if(!tb){for(const t of tables){const rows=[...t.rows];const i=rows.findIndex(r=>{const c=[...r.cells].map(x=>x.textContent.trim());return c[0]==='No'&&c.length===44&&c.filter(x=>QQ.test(x)).length>=30&&c[1]==='??'&&c[26]==='?'&&/^SMS/.test(c[18]||'')});if(i>=0){tb=t;hdrRow=i;GARB=true}}}
+  if(!tb){if(tables.some(t=>[...t.rows].some(r=>r.cells[0]&&r.cells[0].textContent.trim()==='No'&&[...r.cells].filter(c=>QQ.test(c.textContent.trim())).length>=5)))throw new Error("에듀OK 엑셀의 칸 이름이 '??'로 깨져 있고 칸 수가 알던 것과 달라요 · 이 파일을 보내 주시면 맞출게요");throw new Error('명부 표(학생·반 칸)를 찾지 못했어요')}
   const rows=[...tb.rows];const grid=[];const pend=[];
   rows.forEach((r,ri)=>{const line=[];let ci=0;
     const fill=()=>{while(pend[ci]&&pend[ci].left>0){line[ci]=pend[ci].v;pend[ci].left--;ci++}};
     fill();[...r.cells].forEach(c=>{fill();const v=c.textContent.replace(/ /g,' ').trim();const cs=+c.colSpan||1,rs=+c.rowSpan||1;for(let k=0;k<cs;k++){line[ci]=v;if(rs>1)pend[ci]={v,left:rs-1};ci++}});fill();grid.push(line)});
   const hd=grid[hdrRow];const ix=n=>hd.findIndex(x=>x===n);
-  const I={no:ix('No'),name:ix('학생'),school:ix('학교'),grade:ix('학년'),cls:ix('반'),from:hd.findIndex(x=>/^(입학일|입학일자|입학 일자|입원일|등록일)$/.test(String(x||'').trim()))};
+  const I=GARB?{no:0,name:1,school:4,grade:5,cls:26,from:6}:{no:ix('No'),name:ix('학생'),school:ix('학교'),grade:ix('학년'),cls:ix('반'),from:hd.findIndex(x=>/^(입학일|입학일자|입학 일자|입원일|등록일)$/.test(String(x||'').trim()))};
   const dt=v=>{const m=/(\d{4})[.\-/년\s]*(\d{1,2})[.\-/월\s]*(\d{1,2})/.exec(String(v||''));if(!m)return '';const d=`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;return +m[2]>=1&&+m[2]<=12&&+m[3]>=1&&+m[3]<=31?d:''};
   /* 연락처 칸: 머리에 연락처·전화·휴대폰 등이 있으면 — 학부모·보호자·어머니·아버지 말이 있으면 학부모, 아니면 학생 */
   const PH=/연락처|전화|휴대|핸드폰|HP|폰/i,PAR=/학부모|보호자|부모|어머니|엄마|아버지|아빠|모친|부친|\(모\)|\(부\)|^모|^부/;
   const phCols=hd.map((h,i)=>({h:String(h||'').trim(),i})).filter(x=>PH.test(x.h)&&x.i!==I.name);
-  const parCols=phCols.filter(x=>PAR.test(x.h)).map(x=>({i:x.i,l:(x.h.replace(PH,'').replace(/[()\s·_-]|번호|연락/g,'').trim()||'학부모').replace(/^부$/,'아버지').replace(/^모$/,'어머니')}));
+  const parCols=GARB?[{i:11,l:'학부모'},{i:14,l:'학부모'}]:phCols.filter(x=>PAR.test(x.h)).map(x=>({i:x.i,l:(x.h.replace(PH,'').replace(/[()\s·_-]|번호|연락/g,'').trim()||'학부모').replace(/^부$/,'아버지').replace(/^모$/,'어머니')}));
   /* 학생 번호 칸: 핸드폰·휴대폰을 먼저, 없으면 연락처·전화번호 (집 전화가 '--'로 비어 있어도 핸드폰 칸에서 읽음) */
   const pri=h=>/핸드폰|휴대|HP|폰/i.test(h)?0:/연락처/.test(h)?1:2;
-  const stuCols=phCols.filter(x=>!PAR.test(x.h)).sort((a,z)=>pri(a.h)-pri(z.h)).map(x=>x.i);
+  const stuCols=GARB?[8]:phCols.filter(x=>!PAR.test(x.h)).sort((a,z)=>pri(a.h)-pri(z.h)).map(x=>x.i);
   const phN=v=>{const d=String(v||'').replace(/\D/g,'');return /^0\d{8,10}$/.test(d)?d:''};
   const out=new Map();
   grid.slice(hdrRow+1).forEach(l=>{const name=(l[I.name]||'').trim();if(!name||name==='학생')return;const key=(l[I.no]||'')+'|'+name;
@@ -7374,7 +7377,7 @@ function inqBoxHTML(b){const L=inqLive(b).sort((a,z)=>(a.want||'9').localeCompar
 function parseInq(buf){let txt=new TextDecoder('euc-kr').decode(buf);if(/charset\s*=\s*["']?utf-?8/i.test(txt.slice(0,600)))txt=new TextDecoder('utf-8').decode(buf);
   const doc=new DOMParser().parseFromString(txt,'text/html');let rows=null,hi=-1;
   for(const t of doc.querySelectorAll('table')){const rs=[...t.rows];const i=rs.findIndex(r=>{const c=[...r.cells].map(x=>x.textContent.trim());return c.includes('이름')&&(c.includes('입학희망일')||c.includes('보호자핸드폰'))});if(i>=0){rows=rs;hi=i;break}}
-  if(!rows)throw new Error("'입학희망생명부' 엑셀이 아닌 것 같아요 (이름·입학희망일 칸을 못 찾았어요)");
+  if(!rows){if([...doc.querySelectorAll('tr')].some(r=>[...r.cells].filter(c=>/^\?+\d?$/.test(c.textContent.trim())).length>=5))throw new Error("에듀OK 엑셀의 칸 이름이 '??'로 깨져 있어요 · 이 입학희망생명부 파일을 보내 주시면 맞출게요");throw new Error("'입학희망생명부' 엑셀이 아닌 것 같아요 (이름·입학희망일 칸을 못 찾았어요)")}
   const H=[...rows[hi].cells].map(c=>c.textContent.trim());const ix=n=>H.indexOf(n);const out=[];
   const v=(cs,n)=>{const i=ix(n);return i<0||!cs[i]?'':cs[i].textContent.trim()};const dg=x=>{x=String(x||'').replace(/\D/g,'');return /^0\d{8,10}$/.test(x)?x:''};const dt=x=>/^\d{4}-\d{2}-\d{2}/.test(x)?x.slice(0,10):'';
   rows.slice(hi+1).forEach(r=>{const cs=[...r.cells];const name=v(cs,'이름').replace(/\s+/g,'');if(!name)return;
@@ -7547,6 +7550,8 @@ async function eokDlg(msg){if(!bridge||!bridge.eokInfo){toast('프로그램에�
 async function eokSave(){const id=($('eoId').value||'').trim(),pw=$('eoPw').value||'';if(!id){toast('아이디를 넣어 주세요');return}const inf=(await bridge.eokInfo())[B().id]||{};if(!pw&&!inf.has){toast('비밀번호를 넣어 주세요');return}
   await bridge.eokSet({branch:B().id,id,pw});eokDlg('저장했어요 · 이제 위 버튼으로 받으면 돼요')}
 async function eokClear(){await bridge.eokSet({branch:B().id,clear:true});eokDlg('계정을 지웠어요')}
+/* 4.32.3 에듀OK 문자 2차 인증: 인증 창이 뜨면 안내를 바꿈 */
+if(typeof bridge!=='undefined'&&bridge&&bridge.onEokStage)bridge.onEokStage(m=>{const st=$('eoSt');if(st&&m==='otp'){st.className='eost busy';st.innerHTML='<b>에듀OK 창이 열렸어요</b> — [인증번호 발송]을 누르고, 문자로 온 번호를 넣은 뒤 <b>[인증 후 다운로드]</b>를 눌러 주세요 · 받으면 여기서 저절로 이어져요(5분 안에)'}});
 async function eokGo(kind){const st=$('eoSt');document.querySelectorAll('[data-act="eokGo"]').forEach(x=>x.disabled=true);st.className='eost busy';st.textContent=`에듀OK에서 ${kind==='roster'?'재학생명부':'입학희망생명부'}를 받는 중…`;
   const bid=B().id;const r=await bridge.eokFetch({branch:bid,kind});
   if(!r.ok){st.className='eost err';st.textContent=r.err+(r.login?'':' · 안 되면 지금처럼 직접 받아서 [가져오기]로 넣어도 돼요');document.querySelectorAll('[data-act="eokGo"]').forEach(x=>x.disabled=false);if(r.login||r.need){const d=document.querySelector('.eoacc');if(d)d.open=true}return}
@@ -11190,6 +11195,7 @@ const HELP=[
   <li><b>주간 시간표 가져오기</b>: 관리 프로그램의 강사별 주간 .xls를 지금 시간표와 비교해서 바뀐 것만 골라 반영해요.</li>
   <li><b>재학생명부 가져오기</b>: 학생 추가·학년 갱신·연락처·입학일. <b>명부(에듀OK)에 없는 재원생</b>은 학생 관리 맨 위에 듣는 반과 함께 떠요 — 학생마다 <b>퇴원·휴원·그대로</b>를 고르고(기본 퇴원 · '모두'로 한꺼번에) [반영]. 퇴원은 오늘 날짜로 모든 반·특강 명단에서 빠지고 '퇴원'에 남아요(다음 명부에 다시 나오면 재입학으로 되살아나요).</li>
   <li><b>에듀OK에서 받기</b>: 처음 한 번 <b>그 지점 에듀OK 아이디·비밀번호</b>를 넣어 저장(이 PC에만 암호화 · 다른 PC로 안 넘어가요). 그다음부터 [재학생명부 받기]·[입학희망생명부 받기]로 10~20초 만에 바로 불러와요. <b>행정 선생님 PC에서도</b> 똑같이 돼요(그 PC에서 처음 한 번 계정 넣기 · 소속 지점에만 반영).</li>
+  <li><b>문자 2차 인증</b>(4.32.3): 에듀OK가 엑셀을 받을 때 문자 인증을 요구하면(2026-12부터), <b>에듀OK 창이 저절로 열려요</b>. 그 창에서 <b>[인증번호 발송]</b> → 문자로 온 6자리 입력 → <b>[인증 후 다운로드]</b>를 누르면 파일을 받아 여기서 이어가요(5분 안에). 인증번호는 프로그램이 다루지 않고 직접 넣어요 — 등록된 휴대전화를 가진 사람이 있어야 받을 수 있어요.</li>
   ${HF('eok','에듀OK에서 받기')}</ul>`},
  {id:'special',t:'방학 특강',b:`
   ${HF('special','특강 관리 — 요일·시작 시간·길이·기간·강사·학생')}
