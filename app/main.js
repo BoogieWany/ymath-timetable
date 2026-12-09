@@ -279,7 +279,7 @@ async function encV2(v,extra){let db;try{db=JSON.parse(fs.readFileSync(FILE,'utf
 /* 4.19.4 올라가 있는 view.json(j)에 이 PC(vj)보다 새로 적용된 지점이 하나라도 있으면 true → 안 올림 (켜자마자 아직 못 받은 PC·연동이 끊긴 PC가 옛 시간표로 덮던 것) */
 /* 4.30.4 폰 자료 모양 번호 · 4.30.5부터는 프로그램 버전 번호 그 자체(build.py가 ENG_VER를 채움) → 손으로 올릴 일 없이
    더 새 판이 올린 view.json은 옛 판 PC가 절대 덮지 않음 (4.30.4 PC는 fmt>1이면 안 덮으니 그대로 맞물림) */
-const ENG_VER='4.31.13';
+const ENG_VER='4.32.0';
 const VIEW_FMT=ENG_VER.split('.').map(Number).reduce((a,x,i)=>a+x*[10000,100,1][i],0);
 const viewOlder=(vj,j)=>{if(j&&(+j.fmt||0)>VIEW_FMT)return true;if(!j||!j.sa||!vj||!vj.sa)return false;return Object.keys(j.sa).some(id=>id in vj.sa&&(+j.sa[id]||0)>(+vj.sa[id]||0))};
 /* 4.31.7 올라가 있는 폰 시간표에 이 PC보다 새 지점이 있어도, 그게 나스(원본)에 없는 것(나스에 못 붙은 PC가 저 혼자 고친 것)이면 이 PC가 옛것이 아님 → 막지 않고 올림
@@ -540,7 +540,7 @@ async function nsMetaMark(){const m=await nsMetaGet();m._seeded=Date.now();await
 async function nsUpRaw(){if(process.env.YMT_NONAS)return false;const n=syCfg().nas;if(!n||n.off||!nsCfgPaths().length)return false;const iv=+process.env.YMT_NSUP||0;if(NS.ok!==null&&Date.now()-NS.at<(iv||(NS.ok?60000:20000)))return NS.ok;NS.at=Date.now();
   const C0=nsCfgPaths();const AL=Date.now()-(NS.altAt||0)>120000?(NS.altAt=Date.now(),nsAlts().filter(x=>!C0.includes(x))):[]; /* 4.31.5 다른 드라이브 문자 찾기는 2분에 한 번(끊긴 드라이브에서 오래 기다리지 않게) · 평소엔 20초마다 다시 붙어 봄 */
   let e1='';for(const b of [...C0,...AL]){try{await nsT(fs.promises.access(b));const r=path.join(b,NAS_DIR,'동기화');if(!C0.includes(b))await nsT(fs.promises.access(path.join(r,'branches')));for(const s of ['branches','locks','shared'])await nsT(fs.promises.mkdir(path.join(r,s),{recursive:true}));
-      const t=path.join(r,'.w_'+(syCfg().dev||'x'));await nsT(fs.promises.writeFile(t,String(Date.now())));await nsT(fs.promises.unlink(t));if(n.use!==b){n.use=b;sySave()}NS.ok=true;NS.err='';return true}catch(e){if(C0.includes(b)&&(b===n.drv||!e1))e1=e.message}} /* 4.31.7 오류 문구는 설정된 폴더(Z: 등) 것 — 다른 문자 찾기(D: 등) 것이 덮지 않게 */
+      const t=path.join(r,'.w_'+(syCfg().dev||'x'));await nsT(fs.promises.writeFile(t,String(Date.now())));await nsT(fs.promises.unlink(t));if(n.use!==b){syLog('나스 길 바뀜',String(n.use||'없음'),'→',b);n.use=b;sySave()}NS.ok=true;NS.err='';return true}catch(e){if(C0.includes(b)&&(b===n.drv||!e1))e1=e.message}} /* 4.31.7 오류 문구는 설정된 폴더(Z: 등) 것 — 다른 문자 찾기(D: 등) 것이 덮지 않게 */
   NS.err=e1||NS.err;NS.ok=false;return false}
 async function nsList(sub){const d=nsDir(sub);const names=(await nsT(fs.promises.readdir(d))).filter(n=>n.endsWith('.json'));const out=[];
   for(const n of names){const fp=path.join(d,n),k=sub+'/'+n;let st;try{st=await nsT(fs.promises.stat(fp))}catch(e){if(e.code==='ENOENT')continue;throw e}
@@ -550,7 +550,18 @@ async function nsList(sub){const d=nsDir(sub);const names=(await nsT(fs.promises
 async function nsRead(fp){try{return await nsT(fs.promises.readFile(fp))}catch(e){if(e.code==='ENOENT')return null;throw e}}
 /* 4.11.0: 나스가 잠깐 파일을 잡고 있어서(EPERM·EBUSY) 이름 바꾸기가 튕기면 조금 쉬었다 다시 · 끝까지 안 되면 덮어쓰기 복사로 */
 async function nsRen(t,fp){const W=[150,400,900];for(let i=0;;i++){try{await nsT(fs.promises.rename(t,fp));return}catch(e){if(!/EPERM|EBUSY|EACCES/.test(e&&e.code||'')||i>=W.length){if(/EPERM|EBUSY|EACCES/.test(e&&e.code||'')){try{await nsT(fs.promises.copyFile(t,fp));try{await fs.promises.unlink(t)}catch(_){}return}catch(_){}}try{await fs.promises.unlink(t)}catch(_){}throw e}await new Promise(r=>setTimeout(r,W[i]))}}}
-async function nsWrite(fp,buf){const t=fp+'.'+(syCfg().dev||'x').slice(0,8)+'.tmp';await nsT(fs.promises.writeFile(t,buf));await nsRen(t,fp)
+/* 4.32.0 연동 기록(data\\sync.log): 받기·올리기·충돌·다시 쓰기를 한 줄씩 — 학생 자료는 안 적음(지점 id·판 번호·sha 앞자리·누가·언제만) · 300KB 넘으면 앞 절반 버림 */
+const SYLOG=path.join(DATA,'sync.log');
+function syLog(...a){try{const d=new Date(Date.now()+9*3600e3).toISOString().slice(5,19).replace('T',' ');fs.appendFileSync(SYLOG,d+' '+a.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' ').replace(/\s+/g,' ').slice(0,400)+'\n','utf8');if(Math.random()<0.02){const st=fs.statSync(SYLOG);if(st.size>300e3){const t=fs.readFileSync(SYLOG,'utf8');fs.writeFileSync(SYLOG,t.slice(t.length>>1),'utf8')}}}catch(e){}}
+const syRev=d=>{const r=d&&d._sync&&d._sync.rev;return r==null?null:+r};
+/* 4.32.0 올린 기록을 나스에도(동기화\\log\\<이 PC>.log · PC마다 제 파일에만 덧붙임): 어느 PC가 언제 어떤 판을 올렸는지·덮어썼는지 나중에 한곳에서 봄 · 200KB 넘으면 앞 절반 버림 · 안 되면 조용히 넘어감 */
+async function nsLogPush(line){try{const d=nsDir('log');await nsT(fs.promises.mkdir(d,{recursive:true}));const fp=path.join(d,String(syCfg().dev||'x').replace(/[^\w-]/g,'')+'.log');const t=new Date(Date.now()+9*3600e3).toISOString().slice(0,19).replace('T',' ');
+    await nsT(fs.promises.appendFile(fp,t+' '+String(syCfg().name||'')+' '+line.replace(/\s+/g,' ').slice(0,300)+'\n','utf8'));if(Math.random()<0.03){const st=await fs.promises.stat(fp);if(st.size>200e3){const x=await fs.promises.readFile(fp,'utf8');await fs.promises.writeFile(fp,x.slice(x.length>>1),'utf8')}}}catch(e){}}
+ipcMain.on('syLog',(e,...a)=>syLog('화면',...a.slice(0,8)));
+/* 4.32.0 나스에 쓴 뒤 다시 읽어 똑같은지 확인(같지 않으면 다시 씀 · 3번 해도 다르면 오류 → 올리기 대기로 남아 나중에 다시) — 나스 드라이브가 쓴 척만 하고 옛 파일을 남기던 일을 잡음 */
+async function nsWrite(fp,buf){const t=fp+'.'+(syCfg().dev||'x').slice(0,8)+'.tmp';const want=blobSha(buf);
+  for(let i=0;;i++){await nsT(fs.promises.writeFile(t,buf));await nsRen(t,fp);let got='';try{const b=await nsT(fs.promises.readFile(fp));got=blobSha(b)}catch(e){got='읽기 실패 '+(e&&e.code||'')}
+    if(got===want)break;syLog('쓰기확인 다름',path.basename(fp),'시도',i+1,want.slice(0,8),'≠',String(got).slice(0,24));if(i>=2)throw new Error('나스에 제대로 쓰이지 않았어요('+path.basename(fp)+')');await new Promise(r=>setTimeout(r,400*(i+1)))}
   try{const st=await fs.promises.stat(fp);NS.st[path.basename(path.dirname(fp))+'/'+path.basename(fp)]={m:st.mtimeMs,s:st.size,sha:blobSha(buf)}}catch(e){}}
 /* GitHub로 뒤에서 똑같이 올리기 (같은 파일은 마지막 것만) */
 /* 4.10.0 GitHub 백업 사본은 끔(나스 중심 · PC마다 전체 사본과 30분 자동 백업이 있음) — Pages 빌드 줄이기 · 다시 켜려면 syCfg().ghMirror=true */
@@ -567,15 +578,19 @@ async function nsPull(known,opt){const list=await nsList('branches');const out=[
   for(const f of list){if(known&&known[f.id]===f.sha)continue;const b=await nsRead(f.fp);if(!b)continue;let data=null,sha=blobSha(b);try{data=syDec(b)}catch(err){
       /* 깨진 나스 파일: 4.10.0 이 PC가 가진 그 지점 사본으로 되살림(GitHub 사본은 꺼서 최신이 아님) · 깨진 파일은 이 PC 백업 폴더에 */
       try{let db={branches:[]};try{db=JSON.parse(fs.readFileSync(FILE,'utf8'))}catch(_){}const lb=(db.branches||[]).find(x=>x&&x.id===f.id);if(!lb)throw new Error('이 PC에 사본 없음');const g=syEnc(lb);data=syDec(g);try{fs.writeFileSync(path.join(BAK,`timetable_깨진나스파일_${f.id}_${stamp()}.bin`),b)}catch(_){}await nsWrite(f.fp,g);sha=blobSha(g);restored.push(f.id)}catch(e2){data=null}}
+    syLog('나스에서 읽음',f.id,sha.slice(0,8),data?('판 '+(syRev(data)==null?'-':syRev(data))+' · '+((data._sync||{}).by||'')+' '+new Date(((data._sync||{}).at||0)+9*3600e3).toISOString().slice(5,16).replace('T',' ')):'못 풂','내가 아는',String((known||{})[f.id]||'없음').slice(0,8));
     out.push(data?{id:f.id,sha,data}:{id:f.id,sha,err:'풀지 못했어요(관리자 키가 다르거나 파일이 깨짐)'})}
   let locks=opt&&opt.noLocks?null:{};if(locks)for(const l of await nsList('locks')){try{const b=await nsRead(l.fp);if(b)locks[l.id]=Object.assign(JSON.parse(b.toString('utf8')),{sha:l.sha})}catch(e){}}
   return {ok:true,nas:true,present:list.map(f=>({id:f.id,sha:f.sha})),changed:out,locks,restored}}
-async function nsPush(items){const done={},conflicts=[];
-  for(const it of items){const fp=path.join(nsDir('branches'),it.id+'.json');const cur=await nsRead(fp);const sha=cur?blobSha(cur):undefined;
-    if(sha&&sha!==it.sha){if(!it.force){let by='',at=0;try{const d=syDec(cur);by=(d._sync||{}).by||'';at=(d._sync||{}).at||0}catch(err){}conflicts.push({id:it.id,by,at,sha});continue}
-      try{fs.writeFileSync(path.join(BAK,`timetable_충돌_상대본_${it.id}_${stamp()}.json`),JSON.stringify(syDec(cur)),'utf8')}catch(err){}}
-    const b=syEnc(it.data);await nsWrite(fp,b);done[it.id]=blobSha(b);nsMirror('branches',it.id,b)}
-  SY.last=Date.now();SY.err='';return {ok:conflicts.length===0,conflicts,shas:done}}
+/* 4.32.0 판 번호(_sync.rev): 올릴 때마다 나스 것보다 하나 큰 번호 · 내 자료가 딛고 선 번호(base)보다 나스가 앞서 있으면 sha가 같아 보여도 충돌(옛 자료로 새 자료를 덮지 않음) */
+async function nsPush(items){const done={},conflicts=[],revs={};let werr='';
+  for(const it of items){const fp=path.join(nsDir('branches'),it.id+'.json');const cur=await nsRead(fp);const sha=cur?blobSha(cur):undefined;let cd=null;if(cur){try{cd=syDec(cur)}catch(err){}}const nrev=syRev(cd);
+    const ds=(it.data&&it.data._sync)||{};const base=ds.base!=null?+ds.base:(ds.rev!=null?+ds.rev:null); /* base 없는 자료 = 나스에서 받은 그대로의 판 */const stale=sha&&sha===it.sha&&nrev!=null&&base!=null&&nrev>base;
+    if(sha&&(sha!==it.sha||stale)){if(!it.force){conflicts.push({id:it.id,by:(cd&&cd._sync||{}).by||'',at:(cd&&cd._sync||{}).at||0,sha,rev:stale?1:0});syLog('올리기 충돌',it.id,stale?'판 번호(나스 '+nrev+' > 내 바탕 '+base+')':'sha',String(sha).slice(0,8),'내가 아는',String(it.sha||'').slice(0,8));continue}
+      try{if(cd)fs.writeFileSync(path.join(BAK,`timetable_충돌_상대본_${it.id}_${stamp()}.json`),JSON.stringify(cd),'utf8')}catch(err){}}
+    let d2=it.data;if(d2&&d2._sync){const Rv=Math.max(+d2._sync.rev||0,(nrev||0)+1);const sy=Object.assign({},d2._sync,{rev:Rv});delete sy.base;d2=Object.assign({},d2,{_sync:sy});revs[it.id]=Rv}
+    const b=syEnc(d2);try{await nsWrite(fp,b)}catch(err){werr=err.message;delete revs[it.id];syLog('올리기 실패',it.id,err.message);continue}done[it.id]=blobSha(b);nsMirror('branches',it.id,b);syLog('올림',it.id,'판',revs[it.id]||'-',it.force?'(덮어쓰기)':'',String(sha||'없음').slice(0,8),'→',done[it.id].slice(0,8),'곳',nsRoot());nsLogPush(`올림 ${it.id} 판 ${revs[it.id]||'-'}${it.force?' (덮어쓰기 · 나스에 있던 것: '+((cd&&cd._sync||{}).by||'?')+' 판 '+(nrev==null?'-':nrev)+')':''} ${String(sha||'없음').slice(0,8)}→${done[it.id].slice(0,8)} v${ENG_VER}`)}
+  SY.last=Date.now();SY.err='';return {ok:conflicts.length===0&&!werr,conflicts,shas:done,revs,err:werr||undefined}}
 /* 잠금: 없을 때만 만들기('wx') */
 async function nsLock(id){const c=syCfg();const fp=path.join(nsDir('locks'),id+'.json');const body={by:c.name||(c.role==='owner'?'프로그램 관리자':'지점 관리자'),dev:c.dev,at:Date.now()};
   for(let k=0;k<2;k++){try{const h=await nsT(fs.promises.open(fp,'wx'));try{await h.writeFile(JSON.stringify(body))}finally{await h.close()}return {ok:true}}
@@ -608,7 +623,8 @@ ipcMain.handle('syncPeek',async()=>{if(!syReady()||!(await nsUp()))return null;t
   return {b:Object.fromEntries(b.map(x=>[x.id,x.sha])),l:l.map(x=>x.id+':'+x.sha).join(','),s:Object.fromEntries(s.map(x=>[x.id,x.sha]))}}catch(e){nsDown(e);return null}});
 // 받기: 바뀐 지점만 내용까지
 const LOCKC={}; // 잠금 파일 내용은 판 번호(sha)가 같으면 다시 받지 않음
-ipcMain.handle('syncPull',async(e,known,opt)=>{if(!syReady())return {ok:false,err:'연동이 꺼져 있어요'};
+ipcMain.handle('syncPull',async(e,known,opt)=>{const r=await syncPullRaw(known,opt);try{((r&&r.changed)||[]).forEach(c=>{if(c&&c.data&&c.data._sync)delete c.data._sync.base})}catch(_){}return r}); /* 4.32.0 받은 자료엔 base(못 올린 표시)가 없어야 함 */
+async function syncPullRaw(known,opt){if(!syReady())return {ok:false,err:'연동이 꺼져 있어요'};
   {const g=await nsGate();if(g==='nas'){try{if(!mob.ghOwner)ghConnect().catch(()=>{});if(nsRevokedSoon()){syWipe();return {ok:false,revoked:true,err:'프로그램 관리자가 이 PC의 연결을 끊었어요'}}nsCfgFetch();const r=await nsPull(known,opt);SY.last=Date.now();SY.err='';return r}catch(err){nsDown(err);if(nsMode()){SY.err=NSDOWN();return {ok:false,err:SY.err}}}}
     else if(g==='down'){nsCfgFetch();SY.err=NSDOWN();return {ok:false,err:SY.err}}}
   /* 4.31.1 나스 위치를 아직 모르는 PC(새로 연결·다시 설치)는 GitHub 옛 사본(나스로 옮긴 뒤로 안 바뀜)을 받지 않게:
@@ -620,7 +636,7 @@ ipcMain.handle('syncPull',async(e,known,opt)=>{if(!syReady())return {ok:false,er
     for(const f of list){if(known&&known[f.id]===f.sha)continue;try{out.push({id:f.id,sha:f.sha,data:syDec(await syRaw(`${syBase()}/branches/${f.id}.json`))})}catch(err){out.push({id:f.id,sha:f.sha,err:'풀지 못했어요(관리자 키가 다름)'})}}
     let locks=opt&&opt.noLocks?null:{};if(locks)try{for(const l of await syDir('locks')){try{const hit=LOCKC[l.id];if(hit&&hit.sha===l.sha){locks[l.id]=hit;continue}locks[l.id]=LOCKC[l.id]=Object.assign(JSON.parse((await syRaw(`${syBase()}/locks/${l.id}.json`)).toString('utf8')),{sha:l.sha})}catch(err){}}}catch(err){}
     SY.last=Date.now();SY.err='';return {ok:true,present:list.map(f=>({id:f.id,sha:f.sha})),changed:out,locks}}
-  catch(err){SY.err=err.message;return {ok:false,err:err.message}}});
+  catch(err){SY.err=err.message;return {ok:false,err:err.message}}}
 // 올리기: [{id,data,sha}] — sha가 다르면(누가 먼저 올림) 서버 것을 백업해 두고 덮어씀
 ipcMain.handle('syncPush',async(e,items)=>{if(!syReady())return {ok:false,err:'연동이 꺼져 있어요'};const done={},conflicts=[];
   {const g=await nsGate();if(g==='nas'){try{return await nsPush(items)}catch(err){nsDown(err);if(nsMode())return {ok:false,err:NSDOWN(),shas:{},conflicts:[]}}}else if(g==='down')return {ok:false,err:NSDOWN(),shas:{},conflicts:[]}}
@@ -628,7 +644,8 @@ ipcMain.handle('syncPush',async(e,items)=>{if(!syReady())return {ok:false,err:'�
     for(const it of items){const u=`${syBase()}/branches/${it.id}.json`;const cur=await gh('GET',u);let sha=cur.status===200?cur.j.sha:undefined;
       if(sha&&sha!==it.sha){if(!it.force){let by='',at=0;try{const d=syDec(await syRaw(u));by=(d._sync||{}).by||'';at=(d._sync||{}).at||0}catch(err){}conflicts.push({id:it.id,by,at,sha});continue}
         try{fs.writeFileSync(path.join(BAK,`timetable_충돌_상대본_${it.id}_${stamp()}.json`),JSON.stringify(syDec(await syRaw(u))),'utf8')}catch(err){}}
-      const p=await gh('PUT',u,{message:`${syCfg().name||'관리자'} · ${(it.data&&it.data.name)||it.id}`,content:syEnc(it.data).toString('base64'),...(sha?{sha}:{})});
+      let d2=it.data;if(d2&&d2._sync&&d2._sync.base!=null){const sy=Object.assign({},d2._sync);delete sy.base;d2=Object.assign({},d2,{_sync:sy})}
+      const p=await gh('PUT',u,{message:`${syCfg().name||'관리자'} · ${(it.data&&it.data.name)||it.id}`,content:syEnc(d2).toString('base64'),...(sha?{sha}:{})});
       if(p.status!==200&&p.status!==201)throw new Error(ghErr(p,it.id));done[it.id]=p.j.content.sha}
     SY.last=Date.now();SY.err='';return {ok:conflicts.length===0,conflicts,shas:done}}catch(err){SY.err=err.message;return {ok:false,err:err.message,shas:done,conflicts}}});
 /* 공유 자료(학교 정보 등): sync/shared/<name>.json — 지점 상관없이 모두 같은 파일 · 관리자 키로 암호화 · 고칠 수 있는 PC 모두 씀
