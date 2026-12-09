@@ -1,6 +1,6 @@
 const {contextBridge,ipcRenderer}=require('electron');
 contextBridge.exposeInMainWorld('api',{
-  logErr:(tag,msg,stack)=>ipcRenderer.send('logErr',tag,msg,stack),errLogOpen:()=>ipcRenderer.invoke('errLogOpen'),errLogInfo:()=>ipcRenderer.invoke('errLogInfo'),
+  logErr:(tag,msg,stack)=>ipcRenderer.send('logErr',tag,msg,stack),syLog:(...a)=>ipcRenderer.send('syLog',...a),errLogOpen:()=>ipcRenderer.invoke('errLogOpen'),errLogInfo:()=>ipcRenderer.invoke('errLogInfo'),
   load:()=>ipcRenderer.invoke('load'),
   histLoad:()=>ipcRenderer.invoke('histLoad'),
   histSave:t=>ipcRenderer.invoke('histSave',t),
