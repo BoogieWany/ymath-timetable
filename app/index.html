@@ -4037,7 +4037,7 @@ var qrcode = function() {
 /* 4.01.0 펼침 메뉴(details.impm·.thm): 바깥을 누르거나 항목을 고르면 닫힘 */
 document.addEventListener('click',e=>{document.querySelectorAll('details.impm[open],details.thm[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.impm-l button'))d.open=false})},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details.impm[open],details.thm[open]').forEach(d=>d.open=false)});
-const APPVER='4.32.4', APPDATE='2026-12-03';
+const APPVER='4.32.5', APPDATE='2026-12-03';
 const DAYS=['월','화','수','목','금','토','일'];
 // 파스텔 추천 색 52가지 (밝은 24 + 조금 진한 24 + 무채색 4)
 const PALETTE=['#F1C9C5','#F1D4C5','#F1DFC5','#F1EAC5','#EEF1C5','#E3F1C5','#D8F1C5','#CDF1C5','#C5F1C9','#C5F1D4','#C5F1DF','#C5F1EA','#C5EEF1','#C5E3F1','#C5D8F1','#C5CDF1','#C9C5F1','#D4C5F1','#DFC5F1','#EAC5F1','#F1C5EE','#F1C5E3','#F1C5D8','#F1C5CD','#E3A6A0','#E3B7A0','#E3C7A0','#E3D8A0','#DEE3A0','#CDE3A0','#BCE3A0','#ABE3A0','#A0E3A6','#A0E3B7','#A0E3C7','#A0E3D8','#A0DEE3','#A0CDE3','#A0BCE3','#A0ABE3','#A6A0E3','#B7A0E3','#C7A0E3','#D8A0E3','#E3A0DE','#E3A0CD','#E3A0BC','#E3A0AB','#E5E1D8','#D8DEE6','#E8D9CF','#D9E4D7'];
@@ -11067,6 +11067,7 @@ const HELP=[
   <li><b>시험 끝 학생 상담 지시</b>(4.30.0): 수학 시험 날(시험 달력과 같은 규칙) 지점 시간표 위와 지점장·관리자 폰 [상담] 탭 맨 위에 <b>오늘 수학 시험 끝</b> 띠가 떠요. [학생 상담 지시] → 학생을 눌러 빼고 요청 내용을 고쳐 지시하면, 가르치는 선생님 모두의 학생 상담 상자에 떠요(한 분이 완료하면 다 같이 완료). 지시한 시험은 띠에서 사라지고, PC는 [숨기기]로 그날 이 PC에서만 띠를 감출 수 있어요.</li>
   <li><b>시험 보류</b>(4.30.7): 원장님만 들어가는 반처럼 학생 상담 없이 넘어갈 시험은 띠의 <b>[보류]</b>를 눌러요. 지점 자료에 남아서 모든 PC와 지점장·관리자 폰 띠에서 같이 빠지고, 띠 자리에 <b>보류한 시험 · 누른 사람 [되살리기]</b>가 그날 남아요. 잘못 눌렀으면 [되살리기].</li>
   <li>폰에서 <b>가안 미리 보기</b> 중이어도 [상담] 탭의 담당 선생님·학생은 <b>지금 시간표</b> 기준이에요(4.30.3).</li>
+  <li>폰에서 <b>예정 시간표 미리 보기</b> 중에도 학생 카드에 <b>연락처</b>가 보여요(4.32.5) — 볼 수 있는 범위는 그대로예요: 관리자·지점장은 지점 학생, 선생님은 지금 담당 학생.</li>
   ${HF('exbar','오늘 수학 시험 끝 띠 — [학생 상담 지시] · [보류] (데모 자료)')}
   ${HF('exasg','시험 끝 학생 상담 지시 (데모 자료)')}
   ${HF('m-cnstu','폰 [상담] 탭 — 학생 상담 상자와 학부모 상담 (데모 자료)')}
