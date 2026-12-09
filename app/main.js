@@ -279,7 +279,7 @@ async function encV2(v,extra){let db;try{db=JSON.parse(fs.readFileSync(FILE,'utf
 /* 4.19.4 올라가 있는 view.json(j)에 이 PC(vj)보다 새로 적용된 지점이 하나라도 있으면 true → 안 올림 (켜자마자 아직 못 받은 PC·연동이 끊긴 PC가 옛 시간표로 덮던 것) */
 /* 4.30.4 폰 자료 모양 번호 · 4.30.5부터는 프로그램 버전 번호 그 자체(build.py가 ENG_VER를 채움) → 손으로 올릴 일 없이
    더 새 판이 올린 view.json은 옛 판 PC가 절대 덮지 않음 (4.30.4 PC는 fmt>1이면 안 덮으니 그대로 맞물림) */
-const ENG_VER='4.32.0';
+const ENG_VER='4.32.4';
 const VIEW_FMT=ENG_VER.split('.').map(Number).reduce((a,x,i)=>a+x*[10000,100,1][i],0);
 const viewOlder=(vj,j)=>{if(j&&(+j.fmt||0)>VIEW_FMT)return true;if(!j||!j.sa||!vj||!vj.sa)return false;return Object.keys(j.sa).some(id=>id in vj.sa&&(+j.sa[id]||0)>(+vj.sa[id]||0))};
 /* 4.31.7 올라가 있는 폰 시간표에 이 PC보다 새 지점이 있어도, 그게 나스(원본)에 없는 것(나스에 못 붙은 PC가 저 혼자 고친 것)이면 이 PC가 옛것이 아님 → 막지 않고 올림
@@ -979,15 +979,16 @@ ipcMain.handle('eokFetch',async(e,o)=>{if(EOKBUSY)return {ok:false,err:'이미 �
   const wc=w.webContents;const kill=()=>{try{w.destroy()}catch(err){}};
   // 알림창은 띄우지 않고 기록만(무슨 말을 했는지 eok_log.txt에 남겨 어디서 막혔는지 알 수 있게)
   const LOG=[];const lg=m=>{LOG.push(new Date().toTimeString().slice(0,8)+' '+m)};
-  const noDlg="window.alert=function(m){console.log('[ALERT] '+m)};window.confirm=function(m){console.log('[CONFIRM] '+m);return true};window.print=function(){};";
+  const noDlg="if(!window.__ya){window.__ya=window.alert;window.__yc=window.confirm}if(!window.__yotp){window.alert=function(m){console.log('[ALERT] '+m)};window.confirm=function(m){console.log('[CONFIRM] '+m);return true}}window.print=function(){};";
   wc.on('dom-ready',()=>{wc.executeJavaScript(noDlg).catch(()=>{});lg('열림 '+wc.getURL().replace(/[?#].*/,''))});
   wc.on('console-message',(ev,lv,msg)=>{if(/^\[(ALERT|CONFIRM)\]/.test(String(msg)))lg(String(msg).slice(0,200))});
   wc.on('did-fail-load',(ev,code,desc,url)=>{if(code!==-3)lg('못 엶 '+code+' '+desc+' '+String(url).replace(/[?#].*/,''))});
   const dom=async()=>{try{return await wc.executeJavaScript(`(function(){const q=s=>[...document.querySelectorAll(s)];return 'URL '+location.href.replace(/[?#].*/,'')+'\\n폼 '+q('form').map(f=>(f.name||f.id||'?')+'→'+(f.getAttribute('action')||'')+' '+(f.method||'')).join(' | ')+'\\n입력 '+q('input').filter(i=>i.type!=='hidden'||i.name).map(i=>i.type+':'+(i.name||i.id||'')+(i.offsetParent===null?'(숨김)':'')).join(', ')+'\\n버튼 '+q('button,input[type=submit],input[type=button],input[type=image],a[onclick],img[onclick]').map(b=>((b.innerText||b.value||b.alt||'').trim().slice(0,12)||b.tagName)+'{'+String(b.getAttribute('onclick')||'').slice(0,60)+'}').slice(0,25).join(', ')+'\\n프레임 '+q('iframe,frame').map(f=>f.src.replace(/[?#].*/,'')).join(', ')})()`)}catch(e){return 'DOM 못 읽음 '+e.message}};
-  wc.setWindowOpenHandler(()=>({action:'allow',overrideBrowserWindowOptions:{show:false,webPreferences:{session:ses}}}));
+  wc.setWindowOpenHandler(d=>{lg('새 창 '+String(d&&d.url||'').replace(/[?#].*/,''));return {action:'allow',overrideBrowserWindowOptions:{show:false,webPreferences:{session:ses}}}});
+  wc.on('did-navigate',(ev,u)=>lg('이동 '+String(u).replace(/[?#].*/,'')));
   let dlRes=null;const dlP=new Promise(res=>{dlRes=res});
-  const onDl=(ev,item)=>{const fp=path.join(app.getPath('temp'),'ymt_eok_'+Date.now()+'_'+item.getFilename().replace(/[^\w.\-가-힣]/g,'_'));item.setSavePath(fp);
-    item.once('done',(ev2,st)=>{if(st==='completed'){try{const buf=fs.readFileSync(fp);fs.unlinkSync(fp);dlRes({buf,name:item.getFilename()})}catch(err){dlRes(null)}}else dlRes(null)})};
+  const onDl=(ev,item)=>{lg('내려받기 시작 '+item.getFilename()+' '+String(item.getURL()).replace(/[?#].*/,''));const fp=path.join(app.getPath('temp'),'ymt_eok_'+Date.now()+'_'+item.getFilename().replace(/[^\w.\-가-힣]/g,'_'));item.setSavePath(fp);
+    item.once('done',(ev2,st)=>{lg('내려받기 '+st);if(st==='completed'){try{const buf=fs.readFileSync(fp);fs.unlinkSync(fp);dlRes({buf,name:item.getFilename()})}catch(err){dlRes(null)}}else dlRes(null)})};
   ses.on('will-download',onDl);
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   const load=async u=>{try{await wc.loadURL(u)}catch(err){/* 이동 중 다시 이동하면 ERR_ABORTED — 무시 */}await wait(600)};
@@ -1019,8 +1020,17 @@ ipcMain.handle('eokFetch',async(e,o)=>{if(EOKBUSY)return {ok:false,err:'이미 �
       const t0=Date.now();let okR=false;while(Date.now()-t0<15000){if(!/hope_list/.test(wc.getURL())&&await inFrames(HASX)){okR=true;break}await wait(400)}
       if(!okR){lg('재학생 화면 창들:\n'+await frameDump());throw new Error('재학생 화면을 열지 못했어요')}}
     const clicked=await inFrames("(function(){const b=[...document.querySelectorAll('a,button,input[type=button],input[type=submit],span,div')].filter(x=>(x.innerText||x.value||'').replace(/\\s/g,'')==='엑셀').pop();if(!b)return false;b.click();return true})()");
-    if(!clicked)throw new Error('[엑셀] 버튼을 찾지 못했어요 · 에듀OK 화면이 바뀌었을 수 있어요');
-    const got=await Promise.race([dlP,wait(45000).then(()=>null)]);
+    if(!clicked)throw new Error('[엑셀] 버튼을 찾지 못했어요 · 에듀OK 화면이 바뀌었을 수 있어요');lg('[엑셀] 누름');
+    /* 4.32.3 에듀OK가 엑셀 받기에 문자 2차 인증을 넣음(2026-12): 인증 창이 뜨면 에듀OK 창을 보여 주고, 사람이 직접 인증번호를 넣고 [인증 후 다운로드]를 누르면 내려오는 파일을 받아 이어감 — 인증번호는 프로그램이 다루지 않음(보내기 단추도 사람이 누름) */
+    const OTP="(function(){const t=(document.body&&document.body.innerText)||'';if(!/2차\\s*인증|인증번호/.test(t))return false;return [...document.querySelectorAll('input')].some(i=>i.offsetParent!==null&&/인증번호/.test((i.placeholder||'')+(i.title||'')+(i.name||'')))||/엑셀 다운로드 2차 인증/.test(t)})()";
+    let got=null;{const t0=Date.now();let otp=false;while(Date.now()-t0<12000&&!got){got=await Promise.race([dlP,wait(500).then(()=>null)]);if(!got&&await inFrames(OTP)){otp=true;break}}
+      if(!got&&otp){lg('2차 인증 창이 뜸 → 에듀OK 창을 보여 주고 기다림');try{e.sender.send('eokStage','otp')}catch(err){}
+        for(const f of frames()){try{await f.executeJavaScript("window.__yotp=1;if(window.__ya){window.alert=window.__ya;window.confirm=window.__yc}")}catch(err){}} /* 사람이 쓰는 동안은 에듀OK 알림창(인증번호 틀림 등)이 보이게 */
+        try{w.setTitle('에듀OK · 문자 인증번호를 넣고 [인증 후 다운로드]를 눌러 주세요');w.setMenuBarVisibility(false);w.show();w.focus()}catch(err){}
+        let closed=false;w.once('closed',()=>{closed=true});const t1=Date.now();while(!got&&!closed&&Date.now()-t1<5*60e3)got=await Promise.race([dlP,wait(700).then(()=>null)]);
+        if(!got){lg(closed?'인증 창을 닫음':'5분 안에 인증하지 않음');throw new Error(closed?'에듀OK 창을 닫아서 받지 않았어요':'5분 안에 인증하지 않아서 그만뒀어요 · 다시 [받기]를 눌러 주세요')}
+        try{w.hide()}catch(err){}}
+      else if(!got)got=await Promise.race([dlP,wait(20000).then(()=>null)])}
     if(!got||!got.buf||!got.buf.length)throw new Error('엑셀 파일을 받지 못했어요 · 잠시 뒤 다시 해 주세요');
     const cc=eokRead();if(cc[o.branch]){cc[o.branch].at=Date.now();fs.writeFileSync(EOKF,JSON.stringify(cc))}
     lg('받음 '+got.name+' '+got.buf.length+'바이트');try{fs.writeFileSync(path.join(DATA,'eok_log.txt'),LOG.join('\n'))}catch(e){}
