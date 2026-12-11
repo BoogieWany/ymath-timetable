@@ -28,6 +28,7 @@ contextBridge.exposeInMainWorld('api',{
   syncInfo:()=>ipcRenderer.invoke('syncInfo'),
   syncPull:(k,o)=>ipcRenderer.invoke('syncPull',k,o),
   syncPeek:()=>ipcRenderer.invoke('syncPeek'),
+  syDiag:(L,ex)=>ipcRenderer.invoke('syDiag',L,ex),
   nsSet:o=>ipcRenderer.invoke('nsSet',o),
   viewCheck:f=>ipcRenderer.invoke('viewCheck',f),
   nsPick:()=>ipcRenderer.invoke('nsPick'),
