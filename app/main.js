@@ -279,7 +279,7 @@ async function encV2(v,extra){let db;try{db=JSON.parse(fs.readFileSync(FILE,'utf
 /* 4.19.4 올라가 있는 view.json(j)에 이 PC(vj)보다 새로 적용된 지점이 하나라도 있으면 true → 안 올림 (켜자마자 아직 못 받은 PC·연동이 끊긴 PC가 옛 시간표로 덮던 것) */
 /* 4.30.4 폰 자료 모양 번호 · 4.30.5부터는 프로그램 버전 번호 그 자체(build.py가 ENG_VER를 채움) → 손으로 올릴 일 없이
    더 새 판이 올린 view.json은 옛 판 PC가 절대 덮지 않음 (4.30.4 PC는 fmt>1이면 안 덮으니 그대로 맞물림) */
-const ENG_VER='4.32.7';
+const ENG_VER='4.32.12';
 const VIEW_FMT=ENG_VER.split('.').map(Number).reduce((a,x,i)=>a+x*[10000,100,1][i],0);
 const viewOlder=(vj,j)=>{if(j&&(+j.fmt||0)>VIEW_FMT)return true;if(!j||!j.sa||!vj||!vj.sa)return false;return Object.keys(j.sa).some(id=>id in vj.sa&&(+j.sa[id]||0)>(+vj.sa[id]||0))};
 /* 4.31.7 올라가 있는 폰 시간표에 이 PC보다 새 지점이 있어도, 그게 나스(원본)에 없는 것(나스에 못 붙은 PC가 저 혼자 고친 것)이면 이 PC가 옛것이 아님 → 막지 않고 올림
@@ -558,6 +558,11 @@ const syRev=d=>{const r=d&&d._sync&&d._sync.rev;return r==null?null:+r};
 async function nsLogPush(line){try{const d=nsDir('log');await nsT(fs.promises.mkdir(d,{recursive:true}));const fp=path.join(d,String(syCfg().dev||'x').replace(/[^\w-]/g,'')+'.log');const t=new Date(Date.now()+9*3600e3).toISOString().slice(0,19).replace('T',' ');
     await nsT(fs.promises.appendFile(fp,t+' '+String(syCfg().name||'')+' '+line.replace(/\s+/g,' ').slice(0,300)+'\n','utf8'));if(Math.random()<0.03){const st=await fs.promises.stat(fp);if(st.size>200e3){const x=await fs.promises.readFile(fp,'utf8');await fs.promises.writeFile(fp,x.slice(x.length>>1),'utf8')}}}catch(e){}}
 ipcMain.on('syLog',(e,...a)=>syLog('화면',...a.slice(0,8)));
+/* 4.32.12 '최신 못 받음'이 떠 있는 PC: 한 시간에 한 번 원인 기록(이 PC data\sync.log + 나스 동기화\log\<이 PC>.log) — 나스에서 그 지점 파일을 실제로 읽어 보고, 이 PC 사정(올리기 대기·잠금·아는 sha)과 함께 남김 · 학생 정보 없음 */
+ipcMain.handle('syDiag',async(e,L,ex)=>{try{const t=ms=>ms?new Date(ms+9*3600e3).toISOString().slice(5,16).replace('T',' '):'-';const c=syCfg();let up=false;try{up=await nsUp()}catch(err){}
+  for(const x of (L||[]).slice(0,6)){let nas='나스 안 닿음';if(up){try{const b=await nsRead(path.join(nsDir('branches'),String(x.id).replace(/[^\w-]/g,'')+'.json'));if(!b)nas='읽기 실패';else{const sha=blobSha(b).slice(0,8);try{const d=syDec(b);nas='나스 '+sha+' 판 '+(syRev(d)==null?'-':syRev(d))+' '+t((d._sync||{}).at)+' '+((d._sync||{}).by||'')}catch(err){nas='나스 '+sha+' 풀기 실패('+b.length+'바이트)'}}}catch(err){nas='읽기 오류 '+(err.code||err.message||'')}}
+    const line=`최신 못 받음 ${x.id} · 이 PC ${t(x.at)} 판 ${x.rev==null?'-':x.rev} ${x.by||''} · 아는 ${x.known||'없음'}${x.pend?' · 올리기 대기':''}${x.held?' · 잠금 잡음':''}${x.ro?' · 못 고치는 지점':''} · 폰 ${t(x.ph)} · ${nas} · 역할 ${c.role||'-'}/${c.branch||'-'}${ex&&ex.edit?' · 수정 모드':''}${ex&&ex.err?' · 오류 '+String(ex.err).slice(0,60):''} v${ENG_VER}`;
+    syLog(line);if(up)await nsLogPush(line)}return true}catch(err){return false}});
 /* 4.32.0 나스에 쓴 뒤 다시 읽어 똑같은지 확인(같지 않으면 다시 씀 · 3번 해도 다르면 오류 → 올리기 대기로 남아 나중에 다시) — 나스 드라이브가 쓴 척만 하고 옛 파일을 남기던 일을 잡음 */
 async function nsWrite(fp,buf){const t=fp+'.'+(syCfg().dev||'x').slice(0,8)+'.tmp';const want=blobSha(buf);
   for(let i=0;;i++){await nsT(fs.promises.writeFile(t,buf));await nsRen(t,fp);let got='';try{const b=await nsT(fs.promises.readFile(fp));got=blobSha(b)}catch(e){got='읽기 실패 '+(e&&e.code||'')}
@@ -975,14 +980,26 @@ ipcMain.handle('eokOpen',()=>{const {session}=require('electron');const w=new Br
 ipcMain.handle('eokFetch',async(e,o)=>{if(EOKBUSY)return {ok:false,err:'이미 받는 중이에요'};const c=eokRead()[String(o&&o.branch||'')];
   const hasC=!!(c&&c.id&&eokPw(c)); // 계정이 없어도 [직접 로그인 창]에서 로그인해 둔 상태면 받을 수 있음
   EOKBUSY=true;const kind=o.kind==='roster'?'roster':'hope';const {session}=require('electron');const ses=session.fromPartition('persist:eok');
-  const w=new BrowserWindow({show:!!process.env.YMT_EOK_SHOW,width:1280,height:900,webPreferences:{session:ses,contextIsolation:true,nodeIntegration:false}});
-  const wc=w.webContents;const kill=()=>{try{w.destroy()}catch(err){}};
+  /* 4.32.9 에듀OK 창을 처음부터 보이게 엶(숨겨 만들었다가 꺼내 보이면 글자 칸에 입력이 안 들어가는 일이 있었음 · 이제 받을 때마다 문자 인증을 사람이 해야 해서 어차피 창이 필요함) */
+  const w=new BrowserWindow({show:true,width:1180,height:900,title:'에듀OK에서 받는 중…',autoHideMenuBar:true,webPreferences:{session:ses,contextIsolation:true,nodeIntegration:false}});try{w.setMenuBarVisibility(false)}catch(err){}
+  const wc=w.webContents;const kill=()=>{try{focusWatch(false)}catch(err){}try{w.destroy()}catch(err){}};
   // 알림창은 띄우지 않고 기록만(무슨 말을 했는지 eok_log.txt에 남겨 어디서 막혔는지 알 수 있게)
   const LOG=[];const lg=m=>{LOG.push(new Date().toTimeString().slice(0,8)+' '+m)};
   const noDlg="if(!window.__ya){window.__ya=window.alert;window.__yc=window.confirm}if(!window.__yotp){window.alert=function(m){console.log('[ALERT] '+m)};window.confirm=function(m){console.log('[CONFIRM] '+m);return true}}window.print=function(){};";
+  /* 4.32.8 사람이 쓰는 동안 에듀OK 알림(alert)은 윈도우 알림창 대신 화면 위쪽 띠로 보여 줌 — 일렉트론에서는 진짜 알림창이 한 번 뜨고 나면 글자 칸이 클릭도 입력도 안 되는 문제가 있음(다른 창에 갔다 와야 풀림 · [인증번호발송] 뒤 '발송했습니다' 알림이 그 원인) */
+  const softDlg="(function(){const show=function(m){try{console.log('[ALERT] '+m);let d=document.getElementById('__ymtmsg');if(!d){d=document.createElement('div');d.id='__ymtmsg';d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483647;max-width:80%;padding:12px 20px;border-radius:12px;background:#16213e;color:#fff;font:15px/1.5 sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.28);white-space:pre-wrap;text-align:center;pointer-events:none';(document.body||document.documentElement).appendChild(d)}d.textContent=String(m);d.style.display='block';clearTimeout(window.__ymtmt);window.__ymtmt=setTimeout(function(){d.style.display='none'},7000)}catch(e){}};window.alert=show;window.confirm=function(m){show(m);return true};window.print=function(){}})();";
+  const softAll=()=>{for(const f of frames()){try{f.executeJavaScript(softDlg).catch(()=>{})}catch(err){}}};
   let human=false; /* 4.32.7 사람이 직접 쓰는 동안(로그인·인증): 알림창을 가로채지 않고, 화면이 다시 열릴 때마다 글자 칸에 커서가 가도록 창 안쪽에 포커스를 줌 */
   const giveFocus=()=>{try{if(w.isDestroyed())return;if(w.isMinimized())w.restore();w.show();w.moveTop();w.focus();wc.focus()}catch(err){}};
-  wc.on('dom-ready',()=>{if(human){setTimeout(giveFocus,150)}else wc.executeJavaScript(noDlg).catch(()=>{});lg('열림 '+wc.getURL().replace(/[?#].*/,''))});
+  /* 4.32.10 기록으로 확인된 증상: 창도 화면도 포커스인데 페이지만 포커스가 없음(document.hasFocus()=false) → 클릭은 가는데 커서·입력이 안 됨. 캡처처럼 다른 창에 갔다 오면 풀리므로, 그 상태를 1초마다 재서 프로그램이 직접 '나갔다 들어오기'를 해 줌(창 blur→focus · 실제 PC에서 첫 번에 풀리는 것 확인 — 4.32.11에서 도우미 창 방식은 뺌) */
+  const FOCJS="(function(){const a=document.activeElement;const c=[...document.querySelectorAll('input')].find(i=>/인증번호/.test(i.placeholder||''));return (document.hasFocus()?'문서포커스O':'문서포커스X')+' 활성='+(a?a.tagName+(a.name?':'+a.name:''):'-')+' 인증칸='+(c?((c.disabled?'disabled ':'')+(c.readOnly?'readonly ':'')+(c.offsetParent===null?'숨김':'보임')):'없음')})()";
+  const reFocus=()=>new Promise(res=>{try{if(w.isDestroyed())return res();w.blur();setTimeout(()=>{try{if(!w.isDestroyed()){w.focus();wc.focus()}}catch(err){}res()},120)}catch(err){res()}});
+  let fT=null,fN=0,fTry=0,fLast='',fBusy=false;const focusWatch=on=>{clearInterval(fT);fT=null;if(!on)return;fN=0;fTry=0;fLast='';fT=setInterval(async()=>{if(fBusy)return;fBusy=true;try{if(w.isDestroyed()){clearInterval(fT);return}if(w.isFocused()&&!wc.isFocused())wc.focus();
+      const d=await wc.executeJavaScript(FOCJS).catch(()=>'?');const st='창='+(w.isFocused()?'O':'X')+' 화면='+(wc.isFocused()?'O':'X')+' '+d;
+      if(st!==fLast){lg('포커스 '+st);fLast=st}fN++;
+      if(w.isFocused()&&/문서포커스X/.test(d)&&fTry<5){fTry++;await reFocus();await new Promise(r=>setTimeout(r,200));const d2=await wc.executeJavaScript(FOCJS).catch(()=>'?');lg('포커스 되살리기(창 나갔다 들어오기) → '+d2);fLast=''}
+    }catch(err){}finally{fBusy=false}},1000)};
+  wc.on('dom-ready',()=>{if(human){softAll();setTimeout(softAll,300);setTimeout(giveFocus,150)}else wc.executeJavaScript(noDlg).catch(()=>{});lg('열림 '+wc.getURL().replace(/[?#].*/,''))});
   wc.on('console-message',(ev,lv,msg)=>{if(/^\[(ALERT|CONFIRM)\]/.test(String(msg)))lg(String(msg).slice(0,200))});
   wc.on('did-fail-load',(ev,code,desc,url)=>{if(code!==-3)lg('못 엶 '+code+' '+desc+' '+String(url).replace(/[?#].*/,''))});
   const dom=async()=>{try{return await wc.executeJavaScript(`(function(){const q=s=>[...document.querySelectorAll(s)];return 'URL '+location.href.replace(/[?#].*/,'')+'\\n폼 '+q('form').map(f=>(f.name||f.id||'?')+'→'+(f.getAttribute('action')||'')+' '+(f.method||'')).join(' | ')+'\\n입력 '+q('input').filter(i=>i.type!=='hidden'||i.name).map(i=>i.type+':'+(i.name||i.id||'')+(i.offsetParent===null?'(숨김)':'')).join(', ')+'\\n버튼 '+q('button,input[type=submit],input[type=button],input[type=image],a[onclick],img[onclick]').map(b=>((b.innerText||b.value||b.alt||'').trim().slice(0,12)||b.tagName)+'{'+String(b.getAttribute('onclick')||'').slice(0,60)+'}').slice(0,25).join(', ')+'\\n프레임 '+q('iframe,frame').map(f=>f.src.replace(/[?#].*/,'')).join(', ')})()`)}catch(e){return 'DOM 못 읽음 '+e.message}};
@@ -1011,13 +1028,12 @@ ipcMain.handle('eokFetch',async(e,o)=>{if(EOKBUSY)return {ok:false,err:'이미 �
         if(hasC){const fill=`(function(id,pw){const p=[...document.querySelectorAll('input[type=password]')].find(i=>i.offsetParent!==null);if(!p)return 'noid';const f=p.form||document;const t=[...f.querySelectorAll('input')].find(i=>i!==p&&/^(text|email|tel|)$/.test(i.type)&&i.offsetParent!==null&&!/인증/.test((i.placeholder||'')+(i.name||'')+(i.id||'')));if(!t)return 'noid';
             const set=(el,v)=>{el.focus();el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))};set(t,id);set(p,pw);return 'filled'})(${JSON.stringify(c.id)},${JSON.stringify(eokPw(c))})`;lg('아이디·비밀번호 채움: '+await wc.executeJavaScript(fill).catch(()=>'err'))}
         try{e.sender.send('eokStage','login')}catch(err){}
-        try{await wc.executeJavaScript("window.__yotp=1;if(window.__ya){window.alert=window.__ya;window.confirm=window.__yc}")}catch(err){}
-        human=true;try{w.setTitle('에듀OK · [인증번호발송] → 문자 번호 입력 → [인증 후 로그인]');w.setMenuBarVisibility(false)}catch(err){}giveFocus();setTimeout(giveFocus,400);
+        softAll();
+        human=true;try{w.setTitle('에듀OK · [인증번호발송] → 문자 번호 입력 → [인증 후 로그인]');w.setMenuBarVisibility(false)}catch(err){}giveFocus();setTimeout(giveFocus,400);focusWatch(true);
         let closed=false;w.once('closed',()=>{closed=true});const t1=Date.now();let inOK=false;
         while(!closed&&Date.now()-t1<5*60e3){await wait(700);try{if(closed)break;const u=wc.getURL();if(!(await wc.executeJavaScript(hasPw))&&!(await wc.executeJavaScript(OTPL))&&/^https?:/.test(u)){inOK=true;break}}catch(err){}}
         if(!inOK){lg(closed?'로그인 창을 닫음':'5분 안에 로그인하지 않음');const e3=new Error(closed?'에듀OK 창을 닫아서 받지 않았어요':'5분 안에 로그인하지 않아서 그만뒀어요 · 다시 [받기]를 눌러 주세요');throw e3}
-        human=false;lg('사람이 로그인함');try{w.hide()}catch(err){}try{e.sender.send('eokStage','in')}catch(err){}
-        try{await wc.executeJavaScript("window.__yotp=0")}catch(err){}
+        human=false;focusWatch(false);lg('사람이 로그인함');try{w.setTitle('에듀OK에서 받는 중…')}catch(err){}try{e.sender.send('eokStage','in')}catch(err){}
         await load(EOK_BASE+EOK_HOPE);await until(either,10000);
         if(await wc.executeJavaScript(hasPw).catch(()=>false)){lg('로그인 뒤에도 로그인 화면\n'+await dom());const e2=new Error('에듀OK 로그인이 안 됐어요 · 다시 [받기]를 눌러 주세요');e2.login=true;throw e2}}
       else{
@@ -1043,11 +1059,11 @@ ipcMain.handle('eokFetch',async(e,o)=>{if(EOKBUSY)return {ok:false,err:'이미 �
     const OTP="(function(){const t=(document.body&&document.body.innerText)||'';if(!/2차\\s*인증|인증번호/.test(t))return false;return [...document.querySelectorAll('input')].some(i=>i.offsetParent!==null&&/인증번호/.test((i.placeholder||'')+(i.title||'')+(i.name||'')))||/엑셀 다운로드 2차 인증/.test(t)})()";
     let got=null;{const t0=Date.now();let otp=false;while(Date.now()-t0<12000&&!got){got=await Promise.race([dlP,wait(500).then(()=>null)]);if(!got&&await inFrames(OTP)){otp=true;break}}
       if(!got&&otp){lg('2차 인증 창이 뜸 → 에듀OK 창을 보여 주고 기다림');try{e.sender.send('eokStage','otp')}catch(err){}
-        for(const f of frames()){try{await f.executeJavaScript("window.__yotp=1;if(window.__ya){window.alert=window.__ya;window.confirm=window.__yc}")}catch(err){}} /* 사람이 쓰는 동안은 에듀OK 알림창(인증번호 틀림 등)이 보이게 */
-        human=true;try{w.setTitle('에듀OK · 문자 인증번호를 넣고 [인증 후 다운로드]를 눌러 주세요');w.setMenuBarVisibility(false)}catch(err){}giveFocus();setTimeout(giveFocus,400);
+        softAll(); /* 사람이 쓰는 동안은 에듀OK 알림(인증번호 틀림 등)이 화면 위쪽 띠로 보이게 */
+        human=true;try{w.setTitle('에듀OK · 문자 인증번호를 넣고 [인증 후 다운로드]를 눌러 주세요');w.setMenuBarVisibility(false)}catch(err){}giveFocus();setTimeout(giveFocus,400);focusWatch(true);
         let closed=false;w.once('closed',()=>{closed=true});const t1=Date.now();while(!got&&!closed&&Date.now()-t1<5*60e3)got=await Promise.race([dlP,wait(700).then(()=>null)]);
         if(!got){lg(closed?'인증 창을 닫음':'5분 안에 인증하지 않음');throw new Error(closed?'에듀OK 창을 닫아서 받지 않았어요':'5분 안에 인증하지 않아서 그만뒀어요 · 다시 [받기]를 눌러 주세요')}
-        try{w.hide()}catch(err){}}
+        human=false;focusWatch(false);try{w.hide()}catch(err){}}
       else if(!got)got=await Promise.race([dlP,wait(20000).then(()=>null)])}
     if(!got||!got.buf||!got.buf.length)throw new Error('엑셀 파일을 받지 못했어요 · 잠시 뒤 다시 해 주세요');
     const cc=eokRead();if(cc[o.branch]){cc[o.branch].at=Date.now();fs.writeFileSync(EOKF,JSON.stringify(cc))}
