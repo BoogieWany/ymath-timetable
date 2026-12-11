@@ -4037,7 +4037,7 @@ var qrcode = function() {
 /* 4.01.0 펼침 메뉴(details.impm·.thm): 바깥을 누르거나 항목을 고르면 닫힘 */
 document.addEventListener('click',e=>{document.querySelectorAll('details.impm[open],details.thm[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.impm-l button'))d.open=false})},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details.impm[open],details.thm[open]').forEach(d=>d.open=false)});
-const APPVER='4.32.5', APPDATE='2026-12-03';
+const APPVER='4.32.7', APPDATE='2026-12-03';
 const DAYS=['월','화','수','목','금','토','일'];
 // 파스텔 추천 색 52가지 (밝은 24 + 조금 진한 24 + 무채색 4)
 const PALETTE=['#F1C9C5','#F1D4C5','#F1DFC5','#F1EAC5','#EEF1C5','#E3F1C5','#D8F1C5','#CDF1C5','#C5F1C9','#C5F1D4','#C5F1DF','#C5F1EA','#C5EEF1','#C5E3F1','#C5D8F1','#C5CDF1','#C9C5F1','#D4C5F1','#DFC5F1','#EAC5F1','#F1C5EE','#F1C5E3','#F1C5D8','#F1C5CD','#E3A6A0','#E3B7A0','#E3C7A0','#E3D8A0','#DEE3A0','#CDE3A0','#BCE3A0','#ABE3A0','#A0E3A6','#A0E3B7','#A0E3C7','#A0E3D8','#A0DEE3','#A0CDE3','#A0BCE3','#A0ABE3','#A6A0E3','#B7A0E3','#C7A0E3','#D8A0E3','#E3A0DE','#E3A0CD','#E3A0BC','#E3A0AB','#E5E1D8','#D8DEE6','#E8D9CF','#D9E4D7'];
@@ -7551,7 +7551,7 @@ async function eokSave(){const id=($('eoId').value||'').trim(),pw=$('eoPw').valu
   await bridge.eokSet({branch:B().id,id,pw});eokDlg('저장했어요 · 이제 위 버튼으로 받으면 돼요')}
 async function eokClear(){await bridge.eokSet({branch:B().id,clear:true});eokDlg('계정을 지웠어요')}
 /* 4.32.3 에듀OK 문자 2차 인증: 인증 창이 뜨면 안내를 바꿈 */
-if(typeof bridge!=='undefined'&&bridge&&bridge.onEokStage)bridge.onEokStage(m=>{const st=$('eoSt');if(st&&m==='otp'){st.className='eost busy';st.innerHTML='<b>에듀OK 창이 열렸어요</b> — [인증번호 발송]을 누르고, 문자로 온 번호를 넣은 뒤 <b>[인증 후 다운로드]</b>를 눌러 주세요 · 받으면 여기서 저절로 이어져요(5분 안에)'}});
+if(typeof bridge!=='undefined'&&bridge&&bridge.onEokStage)bridge.onEokStage(m=>{const st=$('eoSt');if(st&&m==='login'){st.className='eost busy';st.innerHTML='<b>에듀OK 로그인 창이 열렸어요</b> — 에듀OK가 로그인에도 문자 인증을 넣었어요. 그 창에서 <b>[인증번호발송]</b> → 문자로 온 번호 입력 → <b>[인증 후 로그인]</b>을 눌러 주세요 · 로그인되면 여기서 저절로 이어져요(5분 안에)'}else if(st&&m==='in'){st.className='eost busy';st.innerHTML='<span class="spin"></span> 로그인됐어요 · 명부를 받는 중…'}else if(st&&m==='otp'){st.className='eost busy';st.innerHTML='<b>에듀OK 창이 열렸어요</b> — [인증번호 발송]을 누르고, 문자로 온 번호를 넣은 뒤 <b>[인증 후 다운로드]</b>를 눌러 주세요 · 받으면 여기서 저절로 이어져요(5분 안에)'}});
 async function eokGo(kind){const st=$('eoSt');document.querySelectorAll('[data-act="eokGo"]').forEach(x=>x.disabled=true);st.className='eost busy';st.textContent=`에듀OK에서 ${kind==='roster'?'재학생명부':'입학희망생명부'}를 받는 중…`;
   const bid=B().id;const r=await bridge.eokFetch({branch:bid,kind});
   if(!r.ok){st.className='eost err';st.textContent=r.err+(r.login?'':' · 안 되면 지금처럼 직접 받아서 [가져오기]로 넣어도 돼요');document.querySelectorAll('[data-act="eokGo"]').forEach(x=>x.disabled=false);if(r.login||r.need){const d=document.querySelector('.eoacc');if(d)d.open=true}return}
@@ -11196,6 +11196,7 @@ const HELP=[
   <li><b>주간 시간표 가져오기</b>: 관리 프로그램의 강사별 주간 .xls를 지금 시간표와 비교해서 바뀐 것만 골라 반영해요.</li>
   <li><b>재학생명부 가져오기</b>: 학생 추가·학년 갱신·연락처·입학일. <b>명부(에듀OK)에 없는 재원생</b>은 학생 관리 맨 위에 듣는 반과 함께 떠요 — 학생마다 <b>퇴원·휴원·그대로</b>를 고르고(기본 퇴원 · '모두'로 한꺼번에) [반영]. 퇴원은 오늘 날짜로 모든 반·특강 명단에서 빠지고 '퇴원'에 남아요(다음 명부에 다시 나오면 재입학으로 되살아나요).</li>
   <li><b>에듀OK에서 받기</b>: 처음 한 번 <b>그 지점 에듀OK 아이디·비밀번호</b>를 넣어 저장(이 PC에만 암호화 · 다른 PC로 안 넘어가요). 그다음부터 [재학생명부 받기]·[입학희망생명부 받기]로 10~20초 만에 바로 불러와요. <b>행정 선생님 PC에서도</b> 똑같이 돼요(그 PC에서 처음 한 번 계정 넣기 · 소속 지점에만 반영).</li>
+  <li><b>로그인 문자 인증</b>(4.32.6): 에듀OK가 <b>로그인</b>에도 문자 인증을 넣었어요(2026-12-11). 로그인이 필요하면 에듀OK 로그인 창이 저절로 열리고, 저장해 둔 아이디·비밀번호는 채워져 있어요. 그 창에서 <b>[인증번호발송]</b> → 문자로 온 번호 입력 → <b>[인증 후 로그인]</b>을 누르면 이어서 명부를 받아요(5분 안에). 한 번 로그인해 두면 프로그램을 끌 때까지는 다시 안 물어요.</li>
   <li><b>문자 2차 인증</b>(4.32.3): 에듀OK가 엑셀을 받을 때 문자 인증을 요구하면(2026-12부터), <b>에듀OK 창이 저절로 열려요</b>. 그 창에서 <b>[인증번호 발송]</b> → 문자로 온 6자리 입력 → <b>[인증 후 다운로드]</b>를 누르면 파일을 받아 여기서 이어가요(5분 안에). 인증번호는 프로그램이 다루지 않고 직접 넣어요 — 등록된 휴대전화를 가진 사람이 있어야 받을 수 있어요.</li>
   ${HF('eok','에듀OK에서 받기')}</ul>`},
  {id:'special',t:'방학 특강',b:`
