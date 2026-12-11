@@ -279,7 +279,7 @@ async function encV2(v,extra){let db;try{db=JSON.parse(fs.readFileSync(FILE,'utf
 /* 4.19.4 올라가 있는 view.json(j)에 이 PC(vj)보다 새로 적용된 지점이 하나라도 있으면 true → 안 올림 (켜자마자 아직 못 받은 PC·연동이 끊긴 PC가 옛 시간표로 덮던 것) */
 /* 4.30.4 폰 자료 모양 번호 · 4.30.5부터는 프로그램 버전 번호 그 자체(build.py가 ENG_VER를 채움) → 손으로 올릴 일 없이
    더 새 판이 올린 view.json은 옛 판 PC가 절대 덮지 않음 (4.30.4 PC는 fmt>1이면 안 덮으니 그대로 맞물림) */
-const ENG_VER='4.32.4';
+const ENG_VER='4.32.7';
 const VIEW_FMT=ENG_VER.split('.').map(Number).reduce((a,x,i)=>a+x*[10000,100,1][i],0);
 const viewOlder=(vj,j)=>{if(j&&(+j.fmt||0)>VIEW_FMT)return true;if(!j||!j.sa||!vj||!vj.sa)return false;return Object.keys(j.sa).some(id=>id in vj.sa&&(+j.sa[id]||0)>(+vj.sa[id]||0))};
 /* 4.31.7 올라가 있는 폰 시간표에 이 PC보다 새 지점이 있어도, 그게 나스(원본)에 없는 것(나스에 못 붙은 PC가 저 혼자 고친 것)이면 이 PC가 옛것이 아님 → 막지 않고 올림
@@ -980,7 +980,9 @@ ipcMain.handle('eokFetch',async(e,o)=>{if(EOKBUSY)return {ok:false,err:'이미 �
   // 알림창은 띄우지 않고 기록만(무슨 말을 했는지 eok_log.txt에 남겨 어디서 막혔는지 알 수 있게)
   const LOG=[];const lg=m=>{LOG.push(new Date().toTimeString().slice(0,8)+' '+m)};
   const noDlg="if(!window.__ya){window.__ya=window.alert;window.__yc=window.confirm}if(!window.__yotp){window.alert=function(m){console.log('[ALERT] '+m)};window.confirm=function(m){console.log('[CONFIRM] '+m);return true}}window.print=function(){};";
-  wc.on('dom-ready',()=>{wc.executeJavaScript(noDlg).catch(()=>{});lg('열림 '+wc.getURL().replace(/[?#].*/,''))});
+  let human=false; /* 4.32.7 사람이 직접 쓰는 동안(로그인·인증): 알림창을 가로채지 않고, 화면이 다시 열릴 때마다 글자 칸에 커서가 가도록 창 안쪽에 포커스를 줌 */
+  const giveFocus=()=>{try{if(w.isDestroyed())return;if(w.isMinimized())w.restore();w.show();w.moveTop();w.focus();wc.focus()}catch(err){}};
+  wc.on('dom-ready',()=>{if(human){setTimeout(giveFocus,150)}else wc.executeJavaScript(noDlg).catch(()=>{});lg('열림 '+wc.getURL().replace(/[?#].*/,''))});
   wc.on('console-message',(ev,lv,msg)=>{if(/^\[(ALERT|CONFIRM)\]/.test(String(msg)))lg(String(msg).slice(0,200))});
   wc.on('did-fail-load',(ev,code,desc,url)=>{if(code!==-3)lg('못 엶 '+code+' '+desc+' '+String(url).replace(/[?#].*/,''))});
   const dom=async()=>{try{return await wc.executeJavaScript(`(function(){const q=s=>[...document.querySelectorAll(s)];return 'URL '+location.href.replace(/[?#].*/,'')+'\\n폼 '+q('form').map(f=>(f.name||f.id||'?')+'→'+(f.getAttribute('action')||'')+' '+(f.method||'')).join(' | ')+'\\n입력 '+q('input').filter(i=>i.type!=='hidden'||i.name).map(i=>i.type+':'+(i.name||i.id||'')+(i.offsetParent===null?'(숨김)':'')).join(', ')+'\\n버튼 '+q('button,input[type=submit],input[type=button],input[type=image],a[onclick],img[onclick]').map(b=>((b.innerText||b.value||b.alt||'').trim().slice(0,12)||b.tagName)+'{'+String(b.getAttribute('onclick')||'').slice(0,60)+'}').slice(0,25).join(', ')+'\\n프레임 '+q('iframe,frame').map(f=>f.src.replace(/[?#].*/,'')).join(', ')})()`)}catch(e){return 'DOM 못 읽음 '+e.message}};
@@ -1003,6 +1005,22 @@ ipcMain.handle('eokFetch',async(e,o)=>{if(EOKBUSY)return {ok:false,err:'이미 �
     const either=hasPw+"||[...document.querySelectorAll('a,button,input')].some(b=>/엑셀/.test(b.innerText||b.value||''))";
     await load(EOK_BASE+EOK_HOPE);await until(either,10000); // 스크립트로 로그인 화면에 보내는 경우까지 기다림
     if(await wc.executeJavaScript(hasPw).catch(()=>false)){
+      /* 4.32.6 에듀OK 로그인에도 문자 2차 인증이 생김(2026-12-11): 로그인 화면에 '2차 인증·인증번호'가 있으면 저장된 아이디·비밀번호만 채워 두고 창을 보여 줌 → 사람이 [인증번호발송]·번호 입력·[인증 후 로그인] → 로그인되면 이어감 (발송 단추·인증번호는 프로그램이 건드리지 않음) */
+      const OTPL="(function(){const t=(document.body&&document.body.innerText)||'';return /2차\\s*인증/.test(t)&&/인증번호/.test(t)})()";
+      if(await wc.executeJavaScript(OTPL).catch(()=>false)){lg('로그인 화면(문자 2차 인증)\n'+await dom());
+        if(hasC){const fill=`(function(id,pw){const p=[...document.querySelectorAll('input[type=password]')].find(i=>i.offsetParent!==null);if(!p)return 'noid';const f=p.form||document;const t=[...f.querySelectorAll('input')].find(i=>i!==p&&/^(text|email|tel|)$/.test(i.type)&&i.offsetParent!==null&&!/인증/.test((i.placeholder||'')+(i.name||'')+(i.id||'')));if(!t)return 'noid';
+            const set=(el,v)=>{el.focus();el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))};set(t,id);set(p,pw);return 'filled'})(${JSON.stringify(c.id)},${JSON.stringify(eokPw(c))})`;lg('아이디·비밀번호 채움: '+await wc.executeJavaScript(fill).catch(()=>'err'))}
+        try{e.sender.send('eokStage','login')}catch(err){}
+        try{await wc.executeJavaScript("window.__yotp=1;if(window.__ya){window.alert=window.__ya;window.confirm=window.__yc}")}catch(err){}
+        human=true;try{w.setTitle('에듀OK · [인증번호발송] → 문자 번호 입력 → [인증 후 로그인]');w.setMenuBarVisibility(false)}catch(err){}giveFocus();setTimeout(giveFocus,400);
+        let closed=false;w.once('closed',()=>{closed=true});const t1=Date.now();let inOK=false;
+        while(!closed&&Date.now()-t1<5*60e3){await wait(700);try{if(closed)break;const u=wc.getURL();if(!(await wc.executeJavaScript(hasPw))&&!(await wc.executeJavaScript(OTPL))&&/^https?:/.test(u)){inOK=true;break}}catch(err){}}
+        if(!inOK){lg(closed?'로그인 창을 닫음':'5분 안에 로그인하지 않음');const e3=new Error(closed?'에듀OK 창을 닫아서 받지 않았어요':'5분 안에 로그인하지 않아서 그만뒀어요 · 다시 [받기]를 눌러 주세요');throw e3}
+        human=false;lg('사람이 로그인함');try{w.hide()}catch(err){}try{e.sender.send('eokStage','in')}catch(err){}
+        try{await wc.executeJavaScript("window.__yotp=0")}catch(err){}
+        await load(EOK_BASE+EOK_HOPE);await until(either,10000);
+        if(await wc.executeJavaScript(hasPw).catch(()=>false)){lg('로그인 뒤에도 로그인 화면\n'+await dom());const e2=new Error('에듀OK 로그인이 안 됐어요 · 다시 [받기]를 눌러 주세요');e2.login=true;throw e2}}
+      else{
       if(!hasC){const e0=new Error('에듀OK 아이디·비밀번호를 먼저 넣어 주세요');e0.login=true;throw e0}
       const js=`(function(id,pw){const p=[...document.querySelectorAll('input[type=password]')].find(i=>i.offsetParent!==null);if(!p)return 'noid';if(p.form&&/pass|pwd/i.test((p.form.getAttribute('action')||'')+(p.form.name||'')))return 'noid';const f=p.form||document;const t=[...f.querySelectorAll('input')].find(i=>i!==p&&/^(text|email|tel|)$/.test(i.type)&&i.offsetParent!==null);
         const set=(el,v)=>{el.focus();el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))};if(!t)return 'noid';set(t,id);set(p,pw);
@@ -1010,7 +1028,7 @@ ipcMain.handle('eokFetch',async(e,o)=>{if(EOKBUSY)return {ok:false,err:'이미 �
         if(btn){btn.click();return 'click'}if(p.form&&!/pass|pwd/i.test(p.form.getAttribute('action')||'')){p.form.submit();return 'submit'}p.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',keyCode:13,bubbles:true}));return 'enter'})(${JSON.stringify(c.id)},${JSON.stringify(eokPw(c))})`;
       lg('로그인 화면\n'+await dom());const r=await wc.executeJavaScript(js).catch(err=>'err');lg('로그인 시도: '+r);if(r==='noid')throw new Error('로그인 칸을 찾지 못했어요 · 에듀OK 화면이 바뀌었을 수 있어요');
       await wait(2500);await load(EOK_BASE+EOK_HOPE);await until(either,10000);
-      if(await wc.executeJavaScript(hasPw).catch(()=>false)){lg('로그인 뒤에도 로그인 화면\n'+await dom());const e2=new Error('에듀OK 로그인이 안 됐어요 · 아이디·비밀번호를 확인해 주세요');e2.login=true;throw e2}}
+      if(await wc.executeJavaScript(hasPw).catch(()=>false)){lg('로그인 뒤에도 로그인 화면\n'+await dom());const e2=new Error('에듀OK 로그인이 안 됐어요 · 아이디·비밀번호를 확인해 주세요');e2.login=true;throw e2}}}
     if(!await until("[...document.querySelectorAll('a,button,input')].some(b=>/엑셀/.test(b.innerText||b.value||''))",8000))throw new Error('입학희망생 화면을 열지 못했어요 · 에듀OK 화면이 바뀌었을 수 있어요');
     if(kind==='roster'){
       const ok=await wc.executeJavaScript("(function(){const a=[...document.querySelectorAll('a')].find(x=>(x.innerText||'').replace(/\\s/g,'')==='재학생');if(!a)return false;a.click();return true})()").catch(()=>false);
@@ -1026,7 +1044,7 @@ ipcMain.handle('eokFetch',async(e,o)=>{if(EOKBUSY)return {ok:false,err:'이미 �
     let got=null;{const t0=Date.now();let otp=false;while(Date.now()-t0<12000&&!got){got=await Promise.race([dlP,wait(500).then(()=>null)]);if(!got&&await inFrames(OTP)){otp=true;break}}
       if(!got&&otp){lg('2차 인증 창이 뜸 → 에듀OK 창을 보여 주고 기다림');try{e.sender.send('eokStage','otp')}catch(err){}
         for(const f of frames()){try{await f.executeJavaScript("window.__yotp=1;if(window.__ya){window.alert=window.__ya;window.confirm=window.__yc}")}catch(err){}} /* 사람이 쓰는 동안은 에듀OK 알림창(인증번호 틀림 등)이 보이게 */
-        try{w.setTitle('에듀OK · 문자 인증번호를 넣고 [인증 후 다운로드]를 눌러 주세요');w.setMenuBarVisibility(false);w.show();w.focus()}catch(err){}
+        human=true;try{w.setTitle('에듀OK · 문자 인증번호를 넣고 [인증 후 다운로드]를 눌러 주세요');w.setMenuBarVisibility(false)}catch(err){}giveFocus();setTimeout(giveFocus,400);
         let closed=false;w.once('closed',()=>{closed=true});const t1=Date.now();while(!got&&!closed&&Date.now()-t1<5*60e3)got=await Promise.race([dlP,wait(700).then(()=>null)]);
         if(!got){lg(closed?'인증 창을 닫음':'5분 안에 인증하지 않음');throw new Error(closed?'에듀OK 창을 닫아서 받지 않았어요':'5분 안에 인증하지 않아서 그만뒀어요 · 다시 [받기]를 눌러 주세요')}
         try{w.hide()}catch(err){}}
