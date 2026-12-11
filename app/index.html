@@ -4037,7 +4037,7 @@ var qrcode = function() {
 /* 4.01.0 펼침 메뉴(details.impm·.thm): 바깥을 누르거나 항목을 고르면 닫힘 */
 document.addEventListener('click',e=>{document.querySelectorAll('details.impm[open],details.thm[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.impm-l button'))d.open=false})},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details.impm[open],details.thm[open]').forEach(d=>d.open=false)});
-const APPVER='4.32.7', APPDATE='2026-12-03';
+const APPVER='4.32.12', APPDATE='2026-12-03';
 const DAYS=['월','화','수','목','금','토','일'];
 // 파스텔 추천 색 52가지 (밝은 24 + 조금 진한 24 + 무채색 4)
 const PALETTE=['#F1C9C5','#F1D4C5','#F1DFC5','#F1EAC5','#EEF1C5','#E3F1C5','#D8F1C5','#CDF1C5','#C5F1C9','#C5F1D4','#C5F1DF','#C5F1EA','#C5EEF1','#C5E3F1','#C5D8F1','#C5CDF1','#C9C5F1','#D4C5F1','#DFC5F1','#EAC5F1','#F1C5EE','#F1C5E3','#F1C5D8','#F1C5CD','#E3A6A0','#E3B7A0','#E3C7A0','#E3D8A0','#DEE3A0','#CDE3A0','#BCE3A0','#ABE3A0','#A0E3A6','#A0E3B7','#A0E3C7','#A0E3D8','#A0DEE3','#A0CDE3','#A0BCE3','#A0ABE3','#A6A0E3','#B7A0E3','#C7A0E3','#D8A0E3','#E3A0DE','#E3A0CD','#E3A0BC','#E3A0AB','#E5E1D8','#D8DEE6','#E8D9CF','#D9E4D7'];
@@ -6183,9 +6183,12 @@ const SY_OLD_MS=5*60e3;const syRevOf=b=>{const r=b&&b._sync&&b._sync.rev;return 
 function syCmp(loc,inc,noAt){const lr=syPushed(loc),ir=syRevOf(inc);if(lr!=null&&ir!=null)return ir>lr?'take':ir<lr?'old':'tie';if(noAt)return 'take';const la=(loc&&loc._sync&&loc._sync.at)||0,ia=(inc&&inc._sync&&inc._sync.at)||0;return la-ia>SY_OLD_MS?'old':'take'}
 function syRevDone(res,known){Object.keys((res&&res.shas)||{}).forEach(id=>{const b=DB.branches.find(x=>x.id===id);if(b&&b._sync){const rv=(res.revs||{})[id];if(rv!=null)b._sync.rev=rv;delete b._sync.base}});((res&&res.conflicts)||[]).forEach(c=>{if(c&&c.rev)delete known[c.id]})} /* 올라간 지점: 나스가 매긴 판 번호로 맞춤 · 판 번호 충돌은 다음 받기 때 다시 읽어 물어보게 */
 function syLg(...a){try{if(bridge&&bridge.syLog)bridge.syLog(...a)}catch(e){}}
+/* 4.32.12 이 PC가 고칠 수 없는 지점(행정 PC의 다른 지점·지점 PC의 다른 지점·열람 전용)은 이 PC에 고친 게 있을 수 없음 → 올리기 대기·잠금·판 비교 없이 늘 나스 것을 받음
+   (올리기 대기에 남은 다른 지점 때문에 그 지점을 영영 안 받아 '이 PC가 최신 자료를 못 받고 있어요'가 며칠씩 떠 있던 것) */
+const syRO=id=>syOn()&&(isViewer()||!canEditB(id));
 function syMerge(target,r,known){const present=new Set(r.present.map(x=>x.id));const names=[];
-  r.changed.forEach(c=>{if(c.err||!c.data)return;if(syHeld(c.id))return;if(syPend().includes(c.id))return;const i=target.branches.findIndex(b=>b.id===c.id);
-    migB(c.data);if(i>=0){const loc=target.branches[i];if(JSON.stringify(loc)!==JSON.stringify(c.data)){const k=(typeof isViewer==='function'&&isViewer())?'take':syCmp(loc,c.data);
+  r.changed.forEach(c=>{if(c.err||!c.data)return;const ro=syRO(c.id);if(!ro&&syHeld(c.id))return;if(!ro&&syPend().includes(c.id))return;const i=target.branches.findIndex(b=>b.id===c.id);
+    migB(c.data);if(i>=0){const loc=target.branches[i];if(JSON.stringify(loc)!==JSON.stringify(c.data)){const k=ro?'take':syCmp(loc,c.data);
         if(k!=='take'){const can=canEditB(c.id);if(target===DB)syLg('받지 않음',c.id,k==='old'?'나스가 옛 판':'같은 판·다른 내용','나스 판',syRevOf(c.data),'이 PC 판',syRevOf(loc),can?'→ 올리기 대기':'(이 PC는 못 고치는 지점 — 그대로 둠)');
           if(can){if(!(DB.syncPending||[]).includes(c.id))DB.syncPending=[...(DB.syncPending||[]),c.id];if(k==='old')(SYNC.healL=SYNC.healL||new Set()).add(c.id);return}if(k==='old')return}
         if(syRevOf(c.data)==null&&syRevOf(loc)!=null){c.data._sync=Object.assign({},c.data._sync||{},{rev:syRevOf(loc)})} /* 옛 프로그램이 올린 것: 판 번호를 이어 줌 */
@@ -6207,7 +6210,8 @@ async function syncPull0(opt={}){if(!syOn()||SYNC.busy||UI.peek||(typeof AUTO!==
   const lostIds=UI.edit?[...SYNC.held].filter(id=>!SYNC.mine.has(id)&&!SYNC.offline.has(id)):[];
   for(const id of lostIds){const c=r.changed.find(x=>x.id===id&&!x.err&&x.data);if(c){if(!SYNC.lost[id]||SYNC.lost[id].sha!==c.sha)SYNC.lost[id]={sha:c.sha,data:c.data,asked:false}}
     else if(!SYNC.locks[id]){try{const l=await bridge.syncLock(id);if(l&&l.ok)SYNC.mine.add(id)}catch(e){}}}
-  r.changed.forEach(c=>{if(!c.err&&!syHeld(c.id)&&!syPend().includes(c.id))known[c.id]=c.sha});
+  r.changed.forEach(c=>{if(!c.err&&(syRO(c.id)||!syHeld(c.id)&&!syPend().includes(c.id)))known[c.id]=c.sha});
+  {const P=DB.syncPending||[];const P2=P.filter(id=>!syRO(id));if(P2.length!==P.length){syLg('올리기 대기에서 뺌(이 PC가 못 고치는 지점)',P.filter(id=>syRO(id)).join(','));DB.syncPending=P2;try{await saveNow()}catch(e){}}}
   Object.keys(known).forEach(id=>{if(!r.present.some(x=>x.id===id))delete known[id]});
   // 오프라인에서 고치기 시작한 지점은 이제 잠가 둠
   for(const id of [...SYNC.offline]){try{const l=await bridge.syncLock(id);if(l.ok){SYNC.offline.delete(id);SYNC.mine.add(id)}else if(!l.offline){toast(`${l.by||'다른 관리자'} 님도 ${syBName(id)}을(를) 고치고 있어요 · [적용]할 때 어느 쪽을 남길지 물어볼게요`,6000)}}catch(e){}}
@@ -6414,6 +6418,7 @@ async function lagCheck(force,rT){if(!rT&&(!bridge||!bridge.viewCheck||!syOn()))
   /* 4.31.6 폰이 더 새것이어도 나스에 이 PC가 안 받은 게 없으면(나스 sha = 받은 sha) 이 PC 탓이 아님 → 그 지점 PC가 나스에 못 올리는 중: 관리자·그 지점 관리 PC에만 따로 알림 */
   let pk=null;if(pc.length&&bridge.syncPeek){try{pk=rT&&rT.peek!==undefined?rT.peek:await bridge.syncPeek()}catch(e){pk=null}}
   const src=[];if(pk&&pk.b){const K=DB.syncKnown||{};pc=pc.filter(id=>{if(pk.b[id]&&K[id]===pk.b[id]){src.push(id);return false}return true})}
+  if(pc.length&&bridge.syDiag&&Date.now()-(LAG.dgAt||0)>3600e3){LAG.dgAt=Date.now();try{bridge.syDiag(pc.map(id=>{const b=DB.branches.find(x=>x.id===id)||{};const y=b._sync||{};return {id,at:y.at||0,rev:y.rev==null?null:y.rev,by:y.by||'',known:String((DB.syncKnown||{})[id]||'').slice(0,8),pend:syPend().includes(id),held:syHeld(id),ro:syRO(id),ph:+r.remote[id]||0}}),{ver:APPVER,err:SYNC.err||'',edit:!!UI.edit})}catch(e){}}
   LAG.src=src.filter(id=>typeof canEditB!=='function'||canEditB(id)||SYNC.info&&SYNC.info.role==='owner');LAG.pc=pc;LAG.newer=(r.fmt||0)>(r.myFmt||0);LAG.ph=LAG.newer?[]:ph;LAG.r=r;lagBar();try{bridge.syncBeat(APPVER,pc.length?{lag:pc.map(syBName).join(', ')}:{})}catch(e){}}
 function lagBar(){let el=$('lagBar');const pc=UI.edit?[]:LAG.pc,ph=UI.edit?[]:LAG.ph,src=UI.edit?[]:(LAG.src||[]);if(!pc.length&&!ph.length&&!src.length&&!LAG.newer){if(el)el.hidden=true;return}
   if(!el){el=document.createElement('div');el.id='lagBar';el.className='draftbar lagbar';const t=document.querySelector('.top');if(!t)return;t.appendChild(el)}
@@ -6423,7 +6428,7 @@ function lagBar(){let el=$('lagBar');const pc=UI.edit?[]:LAG.pc,ph=UI.edit?[]:LA
   else el.innerHTML=`<b>폰 시간표가 이 PC보다 옛것이에요: ${nm(ph)}</b><span class="hint">선생님 폰에 옛 시간표가 보이고 있어요</span><button class="btn pri" data-act="lagPush">폰에 지금 올리기</button>`}
 setTimeout(()=>lagCheck(),90000);setInterval(()=>lagCheck(),300000);
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-act="lagPull"],[data-act="lagPush"]');if(!b)return;e.stopPropagation();
-  if(b.dataset.act==='lagPull'){toast('받는 중…');try{await syncPull()}catch(_){}await lagCheck(true);toast(LAG.pc.length?'아직 못 받았어요 · 나스 연결을 확인해 주세요':'최신으로 받았어요',4000)}
+  if(b.dataset.act==='lagPull'){toast('받는 중…');try{await syncPull({full:true})}catch(_){}await lagCheck(true);toast(LAG.pc.length?'아직 못 받았어요 · 나스 연결을 확인해 주세요':'최신으로 받았어요',4000)}
   else{toast('올리는 중…');let i=null;try{i=await bridge.ghNow()}catch(_){}await new Promise(r=>setTimeout(r,1500));await lagCheck(true);toast(i&&i.gh&&i.gh.err?'올리지 못했어요: '+i.gh.err:'폰에 올렸어요',4000)}},true);
 function pendBar(){let el=$('pendBar');const L=syOn()?syPend().filter(id=>DB.branches.some(b=>b.id===id)):[];
   if(!L.length){if(el)el.hidden=true;return}
@@ -11351,6 +11356,7 @@ const HELP=[
   <li><b>이 PC에만 있는 수정 띠</b> (4.30.8): 나스가 끊긴 사이 [적용]한 지점은 올라갈 때까지 다른 PC가 고친 것을 받지 않아요. 그동안 화면 위에 <b>이 PC에만 있는 수정: 지점 (시각)</b> 띠가 늘 떠 있어요. 옛 자료로 고친 거라면 <b>[다른 PC 것 받기]</b>(이 PC 수정은 백업 '내수정_버림'에 남음), 꼭 남겨야 하면 <b>[어느 쪽 남길지 고르기]</b>.</li>
   <li><b>새로 연결·다시 설치한 PC</b>(4.31.1): 연결하자마자 나스 위치부터 받아서 나스의 최신 자료를 받아요. 나스가 원본인데 이 PC가 나스에 못 닿으면, 예전 GitHub 사본(나스로 옮긴 뒤로 안 바뀜)을 받지 않고 '나스에 연결되지 않아 받지 못했어요'를 띄워요. 다시 연결하면 예전 연결 때 못 올린 수정 표시도 지워지고, <b>열람 전용 PC</b>는 늘 받은 자료로 덮어요.</li>
   <li><b>폰 시간표와 비교 띠</b>(4.31.3): 5분마다 폰에 올라간 시간표의 지점별 적용 시각과 이 PC 자료를 비교해요. 폰이 더 새것이면 <b>"이 PC가 최신 자료를 못 받고 있어요"</b>(나스가 안 닿는 PC 등 · [지금 받기]), 이 PC가 15분 넘게 더 새것이면 <b>"폰 시간표가 이 PC보다 옛것이에요"</b>([폰에 지금 올리기])가 떠요. 최신을 못 받는 PC는 관리자 PC [연결된 PC] 목록에도 <b>최신 못 받음</b>으로 표시돼요. PC마다 나스 드라이브 문자가 달라도(Z:·Y:) 같은 폴더를 찾아 써요(4.31.2).</li>
+  <li><b>다른 지점은 늘 나스 것으로</b>(4.32.12): 행정 PC·지점 PC는 자기가 고칠 수 없는 지점을 올리기 대기·판 비교 없이 늘 나스 것으로 받아요(다른 지점이 대기에 걸려 며칠씩 "최신 자료를 못 받고 있어요"가 떠 있던 것). [지금 받기]는 처음부터 다 다시 읽어요. 그래도 띠가 남으면 한 시간에 한 번 원인(나스 파일을 읽었는지·풀었는지·이 PC 사정)을 이 PC <code>data\sync.log</code>와 나스 <code>동기화\log</code>에 남겨요 — 학생 정보는 남기지 않아요.</li>
   <li><b>저절로 바로잡기</b>(4.31.5): ① 이 PC가 하루 넘게 못 올린 수정 때문에 어떤 지점이 옛것으로 멈춰 있으면, 묻지 않고 다른 PC(나스) 것을 받아요. 이 PC 수정은 백업 '내수정_버림_자동'에 남아요(하루 안이면 지금처럼 띠·고르기 창). ② 나스가 끊기면 20초마다 다시 붙어 보고, 2분마다 다른 드라이브 문자(Z:·Y:…)와 네트워크 주소에서도 같은 폴더를 찾아요. 붙으면 바로 받아요.</li>
   <li><b>[내 수정으로 덮어쓰기]는 그 지점 주인만</b>(4.32.1): 다른 PC와 수정이 겹쳤을 때, 덮어쓰기 단추는 <b>그 지점 지점장 PC</b>(관리자 PC는 자기 지점일 때)에만 보여요. 관리자 PC라도 다른 지점은 그 지점장이 우선이라 [상대 것 받기]와 [취소]만 있고, 행정 PC에는 없어요. 받으면 내 수정은 백업(내수정_버림)에 남아요.</li>
   <li><b>옛 자료가 새 자료를 덮지 못해요</b>(4.32.0): 지점 시간표마다 <b>판 번호</b>가 있어서 [적용]할 때마다 하나씩 올라가요. ① 나스에서 받은 것이 이 PC 것보다 <b>옛 판</b>이면 받지 않고, 이 PC의 새 자료를 나스에 다시 올려요(나스에 있던 옛 파일은 백업 폴더의 <b>충돌_상대본</b>에 남음) — 프로그램을 껐다 켜거나 폰 요청이 들어와도 어제 고친 것이 그 전 상태로 돌아가지 않아요. ② 이 PC 자료가 옛 바탕 위에서 고친 것이면 올리기가 막히고 어느 쪽을 남길지 물어요. ③ 나스에 쓴 뒤에는 <b>다시 읽어서 똑같은지 확인</b>하고, 다르면 다시 써요. ④ 받기·올리기·충돌은 <b>data\\sync.log</b>에 한 줄씩 남아요(지점·판 번호·누가·언제만 — 학생·시간표 내용은 안 적어요). 판 번호가 없는 옛 프로그램(4.31 이하)이 올린 것은 적용 시각으로 견줘요.</li>
