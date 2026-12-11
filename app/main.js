@@ -279,7 +279,7 @@ async function encV2(v,extra){let db;try{db=JSON.parse(fs.readFileSync(FILE,'utf
 /* 4.19.4 올라가 있는 view.json(j)에 이 PC(vj)보다 새로 적용된 지점이 하나라도 있으면 true → 안 올림 (켜자마자 아직 못 받은 PC·연동이 끊긴 PC가 옛 시간표로 덮던 것) */
 /* 4.30.4 폰 자료 모양 번호 · 4.30.5부터는 프로그램 버전 번호 그 자체(build.py가 ENG_VER를 채움) → 손으로 올릴 일 없이
    더 새 판이 올린 view.json은 옛 판 PC가 절대 덮지 않음 (4.30.4 PC는 fmt>1이면 안 덮으니 그대로 맞물림) */
-const ENG_VER='4.32.12';
+const ENG_VER='4.32.13';
 const VIEW_FMT=ENG_VER.split('.').map(Number).reduce((a,x,i)=>a+x*[10000,100,1][i],0);
 const viewOlder=(vj,j)=>{if(j&&(+j.fmt||0)>VIEW_FMT)return true;if(!j||!j.sa||!vj||!vj.sa)return false;return Object.keys(j.sa).some(id=>id in vj.sa&&(+j.sa[id]||0)>(+vj.sa[id]||0))};
 /* 4.31.7 올라가 있는 폰 시간표에 이 PC보다 새 지점이 있어도, 그게 나스(원본)에 없는 것(나스에 못 붙은 PC가 저 혼자 고친 것)이면 이 PC가 옛것이 아님 → 막지 않고 올림
@@ -561,7 +561,7 @@ ipcMain.on('syLog',(e,...a)=>syLog('화면',...a.slice(0,8)));
 /* 4.32.12 '최신 못 받음'이 떠 있는 PC: 한 시간에 한 번 원인 기록(이 PC data\sync.log + 나스 동기화\log\<이 PC>.log) — 나스에서 그 지점 파일을 실제로 읽어 보고, 이 PC 사정(올리기 대기·잠금·아는 sha)과 함께 남김 · 학생 정보 없음 */
 ipcMain.handle('syDiag',async(e,L,ex)=>{try{const t=ms=>ms?new Date(ms+9*3600e3).toISOString().slice(5,16).replace('T',' '):'-';const c=syCfg();let up=false;try{up=await nsUp()}catch(err){}
   for(const x of (L||[]).slice(0,6)){let nas='나스 안 닿음';if(up){try{const b=await nsRead(path.join(nsDir('branches'),String(x.id).replace(/[^\w-]/g,'')+'.json'));if(!b)nas='읽기 실패';else{const sha=blobSha(b).slice(0,8);try{const d=syDec(b);nas='나스 '+sha+' 판 '+(syRev(d)==null?'-':syRev(d))+' '+t((d._sync||{}).at)+' '+((d._sync||{}).by||'')}catch(err){nas='나스 '+sha+' 풀기 실패('+b.length+'바이트)'}}}catch(err){nas='읽기 오류 '+(err.code||err.message||'')}}
-    const line=`최신 못 받음 ${x.id} · 이 PC ${t(x.at)} 판 ${x.rev==null?'-':x.rev} ${x.by||''} · 아는 ${x.known||'없음'}${x.pend?' · 올리기 대기':''}${x.held?' · 잠금 잡음':''}${x.ro?' · 못 고치는 지점':''} · 폰 ${t(x.ph)} · ${nas} · 역할 ${c.role||'-'}/${c.branch||'-'}${ex&&ex.edit?' · 수정 모드':''}${ex&&ex.err?' · 오류 '+String(ex.err).slice(0,60):''} v${ENG_VER}`;
+    const line=`${x.why==='오래 못 올림'?'오래 못 올림':'최신 못 받음'} ${x.id} · 이 PC ${t(x.at)} 판 ${x.rev==null?'-':x.rev} ${x.by||''} · 아는 ${x.known||'없음'}${x.pend?' · 올리기 대기':''}${x.held?' · 잠금 잡음':''}${x.ro?' · 못 고치는 지점':''} · 폰 ${t(x.ph)} · ${nas} · 역할 ${c.role||'-'}/${c.branch||'-'}${ex&&ex.edit?' · 수정 모드':''}${ex&&ex.err?' · 오류 '+String(ex.err).slice(0,60):''} v${ENG_VER}`;
     syLog(line);if(up)await nsLogPush(line)}return true}catch(err){return false}});
 /* 4.32.0 나스에 쓴 뒤 다시 읽어 똑같은지 확인(같지 않으면 다시 씀 · 3번 해도 다르면 오류 → 올리기 대기로 남아 나중에 다시) — 나스 드라이브가 쓴 척만 하고 옛 파일을 남기던 일을 잡음 */
 async function nsWrite(fp,buf){const t=fp+'.'+(syCfg().dev||'x').slice(0,8)+'.tmp';const want=blobSha(buf);
@@ -581,6 +581,10 @@ async function nsSeed(){return !!(await nsUpRaw())}
 function nsRevokedSoon(){if(Date.now()-NS.revAt<180000)return NS.rev;NS.revAt=Date.now();syRevoked().then(v=>{NS.rev=v}).catch(()=>{});return NS.rev}
 async function nsPull(known,opt){const list=await nsList('branches');const out=[],restored=[]; /* 텅 빈 나스(옮길 것도 없던 새 저장소)는 빈 목록 — 화면은 '전부 사라짐'을 지우기로 받지 않음(3.87.1) */
   for(const f of list){if(known&&known[f.id]===f.sha)continue;const b=await nsRead(f.fp);if(!b)continue;let data=null,sha=blobSha(b);try{data=syDec(b)}catch(err){
+      /* 4.32.12 깨진 나스 파일을 이 PC 사본으로 되살리는 건: 그 지점을 고칠 수 있는 PC만 · 같은 깨진 파일(같은 sha)이 10분 넘게 3번 넘게 보일 때만(나스 드라이브가 잠깐 덜 읽은 것·쓰는 중인 것으로 옛 사본을 덮지 않게) · 그 전엔 '못 풂'으로 두고 이 PC 것 그대로 */
+      const cc=syCfg();const mayFix=cc.role==='owner'||(cc.role!=='viewer'&&cc.branch===f.id);const bd=(NS.bad=NS.bad||{});const k=bd[f.id];if(!k||k.sha!==sha)bd[f.id]={sha,first:Date.now(),n:1};else k.n++;const st=bd[f.id];
+      if(!mayFix||st.n<3||Date.now()-st.first<(+process.env.YMT_BADMS||600e3)){syLog('나스 파일 못 풂(되살리기 보류)',f.id,sha.slice(0,8),b.length+'바이트',mayFix?st.n+'번째':'이 PC는 못 고치는 지점');out.push({id:f.id,sha,err:'풀지 못했어요(파일이 깨졌거나 아직 덜 읽힘)'});continue}
+      delete bd[f.id];nsLogPush(`깨진 나스 파일 되살림 ${f.id} ${sha.slice(0,8)} ${b.length}바이트 → 이 PC 사본 v${ENG_VER}`);
       /* 깨진 나스 파일: 4.10.0 이 PC가 가진 그 지점 사본으로 되살림(GitHub 사본은 꺼서 최신이 아님) · 깨진 파일은 이 PC 백업 폴더에 */
       try{let db={branches:[]};try{db=JSON.parse(fs.readFileSync(FILE,'utf8'))}catch(_){}const lb=(db.branches||[]).find(x=>x&&x.id===f.id);if(!lb)throw new Error('이 PC에 사본 없음');const g=syEnc(lb);data=syDec(g);try{fs.writeFileSync(path.join(BAK,`timetable_깨진나스파일_${f.id}_${stamp()}.bin`),b)}catch(_){}await nsWrite(f.fp,g);sha=blobSha(g);restored.push(f.id)}catch(e2){data=null}}
     syLog('나스에서 읽음',f.id,sha.slice(0,8),data?('판 '+(syRev(data)==null?'-':syRev(data))+' · '+((data._sync||{}).by||'')+' '+new Date(((data._sync||{}).at||0)+9*3600e3).toISOString().slice(5,16).replace('T',' ')):'못 풂','내가 아는',String((known||{})[f.id]||'없음').slice(0,8));
