@@ -279,7 +279,7 @@ async function encV2(v,extra){let db;try{db=JSON.parse(fs.readFileSync(FILE,'utf
 /* 4.19.4 올라가 있는 view.json(j)에 이 PC(vj)보다 새로 적용된 지점이 하나라도 있으면 true → 안 올림 (켜자마자 아직 못 받은 PC·연동이 끊긴 PC가 옛 시간표로 덮던 것) */
 /* 4.30.4 폰 자료 모양 번호 · 4.30.5부터는 프로그램 버전 번호 그 자체(build.py가 ENG_VER를 채움) → 손으로 올릴 일 없이
    더 새 판이 올린 view.json은 옛 판 PC가 절대 덮지 않음 (4.30.4 PC는 fmt>1이면 안 덮으니 그대로 맞물림) */
-const ENG_VER='4.32.13';
+const ENG_VER='4.32.15';
 const VIEW_FMT=ENG_VER.split('.').map(Number).reduce((a,x,i)=>a+x*[10000,100,1][i],0);
 const viewOlder=(vj,j)=>{if(j&&(+j.fmt||0)>VIEW_FMT)return true;if(!j||!j.sa||!vj||!vj.sa)return false;return Object.keys(j.sa).some(id=>id in vj.sa&&(+j.sa[id]||0)>(+vj.sa[id]||0))};
 /* 4.31.7 올라가 있는 폰 시간표에 이 PC보다 새 지점이 있어도, 그게 나스(원본)에 없는 것(나스에 못 붙은 PC가 저 혼자 고친 것)이면 이 PC가 옛것이 아님 → 막지 않고 올림
@@ -988,7 +988,12 @@ ipcMain.handle('eokFetch',async(e,o)=>{if(EOKBUSY)return {ok:false,err:'이미 �
   const w=new BrowserWindow({show:true,width:1180,height:900,title:'에듀OK에서 받는 중…',autoHideMenuBar:true,webPreferences:{session:ses,contextIsolation:true,nodeIntegration:false}});try{w.setMenuBarVisibility(false)}catch(err){}
   const wc=w.webContents;const kill=()=>{try{focusWatch(false)}catch(err){}try{w.destroy()}catch(err){}};
   // 알림창은 띄우지 않고 기록만(무슨 말을 했는지 eok_log.txt에 남겨 어디서 막혔는지 알 수 있게)
-  const LOG=[];const lg=m=>{LOG.push(new Date().toTimeString().slice(0,8)+' '+m)};
+  /* 4.32.15 기록을 그때그때 파일에 씀(페이지가 아예 안 열려 멈춘 채 창을 닫으면 기록이 하나도 안 남던 것) */
+  const LOG=[];let lgT=null;const lgW=()=>{try{fs.writeFileSync(path.join(DATA,'eok_log.txt'),LOG.join('\n'))}catch(e){}};const lg=m=>{LOG.push(new Date().toTimeString().slice(0,8)+' '+m);clearTimeout(lgT);lgT=setTimeout(lgW,300)};
+  lg('시작 '+(o.kind==='roster'?'원생 명부':'입학희망생명부')+' · v'+ENG_VER+' · 엔진 크로미움 '+process.versions.chrome);
+  /* 4.32.15 에듀OK 연결 자체가 안 될 때 원인(오류 코드) 기록 — 크롬·프로그램 창은 안 열리고 엣지만 되던 날 */
+  const netErr=new Set();const onNetErr=d=>{try{if(!/edu-ok/.test(d.url))return;const k=d.error+' '+String(d.url).replace(/[?#].*/,'');if(netErr.has(k))return;netErr.add(k);lg('연결 오류 '+k)}catch(e){}};
+  try{ses.webRequest.onErrorOccurred({urls:['*://*.edu-ok.co.kr/*']},onNetErr)}catch(err){}
   const noDlg="if(!window.__ya){window.__ya=window.alert;window.__yc=window.confirm}if(!window.__yotp){window.alert=function(m){console.log('[ALERT] '+m)};window.confirm=function(m){console.log('[CONFIRM] '+m);return true}}window.print=function(){};";
   /* 4.32.8 사람이 쓰는 동안 에듀OK 알림(alert)은 윈도우 알림창 대신 화면 위쪽 띠로 보여 줌 — 일렉트론에서는 진짜 알림창이 한 번 뜨고 나면 글자 칸이 클릭도 입력도 안 되는 문제가 있음(다른 창에 갔다 와야 풀림 · [인증번호발송] 뒤 '발송했습니다' 알림이 그 원인) */
   const softDlg="(function(){const show=function(m){try{console.log('[ALERT] '+m);let d=document.getElementById('__ymtmsg');if(!d){d=document.createElement('div');d.id='__ymtmsg';d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483647;max-width:80%;padding:12px 20px;border-radius:12px;background:#16213e;color:#fff;font:15px/1.5 sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.28);white-space:pre-wrap;text-align:center;pointer-events:none';(document.body||document.documentElement).appendChild(d)}d.textContent=String(m);d.style.display='block';clearTimeout(window.__ymtmt);window.__ymtmt=setTimeout(function(){d.style.display='none'},7000)}catch(e){}};window.alert=show;window.confirm=function(m){show(m);return true};window.print=function(){}})();";
@@ -1014,7 +1019,12 @@ ipcMain.handle('eokFetch',async(e,o)=>{if(EOKBUSY)return {ok:false,err:'이미 �
     item.once('done',(ev2,st)=>{lg('내려받기 '+st);if(st==='completed'){try{const buf=fs.readFileSync(fp);fs.unlinkSync(fp);dlRes({buf,name:item.getFilename()})}catch(err){dlRes(null)}}else dlRes(null)})};
   ses.on('will-download',onDl);
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
-  const load=async u=>{try{await wc.loadURL(u)}catch(err){/* 이동 중 다시 이동하면 ERR_ABORTED — 무시 */}await wait(600)};
+  /* 4.32.15 페이지가 40초 넘게 안 열리면 멈춰 있지 않고 '응답 없음'으로 끝냄 */
+  const EOK_TO=+process.env.YMT_EOK_TO||40000;
+  const load=async u=>{const t0=Date.now();let to=false;await Promise.race([wc.loadURL(u).catch(()=>{/* 이동 중 다시 이동하면 ERR_ABORTED — 무시 */}),wait(EOK_TO).then(()=>{to=true})]);
+    if(to){lg('응답 없음 '+Math.round((Date.now()-t0)/1000)+'초 · '+String(u).replace(/[?#].*/,'')+(netErr.size?'':' · 연결 오류 기록 없음(서버가 대답을 안 함)'));
+      const er=new Error('에듀OK가 응답하지 않아요 ('+Math.round(EOK_TO/1000)+'초) · 사이트나 인터넷 쪽 문제일 수 있어요. 엣지·크롬에서 에듀OK가 열리는지 확인하고, 잠시 뒤 다시 해 주세요');er.to=true;throw er}
+    await wait(600)};
   const until=async(js,ms)=>{const t0=Date.now();while(Date.now()-t0<ms){try{if(await wc.executeJavaScript(js))return true}catch(err){}await wait(300)}return false};
   // 로그인 화면 = 보이는 비밀번호 칸이 있고 '로그아웃'이 없음 (로그인된 화면에도 숨은 비밀번호 바꾸기 칸이 있어서)
   const HASX="[...document.querySelectorAll('a,button,input,span')].some(b=>(b.innerText||b.value||'').replace(/\\s/g,'')==='엑셀')";
@@ -1073,8 +1083,8 @@ ipcMain.handle('eokFetch',async(e,o)=>{if(EOKBUSY)return {ok:false,err:'이미 �
     const cc=eokRead();if(cc[o.branch]){cc[o.branch].at=Date.now();fs.writeFileSync(EOKF,JSON.stringify(cc))}
     lg('받음 '+got.name+' '+got.buf.length+'바이트');try{fs.writeFileSync(path.join(DATA,'eok_log.txt'),LOG.join('\n'))}catch(e){}
     return {ok:true,b64:got.buf.toString('base64'),name:got.name}
-  }catch(err){lg('실패: '+(err.message||err));if(!err.login)lg(await dom());try{fs.writeFileSync(path.join(DATA,'eok_log.txt'),LOG.join('\n'))}catch(e){}return {ok:false,err:err.message||String(err),login:!!err.login}}
-  finally{ses.removeListener('will-download',onDl);if(!process.env.YMT_EOK_SHOW)kill();EOKBUSY=false}});
+  }catch(err){lg('실패: '+(err.message||err));if(!err.login&&!err.to)lg(await dom());try{fs.writeFileSync(path.join(DATA,'eok_log.txt'),LOG.join('\n'))}catch(e){}return {ok:false,err:err.message||String(err),login:!!err.login}}
+  finally{try{ses.webRequest.onErrorOccurred(null)}catch(err){}clearTimeout(lgT);lgW();ses.removeListener('will-download',onDl);if(!process.env.YMT_EOK_SHOW)kill();EOKBUSY=false}});
 
 /* ===== 4.02.1 Y-Note 수업 기록 → 진행 교재 (프로그램 관리자 PC만 · 편의기능이라 조용히: 실패해도 알림 없음)
    폴더 = 동기화 폴더(…\1. 프로그램\Y-MATH시간표)\Y-Note기록 · key.pub(관리자 공개키 · 개인키는 이 PC data\ynkey.json에만) · 선생님.json · 기록\<기기>_<YYYY-MM>.jsonl(한 줄씩 RSA-OAEP+AES-GCM)
