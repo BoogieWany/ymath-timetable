@@ -567,6 +567,7 @@ body:not(.wide) input,body:not(.wide) textarea{-webkit-user-select:text;user-sel
 
 /* 글꼴이 준비되기 전엔 화면을 보이지 않게(기본 글꼴로 떴다가 바뀌는 번쩍임 없음) → 준비되면 살며시 */
 html.fx body{opacity:0}body{transition:opacity .22s ease}
+.clsdm{margin:8px 0 10px;padding:11px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line2);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:13px;color:var(--muted)}.clsdm b{color:var(--fg);font-weight:700;margin-right:2px}.clsdm.now{background:color-mix(in srgb,var(--acc) 8%,var(--panel));border-color:color-mix(in srgb,var(--acc) 28%,transparent)}.clsdm.now b{font-size:15px;width:100%}
 .sk{padding:14px 2px}.sk i{display:block;height:58px;border-radius:14px;margin-bottom:8px;background:linear-gradient(100deg,var(--panel) 20%,var(--line2) 50%,var(--panel) 80%);background-size:220% 100%;animation:skm 1.5s ease-in-out infinite}
 .sk i:first-child{height:14px;width:42%;margin:6px 0 16px;border-radius:7px}@keyframes skm{from{background-position:120% 0}to{background-position:-120% 0}}
 main.fin{animation:fin .32s ease}@keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -1365,17 +1366,23 @@ function instHTML(){if(wide||standalone()||ls.get('m_noinst',''))return'';const 
   if(bip)return `<div class="tip"><span>홈 화면에 아이콘을 만들면 앱처럼 바로 열려요</span><button class="btn sm" data-act="inst">추가</button>${x}</div>`;
   if(/iPhone|iPad|iPod/.test(ua))return `<div class="tip"><span>Safari 아래쪽 <b>공유</b> 버튼 → <b>홈 화면에 추가</b>를 누르면 앱처럼 바로 열려요</span>${x}</div>`;
   return `<div class="tip"><span>브라우저 메뉴 <b>⋮</b> → <b>홈 화면에 추가</b>를 누르면 앱처럼 바로 열려요</span>${x}</div>`}
-function vToday(b){const d=todayD();const dt=new Date();const me=ME();const myT=me&&me.br===b.id&&TT(b,me.t)?me.t:null;
-  let h=instHTML()+meHTML(b)+`<div class="today-hd">${dt.getMonth()+1}월 ${dt.getDate()}일 ${d}요일</div>`+(wide?'':tdyHTML(b))+exTmrHTML(b);
+/* 4.32.16 학원 쉬는 날(PC에서 지점마다 넣음): 오늘이면 [오늘]에 '학원 쉬는 날' · 2주 안에 있으면 미리 알림 */
+const clsdL=b=>((b&&b.closed)||[]).filter(x=>x&&x.s).slice().sort((a,z)=>a.s.localeCompare(z.s));
+const clsdOn=(b,d)=>clsdL(b).find(x=>d>=x.s&&d<=(x.e||x.s));
+const clsdTxt=x=>{const w=d=>'일월화수목금토'[new Date(d+'T00:00:00').getDay()];const md=d=>`${+d.slice(5,7)}/${+d.slice(8,10)}`;return `${md(x.s)}(${w(x.s)})`+(x.e&&x.e!==x.s?`~${md(x.e)}(${w(x.e)})`:'')};
+function clsdHTML(b){const td=tdStr();const now=clsdOn(b,td);const soon=clsdL(b).filter(x=>x!==now&&(x.e||x.s)>=td&&x.s<=plusD(td,14));if(!now&&!soon.length)return '';
+  return (now?`<div class="clsdm now"><b>오늘은 학원 쉬는 날이에요</b><span>${esc(now.n||'쉬는 날')} · ${clsdTxt(now)}</span></div>`:'')+(soon.length?`<div class="clsdm"><b>다가오는 쉬는 날</b>${soon.map(x=>`<span>${clsdTxt(x)} ${esc(x.n||'쉬는 날')}</span>`).join('')}</div>`:'')}
+function vToday(b){const d=todayD();const dt=new Date();const me=ME();const myT=me&&me.br===b.id&&TT(b,me.t)?me.t:null;const shut=!!clsdOn(b,tdStr());
+  let h=instHTML()+meHTML(b)+`<div class="today-hd">${dt.getMonth()+1}월 ${dt.getDate()}일 ${d}요일</div>`+clsdHTML(b)+(wide?'':tdyHTML(b))+exTmrHTML(b);
   h+=cnUndoHTML(b);{const tk=tkMine(b);if(tk.length)h+=`<button class="cnban tkban" data-act="tkOpen"><span>내 업무 · <b>${tk.length}개</b> 남았어요${tk.some(t=>t.d&&t.d<=plusD(tdStr(),3))?' <i>기한 임박</i>':''}</span><em>›</em></button>`}
   if(tkAllOn()){const A=D.tka.filter(t=>!t.x);const late=A.filter(t=>t.d&&t.d<tdStr()).length;h+=`<button class="cnban tkban tka" data-act="tkAll"><span>전체 업무 · 진행 중 <b>${A.length}개</b>${late?` <i>기한 지남 ${late}</i>`:''}</span><em>›</em></button>`}{const cs=cnState(b);if(cs&&cs.P.length)h+=`<button class="cnban" data-act="goCn"><span>${admLike()||!cs.wins.length?'지정 상담':'정기 상담'} · <b>${cs.P.length}명</b> 남았어요${cs.P.some(x=>x.asg.length)?' <i>지정 있음</i>':''}</span><em>›</em></button>`}
-  if(myT){const mine=todayItems(b,d).filter(x=>x.t===myT);const mk=marks(mine);
+  if(myT&&!shut){const mine=todayItems(b,d).filter(x=>x.t===myT);const mk=marks(mine);
     h+=`<div class="sec">${esc(T(b,myT))} 선생님 오늘 수업 <small>${mine.length?mine.length+'개':''}</small></div>`;
     if(mine.length)h+=`<div class="list mine">${mine.map((x,i)=>x.sp?spCard(b,x.sp,`${spTime(x.sp)}${spD(x.sp)}`,mk[i],x):card(b,x.o,`${esc(pshort(per(b,d,x.o.p).name))}`,false,mk[i],Object.assign({mine:1},x))).join('')}</div>`;
     else{let nx='';for(let i=1;i<=7&&!nx;i++){const d2=DAYS[(DAYS.indexOf(d)+i)%7];const its=todayItems(b,d2).filter(x=>x.t===myT);
         if(its.length){const x=its[0];nx=`다음 수업: <b>${i===1?'내일':d2+'요일'}</b> ${x.sp?esc(x.sp.name)+' '+fromMin(x.s):esc(pshort(per(b,d2,x.o.p).name))+' '+fromMin(x.s)+' '+esc((C(b,x.o.cls)||{}).name)}`}}
       const hol=((TT(b,myT)||{}).off||[]).includes(d);h+=`<div class="empty">${hol?'오늘은 휴일이에요 · 푹 쉬세요':'오늘은 수업이 없어요'}${nx?'<br>'+nx:''}</div>`}} /* 3.78.6: 강사 관리 휴무 요일이면 '휴일' */
-  const all=`<div class="sec">오늘 전체 수업</div>`+dayBody(b,d,true);
+  const all=shut?'':`<div class="sec">오늘 전체 수업</div>`+dayBody(b,d,true);
   if(wide)return `<div class="tdw"><div class="tdl">${h}${dockHTML(b,false)}</div><div class="tdr">${myT?wkHTML(b,myT,d):''}${all}</div></div>${footBody(b)}`; /* 3.78.2: 넓은 화면 두 단 — 왼쪽 내 것(업무·내 수업·시험·새 학생·공지·메모), 오른쪽 오늘 전체 수업 */
   return `<div>${h}${all}${foot()}</div>`}
 /* 4.11.0 넓은 화면 [오늘]: 이번 주 내 시간표 — 요일마다 내 수업을 시간 순으로 (오늘 칸만 보강·휴강 반영) */
@@ -1764,7 +1771,7 @@ function stBody(){const b=D&&B();const {a}=thGet();const me=ME();const mt=me&&b&
    ${!wide&&!standalone()?`<div class="str"><span>홈 화면에 추가 안내<small>앱처럼 바로 여는 방법</small></span><button class="stb" data-st="inst">다시 보기</button></div>`:''}</div>
   <div class="stg"><h4>계정</h4>
    <div class="str"><span>${D&&D.v2?esc(D.myName||(mt&&mt.name)||''):mt?esc(mt.name):'이름 없음'}<small>${D&&D.v2?(isOwn()?'관리자':isAdm()?'행정 선생님':'선생님')+' 코드로 로그인':'이 폰에서 고른 이름'}</small></span>${D&&!D.v2?`<button class="stb" data-st="reme">${mt?'바꾸기':'정하기'}</button>`:''}<button class="stb out" data-st="logout">로그아웃</button></div></div>
-  <div class="stv">Y-MATH 시간표 · v4.32.15</div>`;return h}
+  <div class="stv">Y-MATH 시간표 · v4.32.16</div>`;return h}
 function stOpen(){shOpen(`<div id="stb">${stBody()}</div><div class="sbtn"><button data-act="shClose" class="pri">닫기</button></div>`,{cls:'stsh'})}
 const thOpen=stOpen;
 function stRe(){const w=$('stb');if(w)w.innerHTML=stBody()}
@@ -1840,7 +1847,7 @@ function cheerLine(b){const {ctx,pools,myT,adm}=cheerCtx(b);const list=[];pools.
   const seed=`${tdStr()}|${ctx}|${b.id}|${myT||(adm?D.myName:'')}`;let h=2166136261;for(let i=0;i<seed.length;i++){h^=seed.charCodeAt(i);h=Math.imul(h,16777619)}
   const line=list[(h>>>0)%list.length];const nm=myT?T(b,myT):adm?(D.myName||''):'';return nm&&!/선생님/.test(line)?`${esc(nm)} 선생님, ${esc(line)}`:esc(line)}
 const footBody=b=>{const me=ME();const mt=me&&b&&me.br===b.id&&TT(b,me.t);
-  return `<div class="foot">${b&&!b._nx?`<div class="cheer">${cheerLine(b)}</div>`:''}${isOwn()?`${esc(D.myName||'')} <small class="admt own">관리자</small> · `:isAdm()?`${esc(D.myName||'')} <small class="admt">행정</small> · `:D&&D.v2?`내 이름: ${esc(D.myName||(mt&&mt.name)||'')} · `:mt?`내 이름: ${esc(mt.name)} <button class="lnk" data-act="reMe">바꾸기</button> · `:'<button class="lnk" data-act="reMe">내 이름 정하기</button> · '}<button class="lnk" data-act="stOpen">설정</button><div class="vv">Y-MATH 시간표 · v4.32.15</div></div>`};
+  return `<div class="foot">${b&&!b._nx?`<div class="cheer">${cheerLine(b)}</div>`:''}${isOwn()?`${esc(D.myName||'')} <small class="admt own">관리자</small> · `:isAdm()?`${esc(D.myName||'')} <small class="admt">행정</small> · `:D&&D.v2?`내 이름: ${esc(D.myName||(mt&&mt.name)||'')} · `:mt?`내 이름: ${esc(mt.name)} <button class="lnk" data-act="reMe">바꾸기</button> · `:'<button class="lnk" data-act="reMe">내 이름 정하기</button> · '}<button class="lnk" data-act="stOpen">설정</button><div class="vv">Y-MATH 시간표 · v4.32.16</div></div>`};
 const foot=nd=>{const b=D&&B();if(nd)return '<div class="gpad" aria-hidden="true"></div>';return `${!b?'':dockHTML(b,false)}${footBody(b)}`};
 document.addEventListener('click',async e=>{if(DESK){const tl=e.target.closest&&e.target.closest('a.tel');if(tl){e.preventDefault();const n=tl.querySelector('b');const v=n?n.textContent:'';try{await navigator.clipboard.writeText(v)}catch(err){}fzToast('번호를 복사했어요 · '+v,1800);return}}if(memoClick(e))return;if(amClick(e))return;if(rqClick(e))return;const th=e.target.closest&&e.target.closest('th[data-dcol],th[data-tcol]');if(th&&pzV()&&pzV().contains(th)){pzZoomTh(th);return}const gc=e.target.closest('.gc');if(gc&&!ST.nm){gc.classList.toggle('op');if(pzV())setTimeout(()=>{pzMeasure();pzDock();pzApply()},340);return}
   const t=e.target.closest('button');if(!t)return;
@@ -2557,7 +2564,7 @@ document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D)load()});
 /* 새 버전(화면 파일) 불러오기 — 관리자 폰 [PC·업데이트]의 버튼으로만 (선생님 폰은 예전처럼 저절로): 올라가 있는 화면이 더 새 버전이면 바로 다시 열기, 창이 열려 있으면 아래 [지금 바꾸기] 띠
    주소 뒤에 ?v=버전을 붙여 다시 열어서 폰·GitHub에 남은 옛 화면을 건너뜀 */
-const MVER='4.32.15';const VC={last:0,nv:''};
+const MVER='4.32.16';const VC={last:0,nv:''};
 const vGt=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
 function verGo(v){try{sessionStorage.setItem('m_vgo',v)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(v)+'&t='+Date.now())}
 async function verChk(manual,resume){if(!manual&&Date.now()-VC.last<5*60000)return;VC.last=Date.now();if(manual)fzToast('새 버전 확인 중…',1200);
