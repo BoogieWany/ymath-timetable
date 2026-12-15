@@ -98,10 +98,10 @@ table.grid{border-collapse:separate;border-spacing:0;font-size:12px}
 .grid thead th.per{z-index:4}
 .per b{display:block;font-size:12px}
 .per span{font-family:var(--f-mono);color:var(--muted);font-size:11px}
-td.slot{width:var(--cw,96px);min-width:var(--cw,96px);height:var(--ch,40px);position:relative;transition:width .22s ease,min-width .22s ease,height .22s ease}
-#gridScroll .chip{min-height:calc(var(--ch,40px) - 8px);transition:font-size .22s ease;display:flex;flex-direction:column;justify-content:flex-start}
-.grid .chip{transition:font-size .22s ease}
-.grid .chip .nm{max-height:9em;overflow:hidden;transition:max-height .25s ease,opacity .2s ease,margin .2s ease,content-visibility .25s allow-discrete}
+td.slot{width:var(--cw,96px);min-width:var(--cw,96px);height:var(--ch,40px);position:relative;transition:width .22s var(--ease),min-width .22s var(--ease),height .22s var(--ease)}
+#gridScroll .chip{min-height:calc(var(--ch,40px) - 8px);transition:font-size .22s var(--ease);display:flex;flex-direction:column;justify-content:flex-start}
+.grid .chip{transition:font-size .22s var(--ease)}
+.grid .chip .nm{max-height:9em;overflow:hidden;transition:max-height .25s var(--ease),opacity .2s var(--ease),margin .2s var(--ease),content-visibility .25s allow-discrete}
 /* 3.73.3: 접힌 이름은 배치에서도 빼서(content-visibility) 확대 중 매 화면 그리는 비용을 절반으로 · 접히는 동안(allow-discrete)은 보이는 채로 */
 .grid:not(.withnames) .chip .nm{max-height:0;opacity:0;margin-top:0;content-visibility:hidden}
 @media (prefers-reduced-motion:reduce){td.slot,.grid .chip,.grid .chip .nm{transition:none}}
@@ -307,7 +307,7 @@ td.slot.av-no{background:repeating-linear-gradient(135deg,var(--err-bg) 0 6px,tr
 /* 학생 이름 토글 */
 .nmt{display:inline-flex;align-items:center;gap:6px;font-size:12.5px}
 .nmt small{font-size:11px;color:var(--muted);min-width:22px}
-.nmmode{border:1px solid var(--line2);background:transparent;color:var(--muted);border-radius:999px;font:inherit;font-size:11px;padding:1px 8px;cursor:pointer;transition:color .15s ease,border-color .15s ease,background .15s ease}.nmmode:hover{border-color:color-mix(in srgb,var(--navy) 35%,var(--line2));color:var(--fg)}.nmmode.on{color:var(--navy);border-color:color-mix(in srgb,var(--navy) 45%,var(--line2));background:color-mix(in srgb,var(--navy) 7%,transparent);font-weight:600}
+.nmmode{border:1px solid var(--line2);background:transparent;color:var(--muted);border-radius:999px;font:inherit;font-size:11px;padding:1px 8px;cursor:pointer;transition:color .15s var(--ease),border-color .15s var(--ease),background .15s var(--ease)}.nmmode:hover{border-color:color-mix(in srgb,var(--navy) 35%,var(--line2));color:var(--fg)}.nmmode.on{color:var(--navy);border-color:color-mix(in srgb,var(--navy) 45%,var(--line2));background:color-mix(in srgb,var(--navy) 7%,transparent);font-weight:600}
 .tgl{width:36px;height:20px;border-radius:999px;border:0;background:var(--none);position:relative;cursor:pointer;padding:0;transition:background .2s}
 .tgl i{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--panel);box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s}
 .tgl[aria-checked="true"]{background:var(--ok)}
@@ -497,7 +497,7 @@ body.ownctl.wmax .tb-win .i-max{display:none}
 /* 도움말 그림 — 데모 화면 캡처 · 처음 열 때 불러와 살며시 */
 .hfig{width:fit-content;max-width:100%;min-width:260px;margin:10px 0 14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);box-shadow:0 1px 3px rgba(16,24,40,.06)}
 .hfig .hfi{min-height:120px;background:linear-gradient(90deg,var(--line2) 0%,transparent 50%,var(--line2) 100%);background-size:200% 100%;animation:hfsh 1.4s linear infinite}
-.hfig.on .hfi{min-height:0;background:none;animation:none}.hfig img{display:block;max-width:100%;width:auto;height:auto;animation:hfin .35s ease}
+.hfig.on .hfi{min-height:0;background:none;animation:none}.hfig img{display:block;max-width:100%;width:auto;height:auto;animation:hfin .35s var(--ease)}
 .hfig.none{display:none}
 .hfig figcaption{padding:8px 12px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line2);line-height:1.5}
 .hrow{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}.hrow .hfig{flex:0 1 auto;max-width:280px;min-width:0;margin:0}.hrow .hfig img{width:100%}
@@ -531,7 +531,7 @@ details.acc[open]>summary .accs{visibility:hidden}
 .accb>h3:first-child{display:none}
 
 /* ===== 부드러운 움직임 (우아하게) ===== */
-:root{--ease:cubic-bezier(.22,.61,.36,1)}
+:root{--ease:cubic-bezier(.23,1,.32,1)}
 .btn,.tabs button,.seg button,.dbtn,.cchip,.tgl,.tgl i,select,input{transition:background-color .18s var(--ease),border-color .18s var(--ease),color .18s var(--ease),box-shadow .18s var(--ease)}
 .chip{transition:box-shadow .2s var(--ease),transform .2s var(--ease),filter .2s var(--ease)}
 .modal:not([hidden]){animation:ymFade .22s var(--ease)}
@@ -595,7 +595,7 @@ body.editing #gridScroll .grid thead th{z-index:3}
 .admset>b{font-size:13.5px}
 .admerr{min-height:18px;margin-top:6px;font-size:12.5px;color:var(--err)}
 @keyframes ymShake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
-.dlg.shake{animation:ymShake .36s ease}
+.dlg.shake{animation:ymShake .36s var(--ease)}
 .card-h .admset-b{margin-left:auto;display:inline-flex;align-items:center;gap:7px}
 .card-h .admset-b i{width:7px;height:7px;border-radius:50%;background:var(--muted);transition:background .25s}
 .card-h .admset-b.on{background:color-mix(in srgb,#F4B860 16%,var(--panel));border-color:color-mix(in srgb,#F4B860 60%,var(--line))}.card-h .admset-b.on i{background:#E0952B}
@@ -625,7 +625,7 @@ body.editing #gridScroll .grid thead th{z-index:3}
 .spin{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;margin-right:7px;vertical-align:-2px;animation:ymSpin .7s linear infinite;opacity:.85}
 @keyframes ymSpin{to{transform:rotate(360deg)}}
 .btn.busy{opacity:.9;cursor:progress}
-.mbusy{display:inline-flex;align-items:center;font-size:12.5px;color:var(--muted);padding:0 4px;animation:ymFade .25s ease}
+.mbusy{display:inline-flex;align-items:center;font-size:12.5px;color:var(--muted);padding:0 4px;animation:ymFade .25s var(--ease)}
 /* 메모 종류·연결 수업 */
 .nchip i b{font-weight:700;color:var(--fg)}
 .nchip.lnk{border-style:solid;border-color:color-mix(in srgb,var(--nc) 55%,transparent);border-left-width:4px;background:color-mix(in srgb,var(--nc) 12%,var(--panel))}
@@ -651,7 +651,7 @@ body.editing #gridScroll .grid thead th{z-index:3}
 .exg i{font-style:normal;font-size:10px;font-weight:700;color:var(--muted)}.exg span{font-size:10.5px;color:var(--muted)}
 .exhave{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}.exi{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line2);border-radius:10px;padding:7px 10px;font-size:13px}
 /* 적용 기록 떠 있는 창 */
-.hfloat{position:fixed;top:120px;right:24px;z-index:60;width:min(380px,calc(100vw - 32px));max-height:min(64vh,560px);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(10,20,40,.22);opacity:0;transform:translateY(8px) scale(.985);transition:opacity .22s ease,transform .26s cubic-bezier(.22,.61,.36,1)}
+.hfloat{position:fixed;top:120px;right:24px;z-index:60;width:min(380px,calc(100vw - 32px));max-height:min(64vh,560px);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(10,20,40,.22);opacity:0;transform:translateY(8px) scale(.985);transition:opacity .22s var(--ease),transform .26s cubic-bezier(.22,.61,.36,1)}
 .hfloat.on{opacity:1;transform:none}.hfloat.drag{transition:none;user-select:none}
 .hfh{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 14px;border-bottom:1px solid var(--line2);cursor:move}.hfh .hint{flex:1}
 .hfh .cp-x{background:transparent;border:0;font-size:18px;color:var(--muted);cursor:pointer;width:28px;height:28px;border-radius:8px}.hfh .cp-x:hover{background:var(--line2);color:var(--fg)}
@@ -670,7 +670,7 @@ body.editing #gridScroll .grid thead th{z-index:3}
 .annf textarea{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:14px;line-height:1.5;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical;outline:none;transition:border-color .15s,box-shadow .15s}
 .annf textarea:focus{border-color:var(--acc,#1f2f5c);box-shadow:0 0 0 3px rgba(31,47,92,.12)}
 .annf .row{margin-top:8px}
-body.updfade{opacity:0;transition:opacity .25s ease}
+body.updfade{opacity:0;transition:opacity .25s var(--ease)}
 /* 연락처 */
 .phc{border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:8px;padding:3px 9px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
 .phc:hover{border-color:var(--acc,#1f2f5c)}.phc.none{color:var(--muted);border-style:dashed}.phc b{font-weight:600}
@@ -826,9 +826,9 @@ button.st small{font-weight:400;font-size:10.5px;margin-left:2px}
 .sec.foldable>h3{cursor:pointer;user-select:none;position:relative;padding-right:28px;border-radius:8px;transition:background-color .15s}
 .sec.foldable>h3:hover{background:color-mix(in srgb,var(--line2) 45%,transparent)}
 .sec.foldable>h3:focus-visible{outline:2px solid var(--navy-soft)}
-.sec.foldable>h3 .fcv{position:absolute;right:8px;top:50%;width:7px;height:7px;margin-top:-6px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-135deg);transition:transform .25s ease}
+.sec.foldable>h3 .fcv{position:absolute;right:8px;top:50%;width:7px;height:7px;margin-top:-6px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-135deg);transition:transform .25s var(--ease)}
 .sec.foldable.fold>h3 .fcv{transform:rotate(45deg);margin-top:-5px}
-.sec.foldable>.fb{display:grid;grid-template-rows:1fr;transition:grid-template-rows .28s cubic-bezier(.22,.61,.36,1),opacity .25s ease}
+.sec.foldable>.fb{display:grid;grid-template-rows:1fr;transition:grid-template-rows .28s cubic-bezier(.22,.61,.36,1),opacity .25s var(--ease)}
 .sec.foldable>.fb>div{min-width:0;min-height:0}
 .sec.foldable.fold>.fb{grid-template-rows:0fr;opacity:0}
 .sec.foldable.fold>.fb>div,.sec.foldable.fanim>.fb>div{overflow:hidden}
@@ -908,7 +908,7 @@ button.st small{font-weight:400;font-size:10.5px;margin-left:2px}
 .tkmd button b{font-size:13px}.tkmd button small{font-size:11px;color:var(--muted);line-height:1.35}
 .tkmd button:hover{border-color:color-mix(in srgb,var(--navy) 35%,var(--line))}
 .tkmd button[aria-pressed=true]{border-color:var(--navy);background:color-mix(in srgb,var(--navy) 7%,var(--panel));box-shadow:0 0 0 1px var(--navy) inset}
-.tkmdw .tkmd{animation:tkmdw .45s ease}@keyframes tkmdw{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.tkmdw .tkmd{animation:tkmdw .45s var(--ease)}@keyframes tkmdw{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .tkdn{display:inline-flex;flex-wrap:wrap;gap:3px;justify-content:center;max-width:190px}.tkdn .tkt{min-width:0;padding:2px 7px}
 .tkt-tbl td,.tkt-tbl th{font-size:12.5px}.tkt-tbl tr.done td{opacity:.55}.tkt-tbl tr.done td .tkt.on{opacity:1}
 .tkk{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--line2);color:var(--muted)}.tkk.k인강{color:#3d5a99;background:var(--info-bg)}.tkk.k자료{color:#1f8a4c;background:var(--ok-bg)}.tkk.k블로그{color:#8a5a12;background:color-mix(in srgb,#e9b85c 22%,var(--panel))}
@@ -930,7 +930,7 @@ button.st small{font-weight:400;font-size:10.5px;margin-left:2px}
 .xcd.td{box-shadow:inset 0 0 0 2px var(--sel)}
 .xce{border-radius:7px;padding:4px 6px 4px 8px;background:var(--xmb);border-left:3px solid var(--xm);min-width:0}.xce.k고{background:var(--xhb);border-left-color:var(--xh)}
 .xch{display:flex;align-items:baseline;gap:4px;min-width:0;font-size:12px;line-height:1.3}.xch b{font-weight:800;white-space:nowrap}.xch span{color:var(--muted);font-size:11.5px;white-space:nowrap}.xcp{font-size:10.5px;color:var(--muted);margin-top:1px}.xch em{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;color:var(--xm)}.xce.k고 .xch em{color:var(--xh)}
-.xcn{display:flex;flex-wrap:wrap;gap:0 6px;font-size:11.5px;line-height:1.45;max-height:0;opacity:0;overflow:hidden;transition:max-height .28s var(--ease,ease),opacity .22s ease,margin .22s ease}
+.xcn{display:flex;flex-wrap:wrap;gap:0 6px;font-size:11.5px;line-height:1.45;max-height:0;opacity:0;overflow:hidden;transition:max-height .28s var(--ease,ease),opacity .22s var(--ease),margin .22s var(--ease)}
 .xcal.on .xcn{max-height:30em;opacity:1;margin-top:2px}
 .xcl{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:11.5px;color:var(--muted)}.xcl span{display:inline-flex;align-items:center;gap:5px}.xcl span::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--xm)}.xcl span.k고::before{background:var(--xh)}.xcl small{margin-left:auto}
 .exchip.excal{border-style:dashed}
@@ -951,13 +951,13 @@ button.st small{font-weight:400;font-size:10.5px;margin-left:2px}
 
 /* 3.75.3 반 여러 개 고르기 칩(PC) */
 .pkpc{display:flex;flex-wrap:wrap;gap:6px;max-height:240px;overflow-y:auto;padding:2px;margin:4px 0 6px}
-.pkpc .pk{display:inline-flex;align-items:baseline;gap:5px;border:1px solid var(--line2);background:var(--panel);color:var(--fg);border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease}
+.pkpc .pk{display:inline-flex;align-items:baseline;gap:5px;border:1px solid var(--line2);background:var(--panel);color:var(--fg);border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer;transition:background .16s var(--ease),border-color .16s var(--ease),color .16s var(--ease)}
 .pkpc .pk b{font-weight:600}.pkpc .pk small{color:var(--muted);font-size:11.5px}
 .pkpc .pk:hover{border-color:color-mix(in srgb,var(--navy) 35%,var(--line2))}
 .pkpc .pk[aria-pressed="true"]{background:color-mix(in srgb,var(--navy) 9%,var(--panel));border-color:var(--navy);color:var(--navy)}.pkpc .pk[aria-pressed="true"]::before{content:"✓";font-weight:700;font-size:11.5px}.pkpc .pk[aria-pressed="true"] small{color:color-mix(in srgb,var(--navy) 70%,var(--muted))}
 
 /* 3.75.6 시험 범위 과목 추가·지우기 */
-.rngr{position:relative}.rngx{border:0;background:transparent;color:var(--muted);font:inherit;font-size:15px;line-height:1;padding:3px 6px;border-radius:6px;cursor:pointer;margin-left:2px;transition:color .15s ease,background .15s ease}.rngx:hover{color:var(--err);background:color-mix(in srgb,var(--err) 8%,transparent)}.rngx.arm{font-size:11.5px;color:var(--err);font-weight:700}
+.rngr{position:relative}.rngx{border:0;background:transparent;color:var(--muted);font:inherit;font-size:15px;line-height:1;padding:3px 6px;border-radius:6px;cursor:pointer;margin-left:2px;transition:color .15s var(--ease),background .15s var(--ease)}.rngx:hover{color:var(--err);background:color-mix(in srgb,var(--err) 8%,transparent)}.rngx.arm{font-size:11.5px;color:var(--err);font-weight:700}
 .rngadd{margin:2px 0 8px}.rngadd select{font-size:12.5px;border:1px dashed var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:4px 8px;cursor:pointer}.rngadd select:hover{border-color:color-mix(in srgb,var(--navy) 40%,var(--line));color:var(--fg)}
 
 .pkpc .pkmore{border:1px dashed var(--line2);background:transparent;color:var(--muted);border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer}.pkpc .pkmore:hover{color:var(--fg);border-color:color-mix(in srgb,var(--navy) 35%,var(--line2))}
@@ -969,7 +969,7 @@ button.st small{font-weight:400;font-size:10.5px;margin-left:2px}
 .ccl{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px 10px;max-height:260px;overflow:auto;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-top:6px}.ccl .chk{font-size:13px}
 
 /* 3.79.7 성적 칸: 커서 줄·입력 줄 표시 · 찾기 칸 */
-.grt tbody tr td{transition:background-color .12s ease,box-shadow .12s ease}
+.grt tbody tr td{transition:background-color .12s var(--ease),box-shadow .12s var(--ease)}
 .grt tbody tr.grhov td{background:color-mix(in srgb,var(--info) 7%,var(--panel))}
 .grt tbody tr.grcur td{background:color-mix(in srgb,#F4B860 15%,var(--panel))}
 .grt tbody tr.grcur td.nm{box-shadow:inset 3px 0 0 #E0952B}
@@ -978,7 +978,7 @@ button.st small{font-weight:400;font-size:10.5px;margin-left:2px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .grt tbody tr.grcur td.nm b{color:#F4B860}}
 .grq{position:relative;display:inline-flex;align-items:center}
 .grq svg{position:absolute;left:9px;width:14px;height:14px;fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;pointer-events:none}
-.grtools .grq input,.grq input{width:200px;padding:5px 26px 5px 28px;border-radius:999px;transition:border-color .15s ease,box-shadow .15s ease,width .2s ease}
+.grtools .grq input,.grq input{width:200px;padding:5px 26px 5px 28px;border-radius:999px;transition:border-color .15s var(--ease),box-shadow .15s var(--ease),width .2s var(--ease)}
 .grq input:focus{outline:none;border-color:var(--info);box-shadow:0 0 0 3px color-mix(in srgb,var(--info) 18%,transparent);width:230px}
 .grq .grqx{position:absolute;right:5px;width:20px;height:20px;border:0;border-radius:50%;background:var(--line2);color:var(--muted);font-size:14px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .grq .grqx:hover{background:var(--line);color:var(--fg)}
@@ -1011,16 +1011,16 @@ button.st small{font-weight:400;font-size:10.5px;margin-left:2px}
 .ttr .ar{fill:color-mix(in srgb,var(--info) 10%,transparent)}.ttr .ln{fill:none;stroke:var(--info);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .ttr circle{fill:var(--panel);stroke:var(--info);stroke-width:1.8}.ttr circle.lo{stroke:var(--err)}
 /* 3.80.3 자체시험 열 제목 눌러서 고치기 · 시험 목록 창 */
-.tstt th.th-t.ted{cursor:pointer;transition:background-color .15s ease}
+.tstt th.th-t.ted{cursor:pointer;transition:background-color .15s var(--ease)}
 .tstt th.th-t.ted:hover{background:color-mix(in srgb,var(--info) 7%,var(--panel))}
-.tstt th.th-t .tedit{position:absolute;right:6px;top:7px;width:14px;height:14px;opacity:.35;transition:opacity .15s ease;pointer-events:none}
+.tstt th.th-t .tedit{position:absolute;right:6px;top:7px;width:14px;height:14px;opacity:.35;transition:opacity .15s var(--ease);pointer-events:none}
 .tstt th.th-t.ted:hover .tedit{opacity:.9}
 .tstt th.th-t .tedit svg{width:14px;height:14px;fill:none;stroke:var(--info);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
 .tmsc{max-height:min(60vh,520px)}
 .tmt td,.tmt th{padding:5px 6px}.tmt input:not([type=checkbox]){padding:5px 7px;font-size:13px}.tmt .tmn{width:100%;min-width:200px;box-sizing:border-box}.tmt .tmd{width:140px}.tmt .tmx,.tmt .tmc{width:64px}
 .tmt td.l small{display:block;font-size:10.5px;margin-bottom:1px}.tmt input[type=checkbox]{width:15px;height:15px;accent-color:var(--navy)}
 /* 3.80.4 저장된 칸: 잠깐 은은한 초록 테두리 */
-.gri.gsv{animation:gsv 1.3s ease}.tck.gsv{animation:gsvl 1.3s ease;border-radius:6px}
+.gri.gsv{animation:gsv 1.3s var(--ease)}.tck.gsv{animation:gsvl 1.3s var(--ease);border-radius:6px}
 @keyframes gsv{0%{box-shadow:0 0 0 2px color-mix(in srgb,var(--ok) 45%,transparent);border-color:var(--ok)}100%{box-shadow:0 0 0 2px transparent}}
 @keyframes gsvl{0%{background:color-mix(in srgb,var(--ok) 18%,transparent)}100%{background:transparent}}
 /* 3.80.6 D-day 수학 시험일 기준 · 수학일 미정 경고 */
@@ -1029,23 +1029,23 @@ button.st small{font-weight:400;font-size:10.5px;margin-left:2px}
 .exchip.warn{border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
 .exwarn{display:inline-block;margin-left:10px;font-size:11.5px;font-weight:700;color:var(--warn);background:var(--warn-bg);border-radius:999px;padding:2px 10px;vertical-align:middle}
 /* 3.80.7 시간표 위 다가오는 시험 띠 접기 */
-.exstrip.bar .exfold{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--info);white-space:nowrap;cursor:pointer;padding:3px 8px 3px 2px;border-radius:8px;transition:background-color .15s ease}
+.exstrip.bar .exfold{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--info);white-space:nowrap;cursor:pointer;padding:3px 8px 3px 2px;border-radius:8px;transition:background-color .15s var(--ease)}
 .exstrip.bar .exfold:hover{background:color-mix(in srgb,var(--info) 9%,transparent)}
 .exstrip.bar .exfold:focus-visible{outline:2px solid color-mix(in srgb,var(--info) 50%,transparent)}
 .exstrip.bar .exch{width:6px;height:6px;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:rotate(45deg) translate(-1px,-1px);transition:transform .25s cubic-bezier(.22,.61,.36,1)}
 .exstrip.bar.shut .exch{transform:rotate(-45deg)}
 .exstrip.bar .exsum{display:none;font-size:12.5px;color:var(--muted);white-space:nowrap}.exstrip.bar .exsum b{color:var(--fg);font-weight:700}
-.exstrip.bar.shut .exsum{display:inline;animation:exin .25s ease}
+.exstrip.bar.shut .exsum{display:inline;animation:exin .25s var(--ease)}
 .exstrip.bar.shut .exchips{display:none}
 .exstrip.bar.shut{padding-top:5px;padding-bottom:5px}
-.exstrip.bar:not(.shut) .exchips{animation:exin .25s ease}
+.exstrip.bar:not(.shut) .exchips{animation:exin .25s var(--ease)}
 @keyframes exin{from{opacity:0;transform:translateY(-2px)}to{opacity:1;transform:none}}
 /* 3.80.8 명부에 없는 재원생 고르기 */
 .missbox .mbh{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
 .misst{width:100%;background:var(--panel);border-radius:8px}.misst td{padding:6px 8px;vertical-align:middle}.misst td:last-child{width:1%;white-space:nowrap}
 .mseg button{padding:4px 12px;font-size:12.5px}
 /* 3.81.0 학생 정보 창 */
-.stnm{all:unset;cursor:pointer;border-radius:5px;padding:1px 3px;margin:-1px -3px;transition:background-color .15s ease,color .15s ease}.stnm:hover{background:color-mix(in srgb,var(--info) 9%,transparent);color:var(--info)}.stnm:focus-visible{outline:2px solid color-mix(in srgb,var(--info) 50%,transparent)}
+.stnm{all:unset;cursor:pointer;border-radius:5px;padding:1px 3px;margin:-1px -3px;transition:background-color .15s var(--ease),color .15s var(--ease)}.stnm:hover{background:color-mix(in srgb,var(--info) 9%,transparent);color:var(--info)}.stnm:focus-visible{outline:2px solid color-mix(in srgb,var(--info) 50%,transparent)}
 .stinfo .sih{display:flex;align-items:flex-start;gap:8px;margin-bottom:12px}.stinfo .sih h2{margin:0 0 3px;display:flex;align-items:center;gap:6px}
 .sist{font-weight:700;color:var(--ok)}.sist.away{color:var(--warn)}.sist.out{color:var(--muted)}.sist.pre{color:var(--info)}
 .sitag{font-style:normal;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--line2);color:var(--muted)}.sitag.new{background:var(--ok-bg);color:var(--ok)}
@@ -1069,21 +1069,21 @@ button.st small{font-weight:400;font-size:10.5px;margin-left:2px}
 /* 3.81.2 학생 카드([상태·정보 고치기])도 성적·자체시험 목록을 안쪽 스크롤 없이 창 하나로 */
 .dlg[data-stid] .scroll{max-height:none!important;overflow:visible!important}.dlg[data-stid] .scroll .tbl thead th{position:static}
 /* 3.81.4 학생 목록 줄 누르면 정보 창 */
-.stlist tbody tr[data-strow]{cursor:pointer;transition:background-color .12s ease}
+.stlist tbody tr[data-strow]{cursor:pointer;transition:background-color .12s var(--ease)}
 .stlist tbody tr[data-strow]:hover td{background:color-mix(in srgb,var(--info) 5%,var(--panel))}
 /* 3.81.5 학교 정보 선택과목 표: 학생 정보에서 넘어온 줄 잠깐 표시 */
-.subt tr.sjhit td{animation:sjhit 2.2s ease}
+.subt tr.sjhit td{animation:sjhit 2.2s var(--ease)}
 @keyframes sjhit{0%,40%{background:color-mix(in srgb,#F4B860 28%,var(--panel))}100%{background:transparent}}
-.stinfo .sjb{transition:background-color .12s ease,color .12s ease,border-color .12s ease}
+.stinfo .sjb{transition:background-color .12s var(--ease),color .12s var(--ease),border-color .12s var(--ease)}
 /* 3.81.7 학생 정보 칸 접기 */
-.stinfo .sic>h4{cursor:pointer;user-select:none;border-radius:6px;margin:-2px -4px 6px;padding:2px 4px;transition:background-color .15s ease}
+.stinfo .sic>h4{cursor:pointer;user-select:none;border-radius:6px;margin:-2px -4px 6px;padding:2px 4px;transition:background-color .15s var(--ease)}
 .stinfo .sic>h4:hover{background:color-mix(in srgb,var(--info) 6%,transparent)}
 .stinfo .sic>h4 .sich{margin-left:6px;width:6px;height:6px;border-right:1.8px solid var(--muted);border-bottom:1.8px solid var(--muted);transform:rotate(45deg) translate(-1px,-1px);transition:transform .25s cubic-bezier(.22,.61,.36,1);flex:none}
 .stinfo .sic>h4 .lnk+.sich,.stinfo .sic>h4 .lnk~.sich{margin-left:6px}
 .stinfo .sic>h4:not(:has(.lnk)) .sich{margin-left:auto}
 .stinfo .sic.shut>h4{margin-bottom:0}.stinfo .sic.shut>h4 .sich{transform:rotate(-45deg)}
 .stinfo .sic.shut>:not(h4){display:none}
-.stinfo .sic>:not(h4){animation:exin .22s ease}
+.stinfo .sic>:not(h4){animation:exin .22s var(--ease)}
 /* 3.82.0 업무 줄 누르면 고치기 */
 tr[data-tkrow]:has([data-act="tkEdit"]){cursor:pointer}
 tr[data-tkrow]:has([data-act="tkEdit"]):hover td{background:color-mix(in srgb,var(--info) 5%,var(--panel))}
@@ -1094,8 +1094,8 @@ tr[data-tkrow]:has([data-act="tkEdit"]):hover td{background:color-mix(in srgb,va
 .schlist{position:sticky;top:12px;max-height:calc(100vh - 24px)}
 body.exe .schlist{top:48px;max-height:calc(100vh - 60px)}
 
-.schnm{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border-radius:7px;padding:1px 6px;margin:-1px -6px;transition:background-color .15s ease}
-.schnm svg{width:14px;height:14px;fill:none;stroke:var(--info);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .15s ease}
+.schnm{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border-radius:7px;padding:1px 6px;margin:-1px -6px;transition:background-color .15s var(--ease)}
+.schnm svg{width:14px;height:14px;fill:none;stroke:var(--info);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .15s var(--ease)}
 .schnm:hover{background:color-mix(in srgb,var(--info) 8%,transparent)}.schnm:hover svg,.schnm:focus-visible svg{opacity:.85}
 .schnm:focus-visible{outline:2px solid color-mix(in srgb,var(--info) 50%,transparent)}
 .schlist{border-right:0}.schcard{border-left:1px solid var(--line2)}
@@ -1176,7 +1176,7 @@ html:hover::-webkit-scrollbar-thumb{background-color:color-mix(in srgb,var(--mut
 .msf svg{width:17px;height:17px;fill:none}.msf svg path[fill="currentColor"]{fill:currentColor}
 .msfs{width:1px;height:18px;background:var(--line);margin:0 4px}
 .mscol{flex-direction:column;gap:1px;padding-top:2px}.mscol .msa{font-weight:700;font-size:13px;line-height:1}.mscol svg{width:15px;height:15px}.msbar{display:block;width:16px;height:3px;border-radius:2px;background:currentColor}#msBgBar{box-shadow:inset 0 0 0 1px var(--line)}
-.mspal{position:absolute;top:36px;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.16);padding:10px;width:248px;animation:mspalIn .14s ease}
+.mspal{position:absolute;top:36px;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.16);padding:10px;width:248px;animation:mspalIn .14s var(--ease)}
 @keyframes mspalIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .mspn{width:100%;text-align:left;border:1px solid var(--line);background:transparent;color:inherit;border-radius:8px;padding:5px 8px;font:inherit;font-size:12px;cursor:pointer;margin-bottom:8px}.mspn:hover{background:color-mix(in srgb,var(--muted) 8%,transparent)}
 .mssw{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.mssw button{width:100%;aspect-ratio:1;border:1px solid color-mix(in srgb,#000 12%,transparent);border-radius:50%;cursor:pointer;padding:0;transition:transform .12s}.mssw button:hover{transform:scale(1.18)}
@@ -1199,7 +1199,7 @@ html:hover::-webkit-scrollbar-thumb{background-color:color-mix(in srgb,var(--mut
 /* 3.86.0 결근 신청 */
 .lvw{display:inline-block;font-size:11.5px;font-weight:700;color:#7a4a12;background:#fbefdc;border-radius:999px;padding:1px 8px;vertical-align:1px}
 .lvm{color:var(--fg)}.lvdlg .rqi .rqn{min-height:20px}.lvdlg .rqb{align-items:center}.lvt td{vertical-align:middle}
-.lvpv{position:fixed;inset:0;z-index:1000;background:rgba(14,18,28,.86);backdrop-filter:blur(3px);display:flex;flex-direction:column;opacity:0;transition:opacity .2s ease}.lvpv.on{opacity:1}
+.lvpv{position:fixed;inset:0;z-index:1000;background:rgba(14,18,28,.86);backdrop-filter:blur(3px);display:flex;flex-direction:column;opacity:0;transition:opacity .2s var(--ease)}.lvpv.on{opacity:1}
 .lvpvh{display:flex;align-items:center;gap:10px;padding:14px 20px;color:#fff}.lvpvh b{font-size:15px}.lvpvh .sp{flex:1}
 .lvpvb{flex:1;overflow:auto;padding:4px 20px 28px;display:flex;flex-direction:column;align-items:center;gap:18px}
 .lvpvb figure{margin:0;max-width:min(980px,100%);display:flex;flex-direction:column;gap:8px}.lvpvb img{max-width:100%;max-height:calc(100vh - 150px);object-fit:contain;border-radius:8px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35)}
@@ -1238,7 +1238,7 @@ html:hover::-webkit-scrollbar-thumb{background-color:color-mix(in srgb,var(--mut
 /* 3.90.0 화면 색: 연분홍 (이 PC에만 · 밝게/어둡게/자동은 따로) */
 .accsel{display:inline-flex;gap:5px;margin-left:8px;vertical-align:middle}
 .accsel button{border:0;background:none;padding:2px;border-radius:50%;cursor:pointer;line-height:0}
-.accsel i{display:block;width:16px;height:16px;border-radius:50%;background:linear-gradient(var(--a2) 0 50%,var(--a1) 50% 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);outline:1.5px solid transparent;outline-offset:2px;transition:outline-color .25s ease}
+.accsel i{display:block;width:16px;height:16px;border-radius:50%;background:linear-gradient(var(--a2) 0 50%,var(--a1) 50% 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);outline:1.5px solid transparent;outline-offset:2px;transition:outline-color .25s var(--ease)}
 .accsel button[aria-pressed="true"] i{outline-color:var(--navy)}
 .accsel button:hover i{outline-color:color-mix(in srgb,var(--navy) 40%,transparent)}
 :root[data-acc="rose"]:not([data-theme="dark"]){--bg:#f6f6f8;--panel:#ffffff;--fg:#1f2026;--muted:#6e7079;--line:#e2e3e8;--line2:#eeeff2;--navy:#b0567a;--navy-soft:#fbe6ee;--acc:#b0567a;--off:#ececf0;--none:#d9dadf;--info:#a0506f;--info-bg:#fcebf1}
@@ -1274,12 +1274,12 @@ html:hover::-webkit-scrollbar-thumb{background-color:color-mix(in srgb,var(--mut
 .sishint{margin-top:8px;font-size:12px}
 .stinfo #stOutRow{margin-top:8px}
 .sinoteed{width:100%;resize:vertical;min-height:64px}
-.sisave{position:sticky;bottom:-1px;display:flex;align-items:center;gap:8px;margin:12px -4px -4px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--navy) 8%,var(--panel));border:1px solid color-mix(in srgb,var(--navy) 22%,var(--line));box-shadow:0 -6px 18px -10px rgba(16,24,40,.25);opacity:0;transform:translateY(6px);transition:opacity .22s ease,transform .22s ease}
+.sisave{position:sticky;bottom:-1px;display:flex;align-items:center;gap:8px;margin:12px -4px -4px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--navy) 8%,var(--panel));border:1px solid color-mix(in srgb,var(--navy) 22%,var(--line));box-shadow:0 -6px 18px -10px rgba(16,24,40,.25);opacity:0;transform:translateY(6px);transition:opacity .22s var(--ease),transform .22s var(--ease)}
 .sisave.on{opacity:1;transform:none}.sisave>span:first-child{font-size:13px;font-weight:600}.sisave .sp{flex:1}
 
 /* 3.94.0 반별 테스트 담당 */
 .ttrow{align-items:center;flex-wrap:wrap}.ttchips{display:flex;flex-wrap:wrap;gap:6px}
-.ttc{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:4px 11px;font-size:12.5px;cursor:pointer;transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+.ttc{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:4px 11px;font-size:12.5px;cursor:pointer;transition:background-color .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease)}
 .ttc[aria-pressed="true"]{background:var(--navy-soft);color:var(--navy);border-color:color-mix(in srgb,var(--navy) 35%,var(--line));font-weight:600}
 
 .ttl{border:1px solid var(--line2);border-radius:12px;max-height:60vh;overflow:auto}
@@ -1287,14 +1287,14 @@ html:hover::-webkit-scrollbar-thumb{background-color:color-mix(in srgb,var(--mut
 .ttn{min-width:190px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ttn .sw{width:10px;height:10px;border-radius:3px;flex:none}.ttn small{color:var(--muted);font-size:11.5px;width:100%;padding-left:18px;margin-top:-4px}
 
 /* 3.94.1 명단 창 이름 → 학생 정보 창 */
-.cp-nm .snb{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-underline-offset:3px;text-decoration:underline transparent;transition:text-decoration-color .2s ease}
+.cp-nm .snb{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-underline-offset:3px;text-decoration:underline transparent;transition:text-decoration-color .2s var(--ease)}
 .cp-nm .snb:hover{text-decoration-color:currentColor}
 
 /* 3.95.0 반 지정 시험 · 반 줄의 테스트 담당 · 표에서 선행 지정 */
 .tgtcls{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px 78px}
 .tpsc.cl{background:var(--navy-soft);color:var(--navy)}
 .ttline{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 10px;padding:9px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--panel)}.ttline .ttlab{font-size:12.5px;font-weight:600;color:var(--muted);margin-left:6px}
-.tgq{border:0;background:none;color:var(--muted);cursor:pointer;padding:0 4px;margin-left:2px;border-radius:6px;opacity:0;transition:opacity .15s ease,background-color .15s ease;font-weight:700}
+.tgq{border:0;background:none;color:var(--muted);cursor:pointer;padding:0 4px;margin-left:2px;border-radius:6px;opacity:0;transition:opacity .15s var(--ease),background-color .15s var(--ease);font-weight:700}
 tr:hover .tgq,.tgq:focus-visible{opacity:.8}.tgq:hover{background:var(--line2);opacity:1}
 
 .tgbl{display:flex;align-items:flex-start;gap:8px;margin:10px 0 0 78px;cursor:pointer;line-height:1.45;font-size:13.5px}.tgbl input{margin-top:3px;flex:none}.tgbl span{display:block}.tgbl small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
@@ -1310,14 +1310,14 @@ tr:hover .tgq,.tgq:focus-visible{opacity:.8}.tgq:hover{background:var(--line2);o
 
 /* 3.96.0 업무 탭 이번 주 시험 */
 .exwkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
-.exwkc{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;text-align:left;border:1px solid var(--line2);border-radius:12px;background:var(--panel);padding:10px 12px;cursor:pointer;color:var(--fg);font:inherit;transition:border-color .2s ease,background-color .2s ease}
+.exwkc{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;text-align:left;border:1px solid var(--line2);border-radius:12px;background:var(--panel);padding:10px 12px;cursor:pointer;color:var(--fg);font:inherit;transition:border-color .2s var(--ease),background-color .2s var(--ease)}
 .exwkc:hover{border-color:color-mix(in srgb,var(--navy) 35%,var(--line))}.exwkc b{flex:1}.exwkc small{width:100%;color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .exwkc em{font-style:normal;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px}.exwkc em.need{color:#8a4a12;background:#fbefdc}.exwkc em.ok{color:#2e6a3a;background:#e2f1e4}
 :root[data-theme="dark"] .exwkc em.need{color:#f3c98a;background:#3b2c17}:root[data-theme="dark"] .exwkc em.ok{color:#8fd8ac;background:#173b28}
 
 /* 3.97.0 재시험 */
 .tcell{position:relative}
-.rebtn{position:absolute;right:3px;top:3px;border:0;background:color-mix(in srgb,var(--navy) 10%,var(--panel));color:var(--navy);font-size:10.5px;font-weight:700;border-radius:6px;padding:1px 5px;cursor:pointer;opacity:0;transition:opacity .2s ease;pointer-events:none}
+.rebtn{position:absolute;right:3px;top:3px;border:0;background:color-mix(in srgb,var(--navy) 10%,var(--panel));color:var(--navy);font-size:10.5px;font-weight:700;border-radius:6px;padding:1px 5px;cursor:pointer;opacity:0;transition:opacity .2s var(--ease);pointer-events:none}
 .tcell:hover .gri[data-low]~.rebtn,.tcell:focus-within .gri[data-low]~.rebtn,.tcell:hover .gri[data-re]~.rebtn{opacity:.85;pointer-events:auto}
 .gri[data-re]{font-variant-numeric:tabular-nums;color:var(--fg)}
 .reo{color:var(--muted);font-size:.9em}.reb2{font-style:normal;font-size:10px;font-weight:700;color:var(--navy);margin-left:2px}
@@ -1338,7 +1338,7 @@ tr:hover .tgq,.tgq:focus-visible{opacity:.8}.tgq:hover{background:var(--line2);o
 .whom button{padding:4px 10px;font-size:12.5px}.whottc{font-size:12px}.whottc b{color:var(--fg)}
 .excmp{margin-top:10px;border-top:1px dashed color-mix(in srgb,var(--line2) 80%,transparent);padding-top:8px}.excmph{font-size:12.5px;font-weight:700;margin-bottom:6px}.excmph small{font-weight:400;color:var(--muted);margin-left:4px;font-size:11px}
 .excmpr{display:grid;grid-template-columns:minmax(70px,auto) 34px 1fr 44px minmax(90px,auto);align-items:center;gap:8px;padding:3px 0;font-size:12.5px}.excmpr small{color:var(--muted);font-size:11px;white-space:nowrap}.excmpr em{font-style:normal;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
-.excb{height:7px;border-radius:99px;background:color-mix(in srgb,var(--line2) 70%,transparent);overflow:hidden}.excb i{display:block;height:100%;border-radius:99px;background:color-mix(in srgb,var(--navy) 40%,transparent);transition:width .4s ease}.excb i.top{background:var(--navy)}
+.excb{height:7px;border-radius:99px;background:color-mix(in srgb,var(--line2) 70%,transparent);overflow:hidden}.excb i{display:block;height:100%;border-radius:99px;background:color-mix(in srgb,var(--navy) 40%,transparent);transition:width .4s var(--ease)}.excb i.top{background:var(--navy)}
 .exwkc em+em{margin-left:-2px}
 
 /* 4.00.0 통합 검색 (Ctrl+K) */
@@ -1358,7 +1358,7 @@ tr:hover .tgq,.tgq:focus-visible{opacity:.8}.tgq:hover{background:var(--line2);o
 .qk-rec{display:flex;flex-wrap:wrap;gap:6px;padding:2px 12px 4px}.qk-rec button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;color:var(--fg);cursor:pointer}
 .qk-tips{display:flex;flex-wrap:wrap;gap:6px 14px;padding:4px 12px 8px;font-size:12.5px;color:var(--muted)}.qk-tips b{color:var(--fg);font-weight:600}
 .qk-ft{display:flex;gap:16px;padding:9px 18px;border-top:1px solid var(--line2);font-size:11.5px;color:var(--muted)}.qk-ft .sp{flex:1}.qk-ft kbd{margin-right:3px}
-.qk-flash{animation:qkfl 1.8s ease}@keyframes qkfl{0%,40%{box-shadow:0 0 0 3px color-mix(in srgb,var(--sel) 55%,transparent)}100%{box-shadow:0 0 0 3px transparent}}
+.qk-flash{animation:qkfl 1.8s var(--ease)}@keyframes qkfl{0%,40%{box-shadow:0 0 0 3px color-mix(in srgb,var(--sel) 55%,transparent)}100%{box-shadow:0 0 0 3px transparent}}
 
 /* 4.00.0 블로그용 시간표 이미지 */
 .bgw{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,400px);gap:22px;align-items:start}@media (max-width:980px){.bgw{grid-template-columns:1fr}}
@@ -1381,17 +1381,17 @@ input,select{caret-color:var(--navy)}
 .bar1{gap:8px 10px}
 .brand{font-size:19px;letter-spacing:-.02em}
 .bar1 label{margin-left:4px}
-.bar1 select{padding:4px 10px;transition:background-color .2s ease}
+.bar1 select{padding:4px 10px;transition:background-color .2s var(--ease)}
 .bar1 select:hover{background:color-mix(in srgb,var(--navy-soft) 80%,var(--navy) 20%)}
 .tabs{gap:2px}
-.tab{padding:9px 14px 10px;border-radius:8px 8px 0 0;transition:color .2s ease,background-color .2s ease,border-color .25s ease}
+.tab{padding:9px 14px 10px;border-radius:8px 8px 0 0;transition:color .2s var(--ease),background-color .2s var(--ease),border-color .25s var(--ease)}
 .tab:hover:not([aria-selected="true"]){color:var(--fg);background:color-mix(in srgb,var(--navy-soft) 55%,transparent)}
 .tab[aria-selected="true"]{border-bottom-width:2.5px}
 /* 화면(테마·색) 펼침 메뉴 */
 details.thm{position:relative}
 details.thm>summary{list-style:none}
 details.thm>summary::-webkit-details-marker{display:none}
-.thbtn{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;transition:color .2s ease,border-color .2s ease,background-color .2s ease}
+.thbtn{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;transition:color .2s var(--ease),border-color .2s var(--ease),background-color .2s var(--ease)}
 .thbtn:hover,details.thm[open]>.thbtn{color:var(--fg);border-color:color-mix(in srgb,var(--navy) 35%,var(--line))}
 .thbtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
 .thp{position:absolute;right:0;top:calc(100% + 8px);z-index:60;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;box-shadow:0 12px 32px -12px rgba(16,24,40,.28),0 2px 6px rgba(16,24,40,.06);min-width:200px;display:flex;flex-direction:column;gap:6px;transform-origin:top right;animation:popIn .18s cubic-bezier(.2,.8,.2,1)}
@@ -1404,18 +1404,18 @@ details.thm>summary::-webkit-details-marker{display:none}
 details.impm{position:relative;display:inline-block}
 details.impm>summary{list-style:none;display:inline-flex;align-items:center;gap:4px}
 details.impm>summary::-webkit-details-marker{display:none}
-details.impm>summary svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .2s ease}
+details.impm>summary svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .2s var(--ease)}
 details.impm[open]>summary svg{transform:rotate(180deg)}
 .impm-l{position:absolute;right:0;top:calc(100% + 6px);z-index:40;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:280px;box-shadow:0 12px 32px -12px rgba(16,24,40,.28),0 2px 6px rgba(16,24,40,.06);display:flex;flex-direction:column;gap:2px;transform-origin:top right;animation:popIn .18s cubic-bezier(.2,.8,.2,1)}
-.impm-l button{border:0;background:none;text-align:left;padding:8px 10px;border-radius:8px;cursor:pointer;display:flex;flex-direction:column;gap:1px;transition:background-color .15s ease}
+.impm-l button{border:0;background:none;text-align:left;padding:8px 10px;border-radius:8px;cursor:pointer;display:flex;flex-direction:column;gap:1px;transition:background-color .15s var(--ease)}
 .impm-l button:hover{background:var(--navy-soft)}
 .impm-l b{font-size:13px;font-weight:600}.impm-l small{font-size:11.5px;color:var(--muted)}
 /* 버튼: 테두리만 바뀌던 것 → 은은한 바탕 */
-.btn{border-radius:8px;transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .12s ease}
+.btn{border-radius:8px;transition:background-color .18s var(--ease),border-color .18s var(--ease),color .18s var(--ease),transform .12s var(--ease)}
 .btn:hover{border-color:color-mix(in srgb,var(--navy) 35%,var(--line));background:color-mix(in srgb,var(--navy-soft) 45%,var(--panel))}
 .btn.pri:hover{background:color-mix(in srgb,var(--navy) 88%,#000);border-color:color-mix(in srgb,var(--navy) 88%,#000)}
-.btn:active:not(:disabled){transform:translateY(.5px)}
-.seg button{transition:background-color .18s ease,color .18s ease}
+.btn:active:not(:disabled){transform:scale(.97)}
+.seg button{transition:background-color .18s var(--ease),color .18s var(--ease)}
 .seg button:hover:not([aria-pressed="true"]){background:color-mix(in srgb,var(--navy-soft) 55%,var(--panel))}
 /* 카드(판) */
 .main>.card,.side>.card,#view.card{border-radius:12px;border-color:var(--line2);box-shadow:0 1px 1px rgba(16,24,40,.03),0 4px 14px -8px rgba(16,24,40,.10)}
@@ -1429,15 +1429,15 @@ details.impm[open]>summary svg{transform:rotate(180deg)}
 .per b{letter-spacing:-.01em}
 .per span{font-variant-numeric:tabular-nums}
 .chip{border-radius:7px;box-shadow:inset 0 0 0 1px rgba(16,24,40,.05)}
-#gridScroll .chip{transition:font-size .22s ease,box-shadow .2s ease,transform .15s ease}
+#gridScroll .chip{transition:font-size .22s var(--ease),box-shadow .2s var(--ease),transform .15s var(--ease)}
 #gridScroll .chip:hover{box-shadow:inset 0 0 0 1px rgba(16,24,40,.08),0 3px 8px -3px rgba(16,24,40,.22)}
 @media (prefers-reduced-motion:reduce){.thp,.impm-l{animation:none}.btn,.tab,#gridScroll .chip{transition:none}}
 .btn.pdfb{display:inline-flex;align-items:center;gap:5px}
 .btn.pdfb svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* [학생별] 화면: 자동 점검 판 접기(기본 접힘) — 머리줄의 ⌄ 단추로 펼침 */
-.issfb{display:none;margin-left:auto;width:28px;height:28px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--muted);cursor:pointer;place-items:center;padding:0;transition:color .2s ease,border-color .2s ease}
+.issfb{display:none;margin-left:auto;width:28px;height:28px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--muted);cursor:pointer;place-items:center;padding:0;transition:color .2s var(--ease),border-color .2s var(--ease)}
 .issfb:hover{color:var(--fg);border-color:color-mix(in srgb,var(--navy) 35%,var(--line))}
-.issfb svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .25s ease}
+.issfb svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .25s var(--ease)}
 body[data-view="student"] .issfb{display:grid}
 body[data-view="student"]:not(.issfold) .issfb svg{transform:rotate(180deg)}
 body[data-view="student"].issfold #issues{display:none}
@@ -1456,7 +1456,7 @@ body[data-view="student"].issfold #side>.card:first-child .card-h{border-bottom:
 /* 4.03.2 학교·학년별 학생 수 */
 details.scnt>summary{list-style:none;cursor:pointer;display:flex;align-items:center}details.scnt>summary::-webkit-details-marker{display:none}
 details.scnt>summary h3{margin:0;flex:1}details.scnt>summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .25s;margin:0 6px 4px}
-details.scnt[open]>summary::after{transform:rotate(-135deg);margin-bottom:-2px}details.scnt[open]>.scroll{animation:scntIn .28s ease}@keyframes scntIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+details.scnt[open]>summary::after{transform:rotate(-135deg);margin-bottom:-2px}details.scnt[open]>.scroll{animation:scntIn .28s var(--ease)}@keyframes scntIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 details.scnt table{margin-top:10px;font-variant-numeric:tabular-nums;width:auto;min-width:520px}details.scnt th,details.scnt td.num{text-align:center;min-width:52px}details.scnt th.l{text-align:left}details.scnt td.l{min-width:110px;padding-right:18px}details.scnt td i{font-style:normal;color:var(--line)}details.scnt .sum{font-weight:700}
 details.scnt tr.go{cursor:pointer;transition:background .2s}details.scnt tr.go:hover{background:color-mix(in srgb,var(--navy) 4%,var(--panel))}
 details.scnt tfoot td{font-weight:700;background:color-mix(in srgb,var(--navy) 4%,var(--panel))}
@@ -1586,7 +1586,7 @@ details.stathide{gap:0}details.stathide>summary{cursor:pointer;font-size:13px;co
 /* 4.29.1 청강 */
 .iqr .trb{border-color:color-mix(in srgb,#E0A63E 60%,transparent);color:#8a5a08;background:color-mix(in srgb,#F4B860 12%,transparent)}.iqr .trb.past{color:var(--muted);background:transparent;border-color:var(--line)}
 :root[data-theme="dark"] .iqr .trb:not(.past){color:#f0c27a}
-.tdbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:0 0 10px;padding:9px 16px;border-radius:12px;background:linear-gradient(135deg,#17243F,#22365e);color:#fff;font-size:13.5px;animation:ymFade .3s ease}
+.tdbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:0 0 10px;padding:9px 16px;border-radius:12px;background:linear-gradient(135deg,#17243F,#22365e);color:#fff;font-size:13.5px;animation:ymFade .3s var(--ease)}
 .tdbar .tdd{font-weight:800;color:#F2C06B;letter-spacing:.04em}.tdbar .tdi{display:inline-flex;align-items:center;gap:8px}.tdbar .tdi>span{color:#c8d1e6;font-size:12.5px}
 .tdbar .tdg{font-style:normal;font-size:11px;font-weight:800;padding:2px 8px;border-radius:7px}.tdbar .tdg.n{background:#7fd39a;color:#0f3a1f}.tdbar .tdg.c{background:#F2C06B;color:#3d2a05}
 .tdbar .tds{width:1px;height:16px;background:rgba(255,255,255,.18)}
@@ -1603,7 +1603,7 @@ details.stathide{gap:0}details.stathide>summary{cursor:pointer;font-size:13px;co
 .smsdlg .btn.pri.warn{background:#c0392b;border-color:#c0392b}
 :root[data-theme="dark"] .smsdlg .smsov b,:root[data-theme="dark"] .smsdlg .smsexh em.ov,:root[data-theme="dark"] .smsdlg .smscut,:root[data-theme="dark"] .smsdlg .smsovl i{color:#f2a19c}
 .smsdlg .smscur{margin:6px 0 2px;padding:9px 12px;border-radius:10px;border:1px solid color-mix(in srgb,#E0A63E 55%,transparent);background:color-mix(in srgb,#F4B860 12%,transparent);font-size:13px}.smsdlg .smscur b{color:#8a5a08}.smsdlg .smscur small{display:block;color:var(--muted);margin-top:2px}:root[data-theme="dark"] .smsdlg .smscur b{color:#f0c27a}
-.exbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:0 0 10px;padding:8px 12px 8px 16px;border-radius:12px;background:linear-gradient(135deg,#17243F,#22365e);color:#fff;font-size:13.5px;animation:ymFade .3s ease}
+.exbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:0 0 10px;padding:8px 12px 8px 16px;border-radius:12px;background:linear-gradient(135deg,#17243F,#22365e);color:#fff;font-size:13.5px;animation:ymFade .3s var(--ease)}
 .exbar .tdd{font-weight:800;color:#7fd3c8}.exbar .exi{display:inline-flex;align-items:center;justify-content:flex-start;gap:8px;border:0;padding:0;font-size:inherit}.exbar .exi>span{color:#c8d1e6;font-size:12.5px}.exbar .tds{width:1px;height:16px;background:rgba(255,255,255,.18)}
 .exbar .btn.sm{background:#7fd3c8;color:#0d3a36;border-color:transparent;font-weight:700}.exbar .btn.ghost{background:transparent;color:#aeb9d3;border-color:rgba(255,255,255,.2);font-weight:400}.exbar .sp{flex:1}
 .exbar .exi .btn.ghost{padding-inline:9px}
@@ -1673,6 +1673,29 @@ details.stathide{gap:0}details.stathide>summary{cursor:pointer;font-size:13px;co
 .exkpi .na b{color:#a86a00}:root[data-theme="dark"] .exkpi .na b{color:#f0c674}
 .tnal{display:flex;flex-wrap:wrap;gap:6px}.tnal span{font-size:12.5px;padding:3px 10px;border-radius:8px;background:color-mix(in srgb,var(--muted) 10%,transparent)}
 .grsec h3:has(.tnaall){display:flex;align-items:center;gap:6px;flex-wrap:wrap}.grsec h3 .tnaall{margin-left:auto;font-weight:400}
+/* 4.32.16 학원 쉬는 날 */
+.clbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin:0 0 10px;padding:9px 12px 9px 16px;border-radius:12px;background:var(--panel,#fff);border:1px solid var(--line,#dde1ea);font-size:13.5px;animation:ymFade .3s var(--ease)}
+.clbar>b{font-weight:800;color:var(--fg)}.clbar>span{color:var(--muted,#667089)}.clbar .cls1{display:inline-flex;gap:6px;padding:2px 10px;border-radius:999px;background:var(--line2,#eceff5);font-size:12.5px;color:inherit}
+.clbar.now{background:linear-gradient(135deg,#17243F,#22365e);border-color:transparent;color:#fff}.clbar.now>b{color:#F2C06B}.clbar.now>span{color:#c8d1e6}.clbar.now .cls1{background:rgba(255,255,255,.12);color:#e6ebf5}.clbar .sp{flex:1}
+.clsd .cllist{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto;margin-bottom:12px}
+.clsd .clrow{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:10px;border:1px solid var(--line2,#eceff5)}.clsd .clrow.past{opacity:.5}.clsd .clrow .cld{font-variant-numeric:tabular-nums;color:var(--muted,#667089);min-width:150px}.clsd .clrow .sp{flex:1}
+.clsd .clad{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.clsd .clad input#clN{flex:1;min-width:140px}
+.tpush .tplist{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:340px;overflow:auto}
+.tpush .tprow{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;border:1px solid var(--line2,#eceff5)}.tpush .tprow>b{min-width:72px}.tpush .tprow .sp{flex:1}
+.tpush .tpch{display:flex;flex-wrap:wrap;gap:4px}.tpush .chipx{border:0;border-radius:999px;padding:3px 9px;background:var(--line2,#eceff5);color:inherit;font-size:12px;cursor:pointer}.tpush .chipx:hover{background:var(--line,#dde1ea)}.tpush .chipx i{font-style:normal;opacity:.55;margin-left:2px}
+.xosec{margin:14px 0 4px;padding-top:12px;border-top:1px solid var(--line2,#eceff5)}.xosec h3{font-size:14px;margin:0 0 2px}.xosec .hint{margin:0 0 8px}
+.xorow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0}.xorow small{color:var(--muted,#667089)}
+.xoh{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;font-size:13px;color:var(--muted,#667089)}.xoh .chipx{border:0;border-radius:999px;padding:3px 10px;background:var(--line2,#eceff5);color:var(--fg);font-size:12.5px;cursor:pointer}.xoh .chipx:hover{background:var(--line,#dde1ea)}
+.xidlg .xilist{display:flex;flex-direction:column;margin:8px 0 4px;max-height:300px;overflow:auto}.xidlg .xorow{border-bottom:1px solid var(--line2,#eceff5)}.xidlg .xih{font-size:13px;margin:12px 0 6px}
+
+/* 4.32.25 와이매쓰 UI 규칙 — 눌림 0.97배(160ms) · 처음 빠른 곡선 · 가운데 창은 제자리 0.95배+투명에서 240ms · 한글 단어 중간 줄바꿈 막기 · 안내 글 줄 간격 1.6 */
+.btn,.chipx,.seg>button{transition:transform 160ms var(--ease),background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease),box-shadow .15s var(--ease)}
+.chipx:active,.seg>button:active:not(:disabled){transform:scale(.97)}
+.modal:not([hidden]) .dlg{animation:ymDlg .24s var(--ease)}
+@keyframes ymDlg{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+body{word-break:keep-all;overflow-wrap:break-word}
+.hint,.helpw,.dlg p,.box{line-height:1.6}
+@media (prefers-reduced-motion:reduce){.btn:active:not(:disabled),.chipx:active,.seg>button:active{transform:none}}
 </style>
 </head>
 <body>
@@ -4037,7 +4060,7 @@ var qrcode = function() {
 /* 4.01.0 펼침 메뉴(details.impm·.thm): 바깥을 누르거나 항목을 고르면 닫힘 */
 document.addEventListener('click',e=>{document.querySelectorAll('details.impm[open],details.thm[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.impm-l button'))d.open=false})},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details.impm[open],details.thm[open]').forEach(d=>d.open=false)});
-const APPVER='4.32.15', APPDATE='2026-12-03';
+const APPVER='4.32.26', APPDATE='2026-12-03';
 const DAYS=['월','화','수','목','금','토','일'];
 // 파스텔 추천 색 52가지 (밝은 24 + 조금 진한 24 + 무채색 4)
 const PALETTE=['#F1C9C5','#F1D4C5','#F1DFC5','#F1EAC5','#EEF1C5','#E3F1C5','#D8F1C5','#CDF1C5','#C5F1C9','#C5F1D4','#C5F1DF','#C5F1EA','#C5EEF1','#C5E3F1','#C5D8F1','#C5CDF1','#C9C5F1','#D4C5F1','#DFC5F1','#EAC5F1','#F1C5EE','#F1C5E3','#F1C5D8','#F1C5CD','#E3A6A0','#E3B7A0','#E3C7A0','#E3D8A0','#DEE3A0','#CDE3A0','#BCE3A0','#ABE3A0','#A0E3A6','#A0E3B7','#A0E3C7','#A0E3D8','#A0DEE3','#A0CDE3','#A0BCE3','#A0ABE3','#A6A0E3','#B7A0E3','#C7A0E3','#D8A0E3','#E3A0DE','#E3A0CD','#E3A0BC','#E3A0AB','#E5E1D8','#D8DEE6','#E8D9CF','#D9E4D7'];
@@ -4813,7 +4836,7 @@ function render(){
   const sc=$('view').querySelector('.scroll');const keep=sc?[sc.scrollLeft,sc.scrollTop]:null;
   /* 3.81.8 안쪽에서 따로 굴러가는 칸(학교 목록 등 data-ks)도 다시 그릴 때 그 자리 그대로 */const ksk=[...$('view').querySelectorAll('[data-ks]')].map(e=>[e.dataset.ks,e.scrollTop,e.scrollLeft]);
   {const vw=$('view');if(UI._lastView!==UI.view){UI._lastView=UI.view;vw.classList.remove('vin');void vw.offsetWidth;vw.classList.add('vin')}}
-  $('view').innerHTML=(UI._vo&&['grid','student','classes'].includes(UI.view)?`<div class="viewonly vo">${esc(b.name)}은(는) 참고용으로 <b>시간표만</b> 볼 수 있어요 · 학생 관리·강사 관리·성적은 자기 지점에서</div>`:'')+(!UI.edit&&wide&&UI.view!=='help'&&UI.view!=='export'?(typeof isViewer==='function'&&isViewer()?'<div class="viewonly"><b>열람 전용 PC</b>예요 · 전 지점 자료를 볼 수 있고 고칠 수는 없어요.</div>':'<div class="viewonly">보기 모드예요. 고치려면 위쪽 <b>보기·수정 스위치</b>를 켜세요 (들어갈 때 자동 백업).</div>'):'')+(UI.view==='grid'&&!UI.gteach&&typeof exAsgBarPC==='function'?exAsgBarPC(b):'')+(UI.view==='grid'&&!UI.gteach&&typeof todayBarPC==='function'?todayBarPC(b):'')+(UI.view==='grid'?(UI.gteach&&T(UI.gteach)?viewTeacherIn():viewGrid(ISS)):UI.view==='teacher'?viewTeachers():UI.view==='school'?viewSchool():UI.view==='grades'?viewGrades():UI.view==='tasks'?viewTasks():UI.view==='student'?viewStudent():UI.view==='classes'?viewClasses():UI.view==='students'?viewStudents():UI.view==='help'?viewHelp():UI.view==='admin'?viewAdmin():UI.view==='stats'?viewStats():UI.view==='export'&&typeof viewExport==='function'?viewExport():viewSettings());
+  $('view').innerHTML=(UI._vo&&['grid','student','classes'].includes(UI.view)?`<div class="viewonly vo">${esc(b.name)}은(는) 참고용으로 <b>시간표만</b> 볼 수 있어요 · 학생 관리·강사 관리·성적은 자기 지점에서</div>`:'')+(!UI.edit&&wide&&UI.view!=='help'&&UI.view!=='export'?(typeof isViewer==='function'&&isViewer()?'<div class="viewonly"><b>열람 전용 PC</b>예요 · 전 지점 자료를 볼 수 있고 고칠 수는 없어요.</div>':'<div class="viewonly">보기 모드예요. 고치려면 위쪽 <b>보기·수정 스위치</b>를 켜세요 (들어갈 때 자동 백업).</div>'):'')+(UI.view==='grid'&&!UI.gteach&&typeof exAsgBarPC==='function'?exAsgBarPC(b):'')+(UI.view==='grid'&&!UI.gteach&&typeof closedBarPC==='function'?closedBarPC(b):'')+(UI.view==='grid'&&!UI.gteach&&typeof todayBarPC==='function'?todayBarPC(b):'')+(UI.view==='grid'?(UI.gteach&&T(UI.gteach)?viewTeacherIn():viewGrid(ISS)):UI.view==='teacher'?viewTeachers():UI.view==='school'?viewSchool():UI.view==='grades'?viewGrades():UI.view==='tasks'?viewTasks():UI.view==='student'?viewStudent():UI.view==='classes'?viewClasses():UI.view==='students'?viewStudents():UI.view==='help'?viewHelp():UI.view==='admin'?viewAdmin():UI.view==='stats'?viewStats():UI.view==='export'&&typeof viewExport==='function'?viewExport():viewSettings());
   const sc2=$('view').querySelector('.scroll');if(sc2&&keep&&UI._keepScroll!==false){sc2.scrollLeft=keep[0];sc2.scrollTop=keep[1]}UI._keepScroll=true;
   ksk.forEach(([k,t,l])=>{const e=$('view').querySelector(`[data-ks="${CSS.escape(k)}"]`);if(e){e.scrollTop=t;e.scrollLeft=l}});
   if(!wide){renderIssues();renderDetail()}
@@ -5378,7 +5401,11 @@ document.addEventListener('click',async e=>{
     case 'stuBack':UI.view='students';render();break;
     case 'stiReset':{const w=document.querySelector('.stinfo');if(w){UI.stiBack=w.dataset.stiback||null;stInfoDlg(w.dataset.sti0)}}break;
     case 'stiClose':{const bar=document.querySelector('.stinfo .sisave');if(bar&&!bar.hidden&&!armed(el,'stiX','저장 안 하고 닫기'))break;$('modal').hidden=true}break;
-    case 'tgDlg':tgDlg(ds.sid,ds.from);break;
+    case 'tgDlg':tgDlg(ds.sid,ds.from);if(typeof xoMount==='function')xoMount(ds.sid);break;
+    case 'xoOpen':xoOpen(ds.sid);break;
+    case 'xiDlg':xiDlg(ds.id);break;
+    case 'xiSet':xiSet(ds.id,ds.sid,ds.k);break;
+    case 'xoTgl':xoTgl(ds.sid,ds.ser,ds.on==='1');break;
     case 'cutBulk':cutBulkDlg();break;
     case 'ttDlg':ttDlg();break;
     case 'exWkGo':exWkGo(ds.t,ds.m);break;
@@ -5399,6 +5426,12 @@ document.addEventListener('click',async e=>{
     case 'tnaBulk':tnaBulk(ds.id);break;
     case 'tnaGo':tnaGo(ds.id);break;
     case 'tserEdit':tserDlg(ds.id);break;
+    case 'clsdDlg':clsdDlg();break;
+    case 'tpushDlg':tpushDlg(ds.id);break;
+    case 'tpushGo':tpushSet(ds.id,ds.c,($('tpW')||{}).value,true);break;
+    case 'tpushRm':tpushSet(ds.id,ds.c,ds.k,false);break;
+    case 'clsdAdd':clsdAdd();break;
+    case 'clsdDel':if(!armed(el,'clsdDel'+ds.id,'한 번 더 누르면 지워요'))return;clsdDel(ds.id);break;
     case 'tserSave':tserSave(ds.id);break;
     case 'tserDel':if(!armed(el,'tserDel'+ds.id,'한 번 더 누르면 모두 지워요 (점수도)'))return;tserDel(ds.id);break;
     case 'tserTrim':tserDel(ds.id,true);break;
@@ -6809,7 +6842,9 @@ const ntMd=s=>s?`${+s.slice(5,7)}/${+s.slice(8,10)}`:'';
 const noteLive=n=>!n.until||n.until>=ntToday();
 function ntRange(n){return n&&n.until?(n.from===n.until?ntMd(n.from):`${ntMd(n.from)}~${ntMd(n.until)}`):''}
 function notesExpire(){let k=0;DB.branches.forEach(b=>{if(typeof canEditB==='function'&&!canEditB(b.id))return;const before=(b.notes||[]).length;b.notes=(b.notes||[]).filter(noteLive);k+=before-b.notes.length});return k}
-function notesAt(d,p,t){return (B().notes||[]).filter(n=>n.d===d&&n.p===p&&n.t===t&&noteLive(n))}
+/* 4.32.24 메모(보강 등)는 적은 시간표에서만: 예정·가안 시간표를 보며 적은 메모는 v(그 시간표)가 붙어 지금 시간표엔 안 보임 · v 없는 메모(예전 것·지금 시간표에서 적은 것)는 모든 시간표에 */
+const noteInV=n=>!n.v||n.v===V().id;
+function notesAt(d,p,t){return (B().notes||[]).filter(n=>n.d===d&&n.p===p&&n.t===t&&noteLive(n)&&noteInV(n))}
 function noteChip(n){const k=noteKind(n),c=noteCls(n);const tl=String(n.ttl||'');return `<div class="nchip${c?' lnk':''}" data-note="${esc(n.id)}"${c?` style="--nc:${esc(c.color||'#9aa3b5')}"`:''} title="${esc(k)}${tl?' · '+esc(tl):''}${c?' · '+esc(c.name):''} · ${UI.edit?'눌러서 고치기':'수정 모드에서 고칠 수 있어요'}"><i>${esc(k)}${tl?` · <b>${esc(tl)}</b>`:''}${c?` · <b>${esc(c.name)}</b>`:''}${n.until?` <small>${ntRange(n)}</small>`:''}</i>${n.names?`<span>${esc(n.names)}</span>`:''}</div>`}
 function noteToolbarHTML(){return `<label class="chk" title="빈 칸에 적어 둔 보강·추가수업·조교시간 메모를 보이거나 가리기"><input type="checkbox" id="optNote" ${UI.noteOn?'checked':''}> 메모 보기</label>`}
 function noteCell(d,p,t,empty){if(!empty)return '';const ns=notesAt(d,p,t);
@@ -6849,7 +6884,7 @@ function ntSave(del){const o=JSON.parse($('modal').dataset.nt||'{}');const k=ntK
   const txt=del?'':($('ntIn').value||'').split(/[,\n]+/).map(x=>x.trim()).filter(Boolean).join(', ');const ttl=del?'':String(($('ntTtl')||{}).value||'').replace(/\s+/g,' ').trim().slice(0,30);const keep=!del&&(txt||cls||ttl);
   if(!del&&!keep){toast('제목이나 이름을 적거나, 연결할 수업을 골라 주세요');return}
   $('modal').hidden=true;
-  commit(()=>{const b=B();b.notes=b.notes||[];const dt=ci.cnt?{cnt:ci.cnt,from:ci.from,until:ci.until}:{cnt:undefined,from:undefined,until:undefined};if(o.id){const i=b.notes.findIndex(x=>x.id===o.id);if(i>=0){if(keep){Object.assign(b.notes[i],{names:txt,k,cls},dt);if(ttl)b.notes[i].ttl=ttl;else delete b.notes[i].ttl}else b.notes.splice(i,1)}}else if(keep)b.notes.push(Object.assign({id:uid('n'),d:o.d,p:+o.p,t:o.t,k,cls,names:txt},ttl?{ttl}:{},dt))},
+  commit(()=>{const b=B();b.notes=b.notes||[];const dt=ci.cnt?{cnt:ci.cnt,from:ci.from,until:ci.until}:{cnt:undefined,from:undefined,until:undefined};if(o.id){const i=b.notes.findIndex(x=>x.id===o.id);if(i>=0){if(keep){Object.assign(b.notes[i],{names:txt,k,cls},dt);if(ttl)b.notes[i].ttl=ttl;else delete b.notes[i].ttl}else b.notes.splice(i,1)}}else if(keep)b.notes.push(Object.assign({id:uid('n')},V().id!==b.current?{v:V().id}:{},{d:o.d,p:+o.p,t:o.t,k,cls,names:txt},ttl?{ttl}:{},dt))},
     keep?`${k} 메모를 적었어요`:`메모를 지웠어요`)}
 
 /* ===== 예정 시간표 — b.sched={ver,from,pub}: from(YYYY-MM-DD)이 되면 그 버전이 '지금 시간표'(b.current)로 바뀜
@@ -7150,7 +7185,7 @@ function viewTeachers(){const b=B(),v=V(),schL=schedL(b).map(x=>b.versions.find(
   const rq=t=>(typeof RQS!=='undefined'&&RQS.list||[]).filter(x=>!x.bad&&x.br===b.id&&x.t===t).length;
   const nt=t=>(b.notes||[]).filter(n=>n.t===t&&(!n.until||n.until>=td)).length;
   const exn=t=>(b.ex||[]).filter(x=>x.date>=td&&x.date<wk&&(x.t===t||((v.sessions.find(o=>o.id===x.sid)||{}).t===t))).length;
-  let h=`<div class="card-h"><h2>강사 관리 · ${esc(b.name)}</h2><span class="hint">강사 ${b.teachers.length}명 · 휴무·연락처·로그인 코드는 보기 모드에서도 바로 저장돼요 · 강사용은 개인 로그인 코드로 열리고 이름이 있는 지점만 보여요${E?'':' · 이름·순서·추가·삭제는 수정 모드에서'}</span></div>
+  let h=`<div class="card-h"><h2>강사 관리 · ${esc(b.name)}</h2>${clsdCan(b)?`<button class="btn sm" data-act="clsdDlg" style="margin-left:auto;order:9">학원 쉬는 날${clsdL(b).filter(x=>(x.e||x.s)>=td).length?` <b>${clsdL(b).filter(x=>(x.e||x.s)>=td).length}</b>`:''}</button>`:''}<span class="hint">강사 ${b.teachers.length}명 · 휴무·연락처·로그인 코드는 보기 모드에서도 바로 저장돼요 · 강사용은 개인 로그인 코드로 열리고 이름이 있는 지점만 보여요${E?'':' · 이름·순서·추가·삭제는 수정 모드에서'}</span></div>
   <div class="scroll"><table class="tbl tchtbl"><thead><tr><th>이름</th><th>휴무 요일</th><th>연락처</th><th title="강사용 시간표에 로그인하는 6자리 · 담당 학생 연락처도 이 코드로 열려요 · 선생님께 1:1로 알려 주세요">로그인 코드</th><th class="num">주당</th><th class="num">반</th><th class="num">학생</th><th class="num">오늘</th><th class="num" title="빈 칸 메모(보강 등) · 확인 전 보강 등록">메모·등록</th><th class="num" title="오늘부터 7일 안의 휴강·대강·이동">이번 주 변경</th><th></th></tr></thead><tbody>`;
   b.teachers.forEach((t,i)=>{const os=v.sessions.filter(o=>o.t===t.id);const cls=new Set(os.map(o=>o.cls)).size;const stu=new Set(os.flatMap(activeMembers)).size;const tdn=os.filter(o=>o.d===dn).length;const r=rq(t.id),n=nt(t.id),x=exn(t.id);
     h+=`<tr><td>${E?`<input data-tname="${t.id}" value="${esc(t.name)}" style="width:96px">`:`<b>${esc(t.name)}</b>`} <button class="lnk" data-tgo="${t.id}" title="이 강사 시간표 보기">시간표</button></td>
@@ -7342,7 +7377,7 @@ function zipStore(files){const enc=new TextEncoder();const parts=[],cen=[];let o
   const all=[...parts,...cen,new Uint8Array(end.buffer)];const out=new Uint8Array(all.reduce((a,x)=>a+x.length,0));let p=0;all.forEach(x=>{out.set(x,p);p+=x.length});return out}
 function xlsxMake(sheets){const X=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const col=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
-  const sh=sheets.map(s=>`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${s.rows[0].map((_,i)=>`<col min="${i+1}" max="${i+1}" width="${(s.w&&s.w[i])||10}" customWidth="1"/>`).join('')}</cols><sheetData>${s.rows.map((r,ri)=>`<row r="${ri+1}">${r.map((v,ci)=>{const ref=col(ci)+(ri+1);const st=ri===0?' s="1"':(s.bold&&s.bold.includes(ri))?' s="2"':'';if(v===''||v==null)return `<c r="${ref}"${st}/>`;return typeof v==='number'?`<c r="${ref}"${st}><v>${v}</v></c>`:`<c r="${ref}" t="inlineStr"${st}><is><t>${X(v)}</t></is></c>`}).join('')}</row>`).join('')}</sheetData></worksheet>`);
+  const sh=sheets.map(s=>`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${s.rows[0].map((_,i)=>`<col min="${i+1}" max="${i+1}" width="${(s.w&&s.w[i])||10}" customWidth="1"/>`).join('')}</cols><sheetData>${s.rows.map((r,ri)=>`<row r="${ri+1}">${r.map((v,ci)=>{const ref=col(ci)+(ri+1);const st=ri===0?' s="1"':(s.bold&&s.bold.includes(ri))?' s="2"':'';if(v===''||v==null)return `<c r="${ref}"${st}/>`;return typeof v==='number'?`<c r="${ref}"${st}><v>${v}</v></c>`:`<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${X(v)}</t></is></c>`}).join('')}</row>`).join('')}</sheetData></worksheet>`);
   const files=[['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
     ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
     ['xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${X(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],
@@ -7510,6 +7545,24 @@ function todayItems(b){const td=todayStr();const dn=DAYS[(new Date().getDay()+6)
   (b.students||[]).filter(s=>s.status==='예정'&&s.vs&&s.vs.d===td).forEach(s=>out.push({k:'v',name:s.name,g:[s.school,s.grade].filter(Boolean).join(' '),P:[],tm:s.vs.tm||''}));
   (b.inq||[]).filter(q=>q.st==='open'&&q.vs&&q.vs.d===td).forEach(q=>out.push({k:'v',name:q.name,g:[q.school,q.grade].filter(Boolean).join(' '),P:[],tm:q.vs.tm||''}));
   return out.sort((x,y)=>(x.tm||(x.P[0]||{}).tm||'99').localeCompare(y.tm||(y.P[0]||{}).tm||'99'))}
+/* 4.32.16 학원 쉬는 날(지점마다) — b.closed=[{id,s:시작,e:끝,n:이름}] · 지점장·관리자 PC에서 넣고 · PC 시간표 위 띠와 폰 [오늘]에 보임 · 주간테스트는 자동으로 밀지 않음(반마다 [한 주 밀기]) */
+const clsdL=b=>((b&&b.closed)||[]).filter(x=>x&&x.s).slice().sort((a,z)=>a.s.localeCompare(z.s));
+const clsdOn=(b,d)=>clsdL(b).find(x=>d>=x.s&&d<=(x.e||x.s));
+const clsdTxt=x=>{const w=d=>['일','월','화','수','목','금','토'][new Date(d+'T00:00:00').getDay()];return `${annMD(x.s)}(${w(x.s)})`+(x.e&&x.e!==x.s?`~${annMD(x.e)}(${w(x.e)})`:'')};
+const clsdCan=b=>!!b&&!(typeof isViewer==='function'&&isViewer())&&!(typeof isStaff==='function'&&isStaff())&&(!(typeof syOn==='function'&&syOn())||canEditB(b.id));
+function closedBarPC(b){if(UI.edit)return '';const td=todayStr();const now=clsdOn(b,td);const soon=clsdL(b).filter(x=>x!==now&&(x.e||x.s)>=td&&x.s<=dPlus(td,14));if(!now&&!soon.length)return '';
+  return `<div class="clbar${now?' now':''}" role="note">${now?`<b>오늘은 학원 쉬는 날</b><span>${esc(now.n||'쉬는 날')} · ${clsdTxt(now)}</span>`:`<b>다가오는 쉬는 날</b>`}${soon.map(x=>`<span class="cls1">${clsdTxt(x)} ${esc(x.n||'쉬는 날')}</span>`).join('')}<span class="sp"></span>${clsdCan(b)?`<button class="btn sm" data-act="clsdDlg">쉬는 날 관리</button>`:''}</div>`}
+function clsdDlg(){const b=B();const can=clsdCan(b);const td=todayStr();const L=clsdL(b);
+  $('modal').hidden=false;$('modal').innerHTML=`<div class="dlg clsd" role="dialog" aria-modal="true" aria-labelledby="clT" style="width:min(520px,100%)"><h2 id="clT">학원 쉬는 날 · ${esc(b.name)}</h2>
+    <div class="hint" style="margin:-4px 0 10px">이 지점만 적용돼요 · PC 시간표 위와 폰 [오늘]에 '학원 쉬는 날'로 보여요 · 주간테스트는 자동으로 밀지 않아요(필요하면 주간테스트 화면의 [한 주 밀기])</div>
+    <div class="cllist">${L.length?L.map(x=>`<div class="clrow${(x.e||x.s)<td?' past':''}"><span class="cld">${clsdTxt(x)}</span><b>${esc(x.n||'쉬는 날')}</b><span class="sp"></span>${can?`<button class="btn sm" data-act="clsdDel" data-id="${esc(x.id)}" aria-label="${esc((x.n||'쉬는 날')+' 지우기')}">지우기</button>`:''}</div>`).join(''):'<div class="empty" style="padding:14px 4px">아직 없어요</div>'}</div>
+    ${can?`<div class="clad"><label for="clS">시작</label><input id="clS" type="date" value="${esc(td)}"><label for="clE">끝</label><input id="clE" type="date" placeholder="하루면 비워 두기"><input id="clN" maxlength="20" placeholder="이름 · 예: 성탄절, 학원 방학"><button class="btn pri sm" data-act="clsdAdd">넣기</button></div><div class="hint">하루만 쉬면 끝은 비워 두세요</div>`:`<div class="hint">쉬는 날은 지점장·관리자 PC에서 넣어요</div>`}
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-act="closeModal">닫기</button></div></div>`}
+async function clsdAdd(){const b=B();if(!clsdCan(b))return;const s=($('clS').value||'').trim(),e0=($('clE').value||'').trim(),n=($('clN').value||'').trim();if(!/^\d{4}-\d\d-\d\d$/.test(s)){toast('시작 날짜를 골라 주세요');return}
+  let e=/^\d{4}-\d\d-\d\d$/.test(e0)?e0:s;if(e<s){toast('끝 날짜가 시작보다 앞이에요');return}
+  if(clsdL(b).some(x=>!(e<x.s||s>(x.e||x.s)))){toast('이미 넣은 쉬는 날과 겹쳐요');return}
+  const ok=await quickChange(()=>{const B0=B();B0.closed=(B0.closed||[]).concat([{id:uid('cl'),s,...(e!==s?{e}:{}),...(n?{n}:{})}])},`학원 쉬는 날 · ${clsdTxt({s,e})}${n?' '+n:''}`);if(ok!==false)clsdDlg()}
+async function clsdDel(id){const b=B();if(!clsdCan(b))return;const x=clsdL(b).find(q=>q.id===id);if(!x)return;const ok=await quickChange(()=>{const B0=B();B0.closed=(B0.closed||[]).filter(q=>q.id!==id)},`쉬는 날 지움 · ${clsdTxt(x)}`);if(ok!==false)clsdDlg()}
 function todayBarPC(b){if(UI.edit||(typeof pcViewOnly==='function'&&pcViewOnly(b))||V().id!==b.current)return '';const L=todayItems(b);if(!L.length)return '';
   return `<div class="tdbar" role="note"><span class="tdd">오늘</span>${L.map(x=>`<span class="tdi"><em class="tdg ${x.k}">${x.k==='n'?'첫 수업':x.k==='v'?'방문상담':'청강'}</em><b>${esc(x.name)}</b><span>${esc([x.g].concat(x.P.map(p=>`${p.c} · ${p.t}T${p.tm?' · '+p.tm:''}`)).concat(x.k==='v'&&x.tm?[x.tm]:[]).filter(Boolean).join(' · '))}</span></span>`).join('<i class="tds"></i>')}</div>`}
 /* 3.75.3 반 여러 개 고르기(PC): 지금 시간표의 반 × 그 반 선생님 */
@@ -8690,9 +8743,9 @@ async function grImportGo(){const R=UI.grImp,M=UI.grImpM;if(!R||!M)return;docume
   const picked=Object.values(M).filter(m=>m.pick);if(!picked.length){toast('맞는 학생이 없어요');return}const n=picked.reduce((a,m)=>a+m.n,0),ns=picked.length;
   await grSave((G,at)=>{picked.forEach(m=>{const sid=m.pick.s.id;R.recs.filter(r=>r.name===m.name&&r.school===m.school).forEach(r=>{const vals={};if(r.exp!=null)vals.exp=r.exp;if(r.fin!=null)vals.fin=r.fin;if(r.gr!=null)vals.gr=r.gr;grPutRec(G,sid,r.ek,r.subj,vals,at)})})},`시트 성적 ${n}칸 · ${ns}명 반영`);UI.grImp=null;UI.grImpM=null}
 /* ===== 자체시험 (학원 시험) — 공유 자료 tests/tres · 성적 관리 안 [내신|자체시험] · 학생 카드 ===== */
-const tstList=(b,g)=>Object.values(GR().tests).filter(t=>t&&!t.del&&t.br===b.id&&(!g||t.grade===g||(t.cls&&t.cls.length&&[...clsIds(t.cls,b)].some(id=>exInG(b.students.find(x=>x.id===id),g))))) /* 3.95.0 반 지정 시험은 그 반 학생 학년 탭에도 */.sort((a,z)=>(a.date||'').localeCompare(z.date||'')||sortKo(a.ser||'',z.ser||'')||((a.no||0)-(z.no||0))||sortKo(a.name,z.name));
+const tstList=(b,g)=>Object.values(GR().tests).filter(t=>t&&!t.del&&t.br===b.id&&(!g||t.grade===g||(t.cls&&t.cls.length&&[...clsIds(t.cls,b)].some(id=>exInG(b.students.find(x=>x.id===id),g)))||(t.xi&&t.xi.some(id=>exInG(b.students.find(x=>x.id===id),g))))) /* 3.95.0 반 지정 시험은 그 반 학생 학년 탭에도 */.sort((a,z)=>(a.date||'').localeCompare(z.date||'')||sortKo(a.ser||'',z.ser||'')||((a.no||0)-(z.no||0))||sortKo(a.name,z.name));
 /* 3.79.9 정기시험(묶음): 회차마다 시험 하나 — 묶음 정보는 시험 안에(ser 묶음 id · sn 묶음 이름 · no 회차 · iv 간격 일수) → 옛 버전 PC가 저장해도 안 사라짐 */
-const tstSeries=(b,g)=>{const m={};tstList(b,g).forEach(t=>{if(!t.ser)return;const x=m[t.ser]=m[t.ser]||{id:t.ser,name:t.sn||'정기시험',grade:t.grade,iv:t.iv||0,L:[]};x.L.push(t);if(t.sn)x.name=t.sn;if(t.iv!=null)x.iv=t.iv;if(t.s0)x.s0=t.s0;if(t.sk)x.sk=t.sk;if(t.sch&&t.sch.length)x.sch=t.sch;if(t.cls&&t.cls.length)x.cls=t.cls;if(t.pw&&t.pw.length)x.pw=t.pw});Object.values(m).forEach(x=>{if(!x.s0)x.s0=(x.L.find(t=>t.date)||{}).date||''});return Object.values(m).sort((a,z)=>sortKo(a.name,z.name))};
+const tstSeries=(b,g)=>{const m={};tstList(b,g).forEach(t=>{if(!t.ser)return;const x=m[t.ser]=m[t.ser]||{id:t.ser,name:t.sn||'정기시험',grade:t.grade,iv:t.iv||0,L:[]};x.L.push(t);if(t.sn)x.name=t.sn;if(t.iv!=null)x.iv=t.iv;if(t.s0)x.s0=t.s0;if(t.sk)x.sk=t.sk;if(t.sch&&t.sch.length)x.sch=t.sch;if(t.cls&&t.cls.length)x.cls=t.cls;if(t.pw&&t.pw.length)x.pw=t.pw;if(t.skc&&Object.keys(t.skc).length)x.skc=t.skc;if(t.xo&&t.xo.length)x.xo=t.xo;if(t.xi&&t.xi.length)x.xi=t.xi});Object.values(m).forEach(x=>{if(!x.s0)x.s0=(x.L.find(t=>t.date)||{}).date||''});return Object.values(m).sort((a,z)=>sortKo(a.name,z.name))};
 const tstSerAll=(b,id)=>Object.values(GR().tests).filter(t=>t&&!t.del&&t.br===b.id&&t.ser===id).sort((a,z)=>(a.no||0)-(z.no||0)||(a.date||'').localeCompare(z.date||''));
 /* 등락: 같은 묶음의 바로 전 회(단독 시험끼리는 바로 전 단독 시험) 중 그 학생이 본 시험과 비교 · 만점이 다르면 100점으로 환산 */
 function tstDeltas(b,g){const last={},D={},C={};tstList(b,g).forEach(t=>{const k=t.ser||'';const lk=last[k]=last[k]||{};const d=D[t.id]={};const R=GR().tres[t.id]||{};const mx=t.max||100;
@@ -8700,9 +8753,13 @@ function tstDeltas(b,g){const last={},D={},C={};tstList(b,g).forEach(t=>{const k
   Object.entries(R).forEach(([sid,r])=>{if(r&&r.sc!=null)lk[sid]={sc:scE(r),mx}})});return {D,C}}
 /* 진도: 시작일부터 목표(매주 1회 등)만큼 쳤어야 할 회 수 − 친 회 수 = 밀림 · 몰아서 치면 저절로 줄어듦 · 친 날짜는 안 셈 */
 /* 4.31.11 미응시(r.na · 보류): 친 회 수엔 안 들고 밀림에서만 빠짐 · 평균·통과엔 원래 안 듦(점수 없음) · 점수 넣으면 풀림 */
+/* 4.32.16 반마다 한 주 밀기(skc: {반 이름:[몇째 칸]}) — 그 반 학생만 그 칸을 쉬는 주로 셈 · 학년 전체 쉬는 주(sk)와 합침 */
+const stClsNm=sid=>{const b=B();const v=(b.versions||[]).find(x=>x.id===b.current)||{classes:[]};return (v.classes||[]).filter(c=>Object.values(c.members||{}).some(a=>a.includes(sid))).map(c=>c.name)};
+const tserSkc=(x,sid)=>{if(!x.skc)return [];const S0=new Set();stClsNm(sid).forEach(n=>(x.skc[n]||[]).forEach(k=>S0.add(k)));return [...S0]};
+const tserSlot=x=>x.pw?7:(x.iv||7);
 function tserPace(x,sid){const s0=S(sid);const done=x.L.filter(t=>{const r=tstRes(t,sid);return r.sc!=null||tstIsX(t,s0)}).length;const na=x.L.filter(t=>tstIsNA(t,s0)).length;if(!x.s0||!(x.iv||x.pw))return {done,na,behind:null};const d=Math.floor((new Date(todayStr()+'T00:00:00')-new Date(x.s0+'T00:00:00'))/864e5);
-  if(x.pw){const w=d<0?0:Math.floor(d/7)+1;const due=Math.min(x.L.length,x.pw.slice(0,w).reduce((a,n)=>a+n,0));return {done,na,due,behind:Math.max(0,due-done-na)}} /* 3.88.1 주별 회 수(pw): 그 주까지 쳤어야 할 회 수 합 */
-  const sl=d<0?0:Math.floor(d/x.iv)+1;const due=Math.max(0,Math.min(x.L.length,sl-(x.sk||[]).filter(k=>k<sl).length));return {done,na,due,behind:Math.max(0,due-done-na)}} /* 3.87.6 쉬는 주(sk: 몇째 주 칸)는 목표에서 뺌 */
+  const xk=tserSkc(x,sid);if(x.pw){const w0=d<0?0:Math.floor(d/7)+1;const w=Math.max(0,w0-xk.filter(k=>k<w0).length);const due=Math.min(x.L.length,x.pw.slice(0,w).reduce((a,n)=>a+n,0));return {done,na,due,behind:Math.max(0,due-done-na)}} /* 3.88.1 주별 회 수(pw): 그 주까지 쳤어야 할 회 수 합 */
+  const sl=d<0?0:Math.floor(d/x.iv)+1;const SK=xk.length?[...new Set((x.sk||[]).concat(xk))]:(x.sk||[]);const due=Math.max(0,Math.min(x.L.length,sl-SK.filter(k=>k<sl).length));return {done,na,due,behind:Math.max(0,due-done-na)}} /* 3.87.6 쉬는 주(sk: 몇째 주 칸)는 목표에서 뺌 */
 const tstDlHTML=(d,conv)=>d==null||d===0?'':`<i class="tdl ${d>0?'up':d<0?'dn':'eq'}" title="${conv?'100점으로 환산해서 ':''}지난 회 대비">${d>0?'▲'+d:d<0?'▼'+(-d):'–0'}</i>`;
 const tstRes=(t,sid)=>((GR().tres[t.id]||{})[sid])||{};
 /* 3.97.0 재시험(r.re): 칸에 '57/85' · 계산은 재시험 우선 · [본시험만] 켜면 본시험(r.sc)으로만 */
@@ -8722,17 +8779,19 @@ const exPairs=s=>!s?[]:s.tg?[[s.tg,s.tsc!=null?s.tsc:(s.school||'')]].concat(s.t
 const exInG=(s,g)=>exPairs(s).some(p=>p[0]===g);const exSchG=(s,g)=>(exPairs(s).find(p=>p[0]===g)||[])[1]||'';
 /* 3.95.0 반 지정 시험(t.cls = 반 이름들): 그 반 학생만 · 학년 상관없이(예: 중3 S가 공통수학2) */
 const clsIds=(names,b)=>{b=b||B();const v=(b.versions||[]).find(x=>x.id===b.current)||{classes:[]};const set=new Set();(v.classes||[]).forEach(c=>{if(names.includes(c.name))Object.values(c.members||{}).flat().forEach(i=>set.add(i))});return set};
-const tstFor=(t,s)=>{if(t.cls&&t.cls.length)return !!s&&clsIds(t.cls).has(s.id);const P=exPairs(s);const Q=t.grade?P.filter(p=>p[0]===t.grade):P;return (Q.length?Q:P).some(([g,sc])=>!(t.sch&&t.sch.length)||t.sch.includes(schNorm(sc)))};
+const tstFor=(t,s)=>{if(s&&t.xo&&t.xo.includes(s.id))return false; /* 4.32.16 이 시험에서 뺀 학생(xo) */if(s&&t.xi&&t.xi.includes(s.id))return true; /* 4.32.19 따로 넣은 학생(xi) */if(t.cls&&t.cls.length)return !!s&&clsIds(t.cls).has(s.id);const P=exPairs(s);const Q=t.grade?P.filter(p=>p[0]===t.grade):P;return (Q.length?Q:P).some(([g,sc])=>!(t.sch&&t.sch.length)||t.sch.includes(schNorm(sc)))};
 const tstSchTxt=sch=>sch&&sch.length?sch.join('·'):'';
 const tstGoalTxt=x=>x.pw?`주별 ${x.pw.join('·')}회`:x.iv===7?'매주 1회':x.iv===14?'2주에 1회':x.iv?x.iv+'일에 1회':'';
 function viewTests(b,G,ed){const grades=[...new Set(b.students.filter(s=>!isOut(s)).flatMap(s=>exPairs(s).map(p=>p[0])).filter(Boolean).concat(tstList(b).map(t=>t.grade)))].sort((a,z)=>GRADE_ORDER(a)-GRADE_ORDER(z));if(!G.tg||!grades.includes(G.tg))G.tg=grades[0]||'';
   const v=(b.versions||[]).find(x=>x.id===b.current)||{classes:[]};const clsOpts=v.classes.slice().sort((a,z)=>sortKo(a.name,z.name));
-  const clsT=new Set(tstList(b,G.tg).filter(t=>t.cls&&t.cls.length).flatMap(t=>[...clsIds(t.cls,b)]));const onlyCls=tstList(b,G.tg).length&&tstList(b,G.tg).every(t=>t.cls&&t.cls.length);
+  const clsT=new Set(tstList(b,G.tg).filter(t=>(t.cls&&t.cls.length)||(t.xi&&t.xi.length)).flatMap(t=>[...(t.cls&&t.cls.length?clsIds(t.cls,b):[]),...(t.xi||[])].filter(id=>t.grade===G.tg||exInG(b.students.find(x=>x.id===id),G.tg)))); /* 4.32.17 다른 학년 반 시험은 이 학년 학생만(중1 반에 초6 선행생이 있으면 초6 탭엔 그 학생만 · 반 전체 아님) */const onlyCls=tstList(b,G.tg).length&&tstList(b,G.tg).every(t=>t.cls&&t.cls.length);
   let L=b.students.filter(s=>(G.out?true:!isOut(s))&&!isPre(s)&&((exInG(s,G.tg)&&!onlyCls)||clsT.has(s.id))&&(!G.q||s.name.includes(G.q.trim())||(s.school||'').includes(G.q.trim())));
   if(G.cls){const c=v.classes.find(x=>x.id===G.cls);const ids=new Set(c?Object.values(c.members||{}).flat():[]);L=L.filter(s=>ids.has(s.id))}if(G.who&&b.teachers.some(t=>t.id===G.who)){const W=tchStu(b,G.who,G.whoM||'mine');L=L.filter(s=>W.has(s.id))}else G.who='';L.sort((a,z)=>sortKo(a.name,z.name));
   const SER=tstSeries(b,G.tg);if(G.ts&&G.ts!=='one'&&!SER.some(x=>x.id===G.ts))G.ts='';const curS=G.ts&&G.ts!=='one'?SER.find(x=>x.id===G.ts):null;
-  if(curS&&(curS.sch||curS.cls))L=L.filter(s=>tstFor(curS,s));
+  const L0x=L.slice();  if(curS&&(curS.sch||curS.cls))L=L.filter(s=>tstFor(curS,s));
   const TS=tstList(b,G.tg).filter(t=>!G.ts?true:G.ts==='one'?!t.ser:t.ser===G.ts);const DL=tstDeltas(b,G.tg);
+  const xoOut=TS.length?L0x.filter(s=>TS.every(t=>t.xo&&t.xo.includes(s.id))&&TS.some(t=>tstFor(Object.assign({},t,{xo:null}),s))):[];if(xoOut.length){const X=new Set(xoOut.map(s=>s.id));L=L.filter(s=>!X.has(s.id))} /* 4.32.16 보이는 시험 모두에서 뺀 학생은 표에서 숨김 */
+  if(TS.length)L=L.filter(s=>TS.some(t=>tstFor(t,s)||tstRes(t,s.id).sc!=null)); /* 4.32.17 보이는 시험 어느 것도 대상이 아닌 학생(빗금 칸뿐)은 명단에서도 뺌 · 점수가 남아 있으면 그대로 */
   const noSch=tstList(b,G.tg).some(t=>t.sch&&t.sch.length)?b.students.filter(s=>!isOut(s)&&!isPre(s)&&exInG(s,G.tg)&&!schNorm(exSchG(s,G.tg))):[];
   const serSel=SER.length?`<select data-gro="ts" title="정기시험 묶음만 보기"><option value="">모든 시험</option>${SER.map(x=>`<option value="${esc(x.id)}" ${G.ts===x.id?'selected':''}>${esc(x.name)} (${x.L.length}회${x.cls?' · '+esc(x.cls.join('·'))+' 반':x.sch?' · '+esc(tstSchTxt(x.sch)):''})</option>`).join('')}<option value="one" ${G.ts==='one'?'selected':''}>단독 시험만</option></select>`:'';
 
@@ -8745,8 +8804,8 @@ function viewTests(b,G,ed){const grades=[...new Set(b.students.filter(s=>!isOut(
   const avg=t=>{const L0=L;{const L=L0.filter(s=>tstFor(t,s));const a=L.map(s=>scE(tstRes(t,s.id))).filter(x=>x!=null);const nre=TSO()?0:L.filter(s=>{const r=tstRes(t,s.id);return r.re!=null&&t.cut&&r.sc<t.cut&&r.re>=t.cut}).length;const dd=L.map(s=>tstRes(t,s.id).sc==null?null:(DL.D[t.id]||{})[s.id]).filter(x=>x!=null);return a.length?{dl:dd.length?Math.round(dd.reduce((x,y)=>x+y,0)/dd.length*10)/10:null,n:a.length,avg:Math.round(a.reduce((x,y)=>x+y,0)/a.length*10)/10,ok:t.cut?a.filter(x=>x>=t.cut).length:null,nre,d:L.filter(s=>tstRes(t,s.id).d).length,s:L.filter(s=>tstRes(t,s.id).s).length}:null}};
   const naAll=ed&&!curS&&!G.ts&&SER.some(x=>(x.iv||x.pw)&&x.s0&&L.some(st=>tstFor(x,st)&&(tserPace(x,st.id).behind||0)>0));
   h+=`<div class="sec grsec"><h3>자체시험 점수 <span class="hint">${esc(G.tg||'')} · 점수 칸에 57/85 = 재시험 · - = 면제 · 미 = 미응시(보류) · 기준 점수 아래는 빨갛게 · ▲▼는 지난 회 대비</span>${naAll?`<button class="btn sm tnaall" data-act="tnaBulk" data-id="*" title="${esc(G.tg)} 정기시험 묶음 전부 · 오늘까지 밀린 칸만">밀린 회차 미응시로…</button>`:''}</h3>
-    ${curS?(()=>{const f=curS.L[0]||{},l=curS.L[curS.L.length-1]||{};return `<div class="tser"><b>${esc(curS.name)}</b><span>${esc(curS.grade)} · ${curS.L.length}회${curS.cls?` · <b class="tsch">${esc(curS.cls.join('·'))} 반</b>`:curS.sch?` · <b class="tsch">${esc(tstSchTxt(curS.sch))}</b>`:''}${f.date&&l.date?` · ${esc(annMD(f.date))}~${esc(annMD(l.date))}`:''}${l.max&&l.max!==100?` · ${l.max}점`:''}${l.cut?` · 기준 ${l.cut}`:''}${(curS.iv||curS.pw)&&curS.s0?` · 목표 ${tstGoalTxt(curS)} (${esc(annMD(curS.s0))}부터)`:''}</span>${(()=>{if(!(curS.iv||curS.pw)||!curS.s0)return '';const n=L.filter(s=>(tserPace(curS,s.id).behind||0)>0).length;const nNA=L.reduce((a,s)=>a+curS.L.filter(t=>tstIsNA(t,s)).length,0);return (nNA?`<span class="tsb na" title="미응시(보류) 칸 수 · 밀림에서 빠져요">미응시 <b>${nNA}</b></span>`:'')+(n?`<span class="tsb">밀린 학생 <b>${n}명</b></span>`:`<span class="tsb ok">모두 제때</span>`)})()}<span class="sp"></span>${ed&&(curS.iv||curS.pw)&&curS.s0&&L.some(s=>(tserPace(curS,s.id).behind||0)>0)?`<button class="btn sm" data-act="tnaBulk" data-id="${esc(curS.id)}">밀린 회차 미응시로…</button>`:''}${ed?`<button class="btn sm" data-act="tserNext" data-id="${esc(curS.id)}">+ 다음 회</button><button class="btn sm" data-act="tserEdit" data-id="${esc(curS.id)}">묶음 고치기</button>`:''}</div>`})():''}
-    ${noSch.length?`<div class="box warn tnosch"><span>학교 정보가 없는 학생 <b>${noSch.length}명</b>(${esc(noSch.slice(0,6).map(s=>s.name).join(', '))}${noSch.length>6?' 외':''}) — 학교별 시험에 안 들어가요 · 학생 관리에서 학교를 넣어 주세요</span></div>`:''}
+    ${curS?(()=>{const f=curS.L[0]||{},l=curS.L[curS.L.length-1]||{};return `<div class="tser"><b>${esc(curS.name)}</b><span>${esc(curS.grade)} · ${curS.L.length}회${curS.cls?` · <b class="tsch">${esc(curS.cls.join('·'))} 반</b>`:curS.sch?` · <b class="tsch">${esc(tstSchTxt(curS.sch))}</b>`:''}${f.date&&l.date?` · ${esc(annMD(f.date))}~${esc(annMD(l.date))}`:''}${l.max&&l.max!==100?` · ${l.max}점`:''}${l.cut?` · 기준 ${l.cut}`:''}${(curS.iv||curS.pw)&&curS.s0?` · 목표 ${tstGoalTxt(curS)} (${esc(annMD(curS.s0))}부터)`:''}</span>${(()=>{if(!(curS.iv||curS.pw)||!curS.s0)return '';const n=L.filter(s=>(tserPace(curS,s.id).behind||0)>0).length;const nNA=L.reduce((a,s)=>a+curS.L.filter(t=>tstIsNA(t,s)).length,0);return (nNA?`<span class="tsb na" title="미응시(보류) 칸 수 · 밀림에서 빠져요">미응시 <b>${nNA}</b></span>`:'')+(n?`<span class="tsb">밀린 학생 <b>${n}명</b></span>`:`<span class="tsb ok">모두 제때</span>`)})()}<span class="sp"></span>${ed&&(curS.iv||curS.pw)&&curS.s0&&L.some(s=>(tserPace(curS,s.id).behind||0)>0)?`<button class="btn sm" data-act="tnaBulk" data-id="${esc(curS.id)}">밀린 회차 미응시로…</button>`:''}${ed?`<button class="btn sm" data-act="xiDlg" data-id="${esc(curS.id)}" title="이 묶음에 학생 넣기·빼기">학생 넣기·빼기${curS.xi||curS.xo?` <b>${(curS.xi||[]).length+(curS.xo||[]).length}</b>`:''}</button>`:''}${ed&&(curS.iv||curS.pw)&&curS.s0?`<button class="btn sm" data-act="tpushDlg" data-id="${esc(curS.id)}" title="반마다 한 주 쉬기 · 그 반만 '밀림'에서 한 주가 빠져요">한 주 밀기${curS.skc?` <b>${Object.values(curS.skc).reduce((a,v)=>a+v.length,0)}</b>`:''}</button>`:''}${ed?`<button class="btn sm" data-act="tserNext" data-id="${esc(curS.id)}">+ 다음 회</button><button class="btn sm" data-act="tserEdit" data-id="${esc(curS.id)}">묶음 고치기</button>`:''}</div>`})():''}
+    ${xoOut.length?`<div class="xoh"><span>이 시험${TS.length>1?'들':''}에서 뺀 학생 <b>${xoOut.length}명</b></span>${xoOut.map(s=>`<button class="chipx" data-act="xoOpen" data-sid="${esc(s.id)}" title="다시 넣기">${esc(s.name)}</button>`).join('')}</div>`:''}    ${noSch.length?`<div class="box warn tnosch"><span>학교 정보가 없는 학생 <b>${noSch.length}명</b>(${esc(noSch.slice(0,6).map(s=>s.name).join(', '))}${noSch.length>6?' 외':''}) — 학교별 시험에 안 들어가요 · 학생 관리에서 학교를 넣어 주세요</span></div>`:''}
     ${TS.length?`<div class="scroll grscroll"><table class="tbl grt tstt"><thead><tr><th class="l nm">학생</th><th class="l cl">반</th>${TS.map(t=>`<th class="th-t${t.ser?' ser':''}${ed?' ted':''}"${ed?` data-id="${esc(t.id)}" tabindex="0" title="눌러서 이름·날짜·만점·기준 고치기 · 지우기"`:''}>${t.ser&&!curS&&t.sn&&!t.name.startsWith(t.sn)?`<em>${esc(t.sn)}</em>`:''}<b>${esc(t.name)}</b><small>${[!curS&&t.sch&&t.sch.length?esc(tstSchTxt(t.sch)):'',t.date?esc(annMD(t.date)):'',t.max&&t.max!==100?`${t.max}점`:'',t.cut?`기준 ${t.cut}`:''].filter(Boolean).join(' · ')}</small>${ed?`<span class="tedit" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></span>`:''}</th>`).join('')}</tr></thead>
       <tbody>${L.map(s=>`<tr data-gsid="${esc(s.id)}"${isOut(s)?' class="out"':''}><td class="l nm"><button class="lnk" data-act="stCard" data-sid="${esc(s.id)}"><b>${esc(s.name)}</b></button>${s.re?'<i class="reb">재</i>':''}${ed?`<button class="tgq" data-act="tgDlg" data-sid="${esc(s.id)}" data-from="tbl" title="선행(월반) · 자체시험 학년">⋯</button>`:''}${s.tg&&exG(s)===G.tg?`<i class="tgb" title="선행 · 원래 ${esc([s.school,s.grade].filter(Boolean).join(' '))}${s.tgb?' · 원래 학년 시험도 침':''}">선행 ${esc(s.grade||'')}</i>`:s.tg&&s.tgb?`<i class="tgb" title="${esc(s.tg)} 선행반 시험도 같이 쳐요">+${esc(s.tg)} 선행</i>`:''}${curS?(()=>{const q=tserPace(curS,s.id);return `<small class="tpc${q.behind>=3?' b3':q.behind>0?' b1':''}" title="${q.behind==null?'':`시작일부터 지금까지 ${q.due}회 쳤어야 해요`}">${q.done}회${q.na?` · <span class="tna2">미응시 ${q.na}</span>`:''}${q.behind>0?` · ${q.behind}회 밀림`:q.behind===0&&q.done?' · 제때':''}</small>`})():''}</td><td class="l cl"><small>${esc([...new Set(grCls(b,s.id).map(x=>x.c.name))].join(', '))}</small></td>${TS.map(t=>cell(s,t)).join('')}</tr>`).join('')||`<tr><td colspan="${TS.length+2}" class="hint">학생이 없어요</td></tr>`}</tbody>
       <tfoot><tr><td class="l nm"><b>평균 · 통과</b></td><td class="cl"></td>${TS.map(t=>{const a=avg(t);return `<td class="l tsum">${a?`<b>${a.avg}</b>${a.dl!=null?tstDlHTML(a.dl):''} <small>${a.n}명${a.ok!=null?` · 통과 ${a.ok}${a.nre?` (재 ${a.nre})`:''}`:''}</small>`:'<span class="hint">–</span>'}</td>`}).join('')}</tr></tfoot></table></div>`:`<div class="hint">${esc(G.tg||'')} 시험이 아직 없어요 · [+ 시험 추가]로 단원테스트·내신대비 회차를 만들거나, 주간테스트처럼 정기적으로 보는 시험은 [정기시험 여러 회]로 한꺼번에 만들어요</div>`}</div>`;
@@ -8803,6 +8862,18 @@ async function tserNext(sid){const b=B();const L=tstSerAll(b,sid);if(!L.length||
   const sn=l.sn||'정기시험';const s0=L.map(t=>t.s0).find(Boolean)||'';const named=L.every(t=>t.name===`${sn} ${t.no}회`);
   await grSave((G,at)=>{const id=uid('t');G.tests[id]={id,br:b.id,name:named?`${sn} ${no}회`:`${no}회`,grade:l.grade,date,max:l.max||100,...(l.cut!=null?{cut:l.cut}:{}),ser:sid,sn,no,iv,...(s0?{s0}:{}),...(l.sk?{sk:l.sk}:{}),...(l.sch?{sch:l.sch}:{}),...(l.pw?{pw:l.pw}:{}),at}},`${sn} ${no}회를 붙였어요${date?' · '+annMD(date):''}`);
   if(!named){const t=Object.values(GR().tests).find(x=>x.ser===sid&&x.no===no&&!x.del);if(t)tstDlg(t.id)}}
+/* 4.32.16 [한 주 밀기]: 반을 골라 그 주를 쉬는 주로(그 반만) · 이미 민 주는 칩 ✕로 되돌리기 */
+function tpushCls(x){const b=B();if(x.cls&&x.cls.length)return x.cls.slice();const v=(b.versions||[]).find(q=>q.id===b.current)||{classes:[]};const ids=new Set(b.students.filter(s=>!isOut(s)&&tstFor(x,s)).map(s=>s.id));const L=(v.classes||[]).filter(c=>Object.values(c.members||{}).some(a=>a.some(i=>ids.has(i))));const fit=L.filter(c=>typeof pkGradeOf!=='function'||pkGradeOf(b,c).has(x.grade));return (fit.length?fit:L).map(c=>c.name).sort(sortKo)} /* 학년이 맞는 반만(반 이름의 학년 · 없으면 명단 학년) */
+function tpushDlg(sid,wk){const b=B();const x=tstSeries(b).find(q=>q.id===sid);if(!x||!x.s0)return;const Lk=tserSlot(x);const d=Math.floor((new Date(todayStr()+'T00:00:00')-new Date(x.s0+'T00:00:00'))/864e5);const k0=Math.max(0,Math.floor(d/Lk));const K=wk==null?k0:wk;
+  const nW=Math.max(k0+8,(x.L.length+(x.sk||[]).length+4));const wTxt=k=>{const a=dPlus(x.s0,k*Lk),z=dPlus(x.s0,k*Lk+Lk-1);return `${annMD(a)}~${annMD(z)}`};const cls=tpushCls(x);const skc=x.skc||{};const all=new Set(x.sk||[]);
+  $('modal').hidden=false;$('modal').innerHTML=`<div class="dlg tpush" role="dialog" aria-modal="true" aria-labelledby="tpT" style="width:min(520px,100%)"><h2 id="tpT">한 주 밀기 · ${esc(x.name)} <span class="hint">${esc(x.grade)}</span></h2>
+    <div class="hint" style="margin:-4px 0 10px">고른 주를 그 반만 쉬는 주로 셈해요 — 그 반 학생들 '몇 회 밀림'에서 한 주가 빠지고, 뒤 회차가 한 주씩 밀려요 · 학년 전체가 쉬는 주는 [묶음 고치기]·계획의 '휴무' 줄로</div>
+    <div class="row"><label for="tpW">주</label><select id="tpW" data-id="${esc(sid)}">${Array.from({length:nW},(_,k)=>`<option value="${k}" ${k===K?'selected':''}>${k+1}주째 · ${wTxt(k)}${k===k0?' (이번 주)':''}${all.has(k)?' · 전체 휴무':''}</option>`).join('')}</select></div>
+    <div class="tplist">${cls.length?cls.map(c=>{const L=(skc[c]||[]).slice().sort((a,z)=>a-z);const on=L.includes(K);return `<div class="tprow"><b>${esc(c)}</b><span class="tpch">${L.map(k=>`<button class="chipx" data-act="tpushRm" data-id="${esc(sid)}" data-c="${esc(c)}" data-k="${k}" title="되돌리기">${k+1}주째 ${wTxt(k)} <i aria-hidden="true">✕</i></button>`).join('')||'<span class="hint">민 주 없음</span>'}</span><span class="sp"></span><button class="btn sm${on?'':' pri'}" data-act="tpushGo" data-id="${esc(sid)}" data-c="${esc(c)}" ${on||all.has(K)?'disabled':''}>${on?'밀었음':all.has(K)?'전체 휴무 주':'이 주 밀기'}</button></div>`}).join(''):'<div class="empty">이 시험을 치는 반이 없어요</div>'}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-act="closeModal">닫기</button></div></div>`}
+async function tpushSet(sid,c,k,on){const b=B();if(!grCanEdit())return;const K=+k;const wk=+(($('tpW')||{}).value||K);
+  await grSave((G,at)=>{Object.values(G.tests).forEach(t=>{if(!t||t.del||t.br!==b.id||t.ser!==sid)return;const m=Object.assign({},t.skc||{});const L=new Set(m[c]||[]);if(on)L.add(K);else L.delete(K);if(L.size)m[c]=[...L].sort((a,z)=>a-z);else delete m[c];if(Object.keys(m).length)t.skc=m;else delete t.skc;t.at=at})},on?`${c} · ${K+1}주째 시험을 한 주 밀었어요`:`${c} · ${K+1}주째 밀기를 되돌렸어요`);
+  tpushDlg(sid,wk)}
 function tserDlg(sid){const b=B();const L=tstSerAll(b,sid);if(!L.length)return;const l=L[L.length-1];const empty=L.filter(t=>!Object.values(GR().tres[t.id]||{}).some(r=>r&&(r.sc!=null||r.d||r.s)));
   $('modal').hidden=false;$('modal').innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="tsT" style="width:min(460px,100%)"><h2 id="tsT">정기시험 묶음 고치기</h2>
     <label class="qal" for="tsName">이름</label><input id="tsName" maxlength="24" value="${esc(l.sn||'')}">
@@ -9024,7 +9095,7 @@ function whoSelHTML(b,G){const T=b.teachers.filter(t=>tchStu(b,t.id).size);const
   return `<select data-gro="who" title="선생님별로 보기"><option value="">모든 선생님</option>${T.map(t=>`<option value="${esc(t.id)}" ${G.who===t.id?'selected':''}>${esc(t.name)}T</option>`).join('')}</select>${E?`<span class="seg whom">${[['mine','내 반',E.mine.size],['tt','테스트 담당',E.tt.size],['both','둘 다',E.mine.size&&E.tt.size]].filter(x=>x[2]).map(([k,l])=>`<button data-gro="whoM" data-v="${k}" aria-pressed="${m===k}">${l}</button>`).join('')}</span>${(m==='tt'||m==='both')&&E.ttc.length?`<span class="hint whottc">테스트 담당 반 <b>${esc(E.ttc.join(' · '))}</b></span>`:''}`:''}`}
 
 /* 3.96.0 자체시험 위쪽 두 줄: 1줄 = 보기·거르기 · 2줄 = 설정·작업(오른쪽 끝 [+ 시험 추가]) */
-function grActHTML(b,G,ed,tbl){if(!ed)return '';return `<div class="tools grtools2"><span class="hint">설정</span><button class="btn sm" data-act="ttDlg" title="반마다 자체시험을 챙기는 선생님">테스트 담당</button>${tstList(b).some(t=>t.ser)?`<button class="btn sm" data-act="cutBulk">기준점수 일괄 변경</button>`:''}${tbl&&tstList(b,G.tg).length?`<button class="btn sm" data-act="tstMng">시험 목록 · 고치기</button>`:''}<span class="sp"></span><button class="btn pri" data-act="tstAdd">+ 시험 추가</button></div>`}
+function grActHTML(b,G,ed,tbl){if(!ed)return '';return `<div class="tools grtools2"><span class="hint">설정</span><button class="btn sm" data-act="ttDlg" title="반마다 자체시험을 챙기는 선생님">테스트 담당</button>${tstList(b).some(t=>t.ser)?`<button class="btn sm" data-act="cutBulk">기준점수 일괄 변경</button>`:''}${tbl&&tstList(b,G.tg).length?`<button class="btn sm" data-act="tstMng">시험 목록 · 고치기</button>`:''}${tbl&&tstSeries(b,G.tg).length?`<button class="btn sm" data-act="xiDlg" data-id="${esc(G.ts&&G.ts!=='one'?G.ts:'')}" title="정기시험 묶음에 학생 넣기·빼기 (반·학년 상관없이)">학생 넣기·빼기</button>`:''}<span class="sp"></span><button class="btn pri" data-act="tstAdd">+ 시험 추가</button></div>`}
 
 /* 3.96.0 [업무]에도 이번 주 시험(선생님별) — 누르면 성적 관리 → 자체시험 → 이번 주 · 통계(그 선생님 담당) */
 function exNeedPC(b,set){const td=todayStr();const pd=(()=>{const x=new Date(td+'T00:00:00');x.setDate(x.getDate()-7);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`})();
@@ -9049,6 +9120,49 @@ const revHTML=r=>`<small>${r.sc}</small><b>${r.re}</b>`;
 function clsCmpPC(b,x,rows){const M={};rows.forEach(r=>{[...new Set(grCls(b,r.s.id).map(c=>c.c.name))].forEach(c=>{(M[c]=M[c]||[]).push(r)})});const K=Object.keys(M);if(K.length<2)return '';
   const L=K.map(c=>{let sum=0,n=0,ok=0;M[c].forEach(r=>x.L.forEach(t=>{const v=scE(tstRes(t,r.s.id));if(v==null)return;sum+=v/(t.max||100)*100;n++;if(t.cut!=null&&v>=t.cut)ok++}));const hasCut=x.L.some(t=>t.cut!=null);return {c,k:M[c].length,avg:n?Math.round(sum/n*10)/10:null,pr:n&&hasCut?Math.round(ok/n*100):null,late:M[c].filter(r=>r.owe.some(o=>o.late)).length}}).sort((a,z)=>(z.avg??-1)-(a.avg??-1));const best=L[0]&&L[0].avg;
   return `<div class="excmp"><div class="excmph">반끼리 비교 <small>평균은 100점 환산 · ${TSO()?'본시험만':'재시험 우선'}</small></div>${L.map(o=>`<div class="excmpr"><b>${esc(o.c)}</b><small>${o.k}명</small><span class="excb"><i style="width:${o.avg!=null?Math.max(4,o.avg):0}%"${o.avg!=null&&o.avg===best?' class="top"':''}></i></span><em>${o.avg!=null?o.avg:'–'}</em><small>${o.pr!=null?`통과 ${o.pr}%`:''}${o.late?` · 밀림 ${o.late}`:''}</small></div>`).join('')}</div>`}
+/* 4.32.16 [한 주 밀기] 주 고르면 반별 단추 다시 그림 */
+document.addEventListener('change',e=>{const w=e.target&&e.target.id==='tpW'?e.target:null;if(w)tpushDlg(w.dataset.id,+w.value)});
+
+/* 4.32.16 학생을 자체시험에서 빼기(반·학년은 그대로) — 이름 옆 ⋯ 창 아래 · 묶음마다 · 단독 시험은 한꺼번에 */
+function xoMount(sid){const d=document.querySelector('#modal .dlg[data-tgsid]')||document.querySelector('#modal .dlg.xodlg');const b=B(),s=S(sid);if(!d||!s)return;const g=(UI.gr||{}).tg||exG(s);
+  const SER=tstSeries(b,g);const ONE=tstList(b,g).filter(t=>!t.ser);const inS=x=>x.L.some(t=>{const t0=Object.assign({},t,{xo:null});return tstFor(t0,s)});
+  const SER2=SER.concat(tstSeries(b).filter(x=>(x.xi||[]).includes(sid)&&!SER.some(y=>y.id===x.id)));
+  const rows=SER2.map(x=>{const lab=`<span><b>${esc(x.name)}</b> <small>${esc(x.grade)} ${x.L.length}회${x.cls?' · '+esc(x.cls.join('·'))+' 반':''}</small></span>`;const xi=(x.xi||[]).includes(sid),xo=x.L.every(t=>t.xo&&t.xo.includes(sid));
+    if(xi)return `<div class="xorow">${lab}<button class="btn sm" data-act="xiSet" data-id="${esc(x.id)}" data-sid="${esc(sid)}" data-k="xi0">같이 침 · 취소</button></div>`;
+    if(xo)return `<div class="xorow">${lab}<button class="btn sm pri" data-act="xoTgl" data-sid="${esc(sid)}" data-ser="${esc(x.id)}" data-on="0">빠짐 · 다시 넣기</button></div>`;
+    const inn=(x.cls&&x.cls.length)?inS(x):(inS(x)&&exInG(s,x.grade));
+    return `<div class="xorow">${lab}${inn?`<button class="btn sm" data-act="xoTgl" data-sid="${esc(sid)}" data-ser="${esc(x.id)}" data-on="1">이 시험에서 빼기</button>`:`<button class="btn sm pri" data-act="xiSet" data-id="${esc(x.id)}" data-sid="${esc(sid)}" data-k="xi1">같이 치기</button>`}</div>`});
+  const one=ONE.filter(t=>tstFor(Object.assign({},t,{xo:null}),s));if(one.length){const out=one.every(t=>t.xo&&t.xo.includes(sid));rows.push(`<div class="xorow"><span><b>단독 시험</b> <small>${one.length}개</small></span><button class="btn sm${out?' pri':''}" data-act="xoTgl" data-sid="${esc(sid)}" data-ser="" data-on="${out?0:1}">${out?'빠짐 · 다시 넣기':'모두 빼기'}</button></div>`)}
+  const old=d.querySelector('.xosec');if(old)old.remove();if(!rows.length)return;const sec=document.createElement('div');sec.className='xosec';
+  sec.innerHTML=`<h3>${esc(g)} 자체시험 · 같이 치기·빼기</h3><p class="hint">반·학년과 상관없이 이 학생만 묶음에 넣거나 빼요 · 점수는 그대로 · 언제든 되돌릴 수 있어요</p>${rows.join('')}`;
+  const last=[...d.children].filter(e=>e.classList.contains('row')).pop();d.insertBefore(sec,last||null)}
+function xoOpen(sid){const s=S(sid);if(!s)return;$('modal').hidden=false;$('modal').innerHTML=`<div class="dlg xodlg" role="dialog" aria-modal="true" aria-labelledby="xoT" style="width:min(460px,100%)"><h2 id="xoT">${esc(s.name)} <small class="hint">${esc([s.school,s.grade].filter(Boolean).join(' '))}</small></h2><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-act="closeModal">닫기</button></div></div>`;xoMount(sid)}
+async function xoTgl(sid,ser,on){const b=B();if(!grCanEdit())return;const g=(UI.gr||{}).tg||exG(S(sid));const nm=(S(sid)||{}).name||'';
+  await grSave((G,at)=>{Object.values(G.tests).forEach(t=>{if(!t||t.del||t.br!==b.id||t.grade!==g)return;if(ser?t.ser!==ser:!!t.ser)return;const X=new Set(t.xo||[]);if(on)X.add(sid);else X.delete(sid);if(X.size)t.xo=[...X];else delete t.xo;t.at=at})},on?`${nm} · 이 시험에서 뺐어요`:`${nm} · 다시 넣었어요`);
+  if(document.querySelector('#modal .dlg[data-tgsid], #modal .dlg.xodlg'))xoMount(sid)}
+
+/* 4.32.19 묶음에 학생 따로 넣기(xi)·빼기(xo) — 반·학년 상관없이 · 검색해서 넣고 ✕로 되돌림 */
+function xiListHTML(sid,q){const b=B();const x=tstSeries(b).find(z=>z.id===sid);if(!x)return '';q=q||'';const xi=x.xi||[],xo=x.xo||[];
+  const nm=s=>`${esc(s.name)} <small>${esc([s.school,s.grade].filter(Boolean).join(' '))}${(()=>{const c=stClsNm(s.id);return c.length?' · '+esc(c.join(', ')):''})()}</small>`;
+  const cand=q.trim()?b.students.filter(s=>!isOut(s)&&(s.name.includes(q.trim())||(s.school||'').includes(q.trim()))).slice(0,12):[];
+  const serIn=s=>{if(xo.includes(s.id))return false;if(xi.includes(s.id))return true;if(x.cls&&x.cls.length)return tstFor(x,s);return exInG(s,x.grade)&&tstFor(x,s)};
+  return cand.map(s=>{const inn=serIn(s);return `<div class="xorow"><span>${nm(s)}</span>${inn?`<button class="btn sm" data-act="xiSet" data-id="${esc(sid)}" data-sid="${esc(s.id)}" data-k="${xi.includes(s.id)?'xi0':'xo1'}">${xi.includes(s.id)?'넣은 것 취소':'이 시험에서 빼기'}</button>`:`<button class="btn sm pri" data-act="xiSet" data-id="${esc(sid)}" data-sid="${esc(s.id)}" data-k="${xo.includes(s.id)?'xo0':'xi1'}">${xo.includes(s.id)?'다시 넣기':'같이 치기'}</button>`}</div>`}).join('')||(q.trim()?'<div class="empty" style="padding:10px">찾는 학생이 없어요</div>':'')}
+function xiDlg(sid,q){const b=B();const g=(UI.gr||{}).tg||'';const SG=tstSeries(b,g);if(!sid)sid=(SG.find(z=>(z.iv||z.pw)&&z.s0&&!z.L.every(t=>(t.date||'')&&t.date<todayStr()))||SG[SG.length-1]||{}).id;const x=tstSeries(b).find(z=>z.id===sid);if(!x)return;q=q||'';const xi=x.xi||[],xo=x.xo||[];const base=s=>tstFor(Object.assign({},x,{xi:null,xo:null}),s);
+  const nm=s=>`${esc(s.name)} <small>${esc([s.school,s.grade].filter(Boolean).join(' '))}${(()=>{const c=stClsNm(s.id);return c.length?' · '+esc(c.join(', ')):''})()}</small>`;
+  $('modal').hidden=false;$('modal').innerHTML=`<div class="dlg xidlg" role="dialog" aria-modal="true" aria-labelledby="xiT" style="width:min(520px,100%)" data-xiser="${esc(sid)}"><h2 id="xiT">학생 넣기·빼기</h2><div class="row"><label for="xiSer">시험 묶음</label><select id="xiSer" style="flex:1">${(SG.some(z=>z.id===sid)?SG:SG.concat([x])).map(z=>`<option value="${esc(z.id)}" ${z.id===sid?'selected':''}>${esc(z.name)} · ${esc(z.grade)} ${z.L.length}회${z.cls?' · '+esc(z.cls.join('·'))+' 반':''}${z.s0?' · '+esc(annMD(z.s0))+'부터':''}</option>`).join('')}</select></div>
+    <div class="hint" style="margin:-4px 0 10px">반·학년과 상관없이 이 묶음만 같이 치게 하거나 빼요 · 점수는 그대로 남아요</div>
+    <input id="xiQ" placeholder="이름·학교로 찾기" value="${esc(q)}" autocomplete="off" style="width:100%">
+    <div class="xilist">${xiListHTML(sid,q)}</div>
+    ${xi.length?`<h3 class="xih">따로 넣은 학생 ${xi.length}명</h3><div class="xoh">${xi.map(id=>S(id)).filter(Boolean).map(s=>`<button class="chipx" data-act="xiSet" data-id="${esc(sid)}" data-sid="${esc(s.id)}" data-k="xi0" title="넣은 것 취소">${esc(s.name)} ✕</button>`).join('')}</div>`:''}
+    ${xo.length?`<h3 class="xih">뺀 학생 ${xo.length}명</h3><div class="xoh">${xo.map(id=>S(id)).filter(Boolean).map(s=>`<button class="chipx" data-act="xiSet" data-id="${esc(sid)}" data-sid="${esc(s.id)}" data-k="xo0" title="다시 넣기">${esc(s.name)} ✕</button>`).join('')}</div>`:''}
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-act="closeModal">닫기</button></div></div>`;
+  const i=$('xiQ');if(i&&!q){i.focus()}else if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
+async function xiSet(ser,sid,k){const b=B();if(!grCanEdit())return;const nm=(S(sid)||{}).name||'';const f=k.slice(0,2),on=k[2]==='1';
+  await grSave((G,at)=>{Object.values(G.tests).forEach(t=>{if(!t||t.del||t.br!==b.id||t.ser!==ser)return;const X=new Set(t[f]||[]);if(on)X.add(sid);else X.delete(sid);if(X.size)t[f]=[...X];else delete t[f];
+    if(on){const o=f==='xi'?'xo':'xi';if(t[o]){t[o]=t[o].filter(z=>z!==sid);if(!t[o].length)delete t[o]}}t.at=at})},f==='xi'?(on?`${nm} · 이 시험을 같이 쳐요`:`${nm} · 넣은 것을 취소했어요`):(on?`${nm} · 이 시험에서 뺐어요`:`${nm} · 다시 넣었어요`));
+  if(document.querySelector('.xidlg'))xiDlg(ser,($('xiQ')||{}).value||'');else if(document.querySelector('#modal .dlg[data-tgsid], #modal .dlg.xodlg'))xoMount(sid)}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='xiSer')xiDlg(e.target.value,($('xiQ')||{}).value||'')});
+{const up=e=>{if(!e.target||e.target.id!=='xiQ'||e.isComposing)return;const d=e.target.closest('.xidlg');const l=d&&d.querySelector('.xilist');if(l)l.innerHTML=xiListHTML(d.dataset.xiser,e.target.value)};document.addEventListener('input',up);document.addEventListener('compositionend',up)} /* 한글 조합 중엔 안 그림 · 목록만 다시 그림 */
 
 /* ===== 업무 (나눠서 하는 일: 인강·자료 제작·기타) — 모든 지점 공유 sync/shared/tasks.json
    DB.tasks={list:{id:{id,kind:'인강'|'자료'|'기타',grade,school,title,subj,who,ans,done,doneAt,doneBy,chk,n,memo,due,at,by,del}}} · 항목마다 at 큰 쪽이 남음 · 지운 건 del=1로 남겨 다른 PC와 맞춤
@@ -10779,9 +10893,10 @@ function cfbMakeT(wb,si,dsi){const SS=512;const st=[wb,si,dsi].map(x=>({x,n:Math
 /* 문구 — 4.27.9 모양 3가지 중 고름(기본 A 짧게: 단문에 맞춤 · 대면으로 한 번 더 확인하니까) · 모양마다 고친 문구를 이 PC에 기억 */
 const SMS_ST={a:{l:'짧게',d:'시간만 · 짧은 학생은 단문',t:'[와이매쓰] {이름} 시간표(안): {시간} 가능한지 알려주세요',cls:false},
   b:{l:'부드럽게',d:'시간만 · 한 줄로',t:'[와이매쓰] {이름} 학생 다음 시간표 안이에요. {시간} 괜찮은지 답장 주세요',cls:false},
-  c:{l:'반 이름까지',d:'확통S 화 18:30 …',t:'[와이매쓰] {이름} 시간표(안): {시간} 가능한지 알려주세요',cls:true}};
-function smsLoad(){let o={};try{o=JSON.parse(localStorage.getItem('ymt_sms2')||'{}')||{}}catch(e){}SMS.st=SMS_ST[o.st]?o.st:'a';SMS.tp=o.tp||{};SMS.sp=['one','rows','files'].includes(o.sp)?o.sp:'one';SMS.tpl=SMS.tp[SMS.st]||SMS_ST[SMS.st].t}
-function smsSave(){try{localStorage.setItem('ymt_sms2',JSON.stringify({st:SMS.st,tp:SMS.tp,sp:SMS.sp}))}catch(e){}}
+  c:{l:'반 이름까지',d:'확통S 화 18:30 …',t:'[와이매쓰] {이름} 시간표(안): {시간} 가능한지 알려주세요',cls:true},
+  d:{l:'자세히 · Y-문자',d:'지금·바뀌는 시간표를 요일마다 한 줄로',t:'안녕하세요, 와이매쓰 수학학원입니다.\n{이름} 학생 수업 시간표 안내드립니다.\n\n■ 지금 시간표\n{지금}\n\n■ {날짜}부터 바뀌는 시간표\n{시간}\n\n시간이 어려우면 편하게 연락 주세요. 감사합니다.',cls:true,ml:true}}; /* 4.32.22 여러 줄 · Y-문자용(에듀OK로 저장하면 줄바꿈은 띄어쓰기로) */
+function smsLoad(){let o={};try{o=JSON.parse(localStorage.getItem('ymt_sms2')||'{}')||{}}catch(e){}SMS.st=SMS_ST[o.st]?o.st:'a';SMS.tp=o.tp||{};SMS.sp=['one','rows','files'].includes(o.sp)?o.sp:'one';SMS.tpl=SMS.tp[SMS.st]||SMS_ST[SMS.st].t;SMS.to=['s','p','pa','sp'].includes(o.to)?o.to:'s'}
+function smsSave(){try{localStorage.setItem('ymt_sms2',JSON.stringify({st:SMS.st,tp:SMS.tp,sp:SMS.sp,to:SMS.to}))}catch(e){}}
 function smsBytes(s){let n=0;for(const ch of s)n+=ch.charCodeAt(0)<128?1:2;return n}
 /* 시간 표기: 같은 요일은 한 번만(일 15:00, 16:00) */
 function smsDays(L){const g=[];L.forEach(x=>{const k=g.find(y=>y.d===x.d);if(k)k.t.push(x.t);else g.push({d:x.d,t:[x.t]})});return g.map(y=>`${y.d} ${y.t.join('·')}`)} /* 4.29.6 쉼표 X — 에듀OK가 쉼표에서 문자를 끊어 다른 번호로 보냄 */
@@ -10791,36 +10906,59 @@ function smsSplit(msg,lim){lim=lim||SMS_LIM;if(smsBytes(msg)<=lim)return [msg];c
   const pieces=[];msg.split(/( · | \/ |\n)/).forEach(t=>{if(t==='')return;if(smsBytes(t)<=room){pieces.push(t);return}t.split(/(\s+)/).filter(x=>x!=='').forEach(w=>{while(smsBytes(w)>room){let k=0,b=0;for(const ch of w){const n=ch.charCodeAt(0)<128?1:2;if(b+n>room)break;b+=n;k++}pieces.push(w.slice(0,k));w=w.slice(k)}pieces.push(w)})});
   const out=[];let cur='';pieces.forEach(w=>{if(smsBytes(cur+w)<=room){cur+=w;return}if(cur.trim())out.push(cur.trim().replace(/^(·|\/)\s*/,'').replace(/\s*(·|\/)$/,''));cur=/^( · | \/ |\n)$/.test(w)?'':w});if(cur.trim())out.push(cur.trim().replace(/^(·|\/)\s*/,'').replace(/\s*(·|\/)$/,''));
   return out.map((x,i)=>`(${i+1}/${out.length}) ${x}`)}
-function smsData(){const b=B();const v=b.versions.find(x=>x.id===SMS.vid)||b.versions.find(x=>x.id===b.current);const W='월화수목금토일';const C=SMS_ST[SMS.st].cls;
-  const ses=(v.sessions||[]).slice().sort((x,y)=>W.indexOf(x.d)-W.indexOf(y.d)||x.p-y.p);const cls=id=>(v.classes||[]).find(c=>c.id===id);const per=new Map();
-  ses.forEach(o=>{const c=cls(o.cls);if(!c)return;tcMem(v,o).forEach(id=>{const s=S(id);if(!s||offS(s))return;if(!per.has(id))per.set(id,new Map());const m=per.get(id);if(!m.has(c.id))m.set(c.id,{n:c.name,t:[]});const t=ptime(o.d,o.p);if(!m.get(c.id).t.some(z=>z.d===o.d&&z.t===t))m.get(c.id).t.push({d:o.d,t})})});
+const SMS_W='월화수목금토일';
+function smsPer(v){const ses=(v.sessions||[]).slice().sort((x,y)=>SMS_W.indexOf(x.d)-SMS_W.indexOf(y.d)||x.p-y.p);const cls=id=>(v.classes||[]).find(c=>c.id===id);const per=new Map();
+  ses.forEach(o=>{const c=cls(o.cls);if(!c)return;tcMem(v,o).forEach(id=>{const s=S(id);if(!s||offS(s))return;if(!per.has(id))per.set(id,new Map());const m=per.get(id);if(!m.has(c.id))m.set(c.id,{n:c.name,t:[]});const t=ptime(o.d,o.p);if(!m.get(c.id).t.some(z=>z.d===o.d&&z.t===t))m.get(c.id).t.push({d:o.d,t,p:o.p})})});return per}
+function smsTm(m,C,ml){const W=SMS_W;if(!m||!m.size)return ml?'· 수업 없음':'수업 없음';const ms=[...m.values()];
+  if(ml){/* 4.32.23 몇 시부터 몇 시까지: 수업 끝 = 다음 교시 시작(없으면 90분) · 이어진 교시는 한 덩어리(14:00~17:00) */
+    const b=B();const mm=t=>{const [h,m]=String(t||'').split(':').map(Number);return isNaN(h)?null:h*60+(m||0)};const hm=n=>`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`;
+    const rg=(d,p)=>{const ps=(b.days||{})[d]||[];const st=mm(ps[p]&&ps[p].time);if(st==null)return null;const nx=ps[p+1]?mm(ps[p+1].time):null;return [st,nx!=null&&nx>st?nx:st+90]};
+    /* 4.32.25 읽기 쉽게: 요일 순서로 한 줄에 하나 — '· 화  18:30~20:00  고3 B' (같은 이름 반은 합치고 · 이어진 교시는 한 덩어리) */
+    const rows=[];const byK=new Map();ms.forEach(x=>{x.t.forEach(z=>{const r=rg(z.d,z.p);if(!r)return;const k=z.d+'|'+x.n;if(!byK.has(k))byK.set(k,{d:z.d,n:x.n,R:[]});byK.get(k).R.push(r)})});
+    byK.forEach(g=>{g.R.sort((a,z)=>a[0]-z[0]);const M=[];g.R.forEach(r=>{const l=M[M.length-1];if(l&&r[0]<=l[1])l[1]=Math.max(l[1],r[1]);else M.push(r.slice())});M.forEach(r=>rows.push({d:g.d,s:r[0],e:r[1],n:g.n}))});
+    rows.sort((a,z)=>W.indexOf(a.d)-W.indexOf(z.d)||a.s-z.s);
+    return rows.map(r=>`· ${r.d}  ${hm(r.s)}~${hm(r.e)}  ${r.n}`).join('\n')} /* 4.32.22 자세히: 반마다 한 줄 · 요일 시간 */
+  return C?ms.map(x=>`${x.n.replace(/\s+/g,'')} ${smsDays(x.t).join(' · ')}`).join(' / '):smsDays(ms.flatMap(x=>x.t).sort((x,y)=>W.indexOf(x.d)-W.indexOf(y.d)||x.t.localeCompare(y.t)).filter((x,i,a)=>!i||x.d!==a[i-1].d||x.t!==a[i-1].t)).join(' · ')}
+function smsData(){const b=B();const v=b.versions.find(x=>x.id===SMS.vid)||b.versions.find(x=>x.id===b.current);const W=SMS_W;const C=SMS_ST[SMS.st].cls;const ML=!!SMS_ST[SMS.st].ml;
+  const per=smsPer(v);const vc=b.versions.find(x=>x.id===b.current)||v;const perC=vc===v?per:smsPer(vc);const sc=typeof schedOf==='function'?schedOf(b,v.id):null;const dTxt=sc&&sc.from?`${+sc.from.slice(5,7)}월 ${+sc.from.slice(8,10)}일`:'다음';
   const tpl=SMS.tpl;const L=[...per.entries()].map(([id,m])=>{const s=S(id);const ms=[...m.values()];
-    const tm=C?ms.map(x=>`${x.n.replace(/\s+/g,'')} ${smsDays(x.t).join(' · ')}`).join(' / '):smsDays(ms.flatMap(x=>x.t).sort((x,y)=>W.indexOf(x.d)-W.indexOf(y.d)||x.t.localeCompare(y.t)).filter((x,i,a)=>!i||x.d!==a[i-1].d||x.t!==a[i-1].t)).join(' · ');
-    const msg=tpl.replace(/\{지점\}/g,b.name).replace(/\{이름\}/g,sname(id)).replace(/\{학교\}/g,s.school||'').replace(/\{학년\}/g,s.grade||'').replace(/\{시간\}/g,tm).replace(/\r?\n+/g,' ').replace(/\s*,/g,'，').replace(/"/g,'”').replace(/\t/g,' '); /* 4.29.6 에듀OK 엑셀 업로드는 쉼표(,)·줄바꿈에서 문구를 끊어 다른 줄로 밀어 버림 → 줄바꿈은 띄어쓰기, 쉼표는 전각 쉼표(，)로 */
-    return {id,n:sname(id),g:s.grade||'미정',ph:String(s.ph||'').replace(/\D/g,''),msg,by:smsBytes(msg)}}).sort((a,z)=>sortKo(a.n,z.n));
+    const tm=smsTm(m,C,ML);const tmC=smsTm(perC.get(id),C,ML);
+    const raw=tpl.replace(/\{지점\}/g,b.name).replace(/\{이름\}/g,sname(id)).replace(/\{학교\}/g,s.school||'').replace(/\{학년\}/g,s.grade||'').replace(/\{시간\}/g,tm).replace(/\{지금\}/g,tmC).replace(/\{날짜\}/g,dTxt).replace(/\r\n/g,'\n'); /* 4.32.21 Y-문자 앱용: 줄바꿈·쉼표 그대로 · 글자 수 제한 없음 */
+    const msg=tpl.replace(/\{지점\}/g,b.name).replace(/\{이름\}/g,sname(id)).replace(/\{학교\}/g,s.school||'').replace(/\{학년\}/g,s.grade||'').replace(/\{시간\}/g,tm).replace(/\{지금\}/g,tmC).replace(/\{날짜\}/g,dTxt).replace(/\r?\n+/g,' ').replace(/\s*,/g,'，').replace(/"/g,'”').replace(/\t/g,' '); /* 4.29.6 에듀OK 엑셀 업로드는 쉼표(,)·줄바꿈에서 문구를 끊어 다른 줄로 밀어 버림 → 줄바꿈은 띄어쓰기, 쉼표는 전각 쉼표(，)로 */
+    return {id,n:sname(id),g:s.grade||'미정',ph:String(s.ph||'').replace(/\D/g,''),msg,raw,by:smsBytes(msg)}}).sort((a,z)=>sortKo(a.n,z.n));
   /* 4.28.1 학년 골라 뽑기 */const GO=typeof QA_GRADES!=='undefined'?QA_GRADES:[];const gs=[...new Set(L.map(x=>x.g))].sort((a,z)=>{const i=GO.indexOf(a),k=GO.indexOf(z);return (i<0?99:i)-(k<0?99:k)||a.localeCompare(z)});const gx=SMS.gx||new Set();const LL=L.filter(x=>!gx.has(x.g));
-  return {b,v,L:LL,all:L,gs,ok:LL.filter(x=>/^01\d{8,9}$/.test(x.ph)),no:LL.filter(x=>!/^01\d{8,9}$/.test(x.ph))}}
+  /* 4.32.23 받는 사람: 학생 · 학부모(첫 번호) · 학부모 모두 · 학생+학부모 — 이름 칸은 'OOO 어머님'처럼 */
+  const TO=SMS.to||'s';const okP=p=>/^01\d{8,9}$/.test(p);const hon=l=>/어머|엄마|모친|^모$|\(모\)/.test(l||'')?'어머님':/아버|아빠|부친|^부$|\(부\)/.test(l||'')?'아버님':'학부모님';
+  const tg=x=>{const s=S(x.id)||{};const st=okP(x.ph)?[{ph:x.ph,rn:x.n}]:[];const pa=(s.pa||[]).map(p=>({ph:String(p.n||'').replace(/\D/g,''),rn:`${x.n} ${hon(p.l)}`})).filter(p=>okP(p.ph)&&p.ph!==x.ph);return TO==='s'?st:TO==='p'?pa.slice(0,1):TO==='pa'?pa:st.concat(pa)};
+  const R=LL.map(x=>({x,t:tg(x)}));
+  return {b,v,L:LL,all:L,gs,ok:R.flatMap(r=>r.t.map(t=>Object.assign({},r.x,{ph:t.ph,rn:t.rn}))),no:R.filter(r=>!r.t.length).map(r=>r.x)}}
 function smsOpen(){const b=B();if(typeof pcViewOnly==='function'&&pcViewOnly(b)){toast('다른 지점은 시간표만 볼 수 있어요');return}if(typeof isViewer==='function'&&isViewer()){toast(typeof RO_MSG!=='undefined'?RO_MSG:'열람 전용이에요');return}
   {const ga=b.versions.filter(v=>v.id!==b.current).slice(-1)[0]; /* 4.29.8 확인 문자는 보통 가안 → 기본은 가장 최근 가안 */SMS.vid=SMS.vid&&SMS.vid!==b.current&&b.versions.some(v=>v.id===SMS.vid)?SMS.vid:(ga?ga.id:b.current)}SMS.armC=0;smsLoad();$('modal').hidden=false;smsRender()}
-function smsRender(){const D=smsData();const {b,v}=D;const lg=D.ok.filter(x=>x.by>SMS_LIM).length;const OV=D.ok.filter(x=>x.by>SMS_XL).sort((a,z)=>z.by-a.by);const ex=OV[0]||D.ok[0]||D.L[0];const exc=ex?smsCut(ex.msg,SMS_XL):['',''];
+function smsRender(){const D=smsData();const {b,v}=D;const ML=!!SMS_ST[SMS.st].ml;const lg=D.ok.filter(x=>x.by>SMS_LIM).length;const OV=ML?[]:D.ok.filter(x=>x.by>SMS_XL).sort((a,z)=>z.by-a.by);const ex=OV[0]||D.ok[0]||D.L[0];const exc=ex?(ML?[ex.raw,'']:smsCut(ex.msg,SMS_XL)):['',''];
   $('modal').innerHTML=`<div class="dlg smsdlg" role="dialog" aria-modal="true" aria-labelledby="smsT" style="width:min(640px,100%)"><h2 id="smsT">확인 문자 파일</h2>
-   <div class="hint">${esc(b.name)} · 학생마다 자기 수업 시간이 들어간 문자 · 에듀OK 문자 <b>엑셀 업로드</b> 양식(번호 | 내용 · .xls)으로 저장해요</div>
+   <div class="hint">${esc(b.name)} · 학생마다 자기 수업 시간이 들어간 문자 · 에듀OK 문자 <b>엑셀 업로드</b>(번호 | 내용 · .xls) 또는 폰 <b>Y-문자</b> 앱(이름 | 전화번호 | 내용 · .xlsx)으로 저장해요</div>
    <div class="smsvi">미리보기는 <b>${esc(v.name)}</b> 기준이에요 · <b>저장을 누르면 어떤 시간표로 보낼지 골라요</b></div>
    <label class="qal">학년 <span class="hint">누르면 빼고 넣어요 · ${D.L.length}/${D.all.length}명</span>${D.gs.length>1?`<button class="trall" data-smsga="1">${(SMS.gx||new Set()).size?'모두 넣기':'모두 빼기'}</button>`:''}</label><div class="cprow smsg">${D.gs.map(g=>{const n=D.all.filter(x=>x.g===g).length;return `<button data-smsg="${esc(g)}" aria-pressed="${!(SMS.gx||new Set()).has(g)}">${esc(g)} <small>${n}</small></button>`}).join('')}</div>
+   <label class="qal">받는 사람 <span class="hint">학부모 번호는 학생 관리의 학부모 연락처 · Y-문자 이름 칸은 'OOO 어머님'처럼</span></label><div class="cprow smsto">${[['s','학생'],['p','학부모'],['pa','학부모 모두'],['sp','학생+학부모']].map(([k,l])=>`<button data-smsto="${k}" aria-pressed="${(SMS.to||'s')===k}">${l}</button>`).join('')}</div>
    <label class="qal">모양</label><div class="smsseg" role="group" aria-label="문자 모양">${Object.entries(SMS_ST).map(([k,o])=>`<button data-smsst="${k}" aria-pressed="${SMS.st===k}"><b>${o.l}</b><small>${o.d}</small></button>`).join('')}</div>
-   <label class="qal">문구 <span class="hint">눌러서 넣기 · 쉼표(,)·줄바꿈은 에듀OK에서 문자가 끊겨서 자동으로 바꿔요</span> ${['{이름}','{시간}','{학교}','{학년}','{지점}'].map(t=>`<button class="smstk" data-smstk="${t}">${t}</button>`).join('')}<button class="smstk rs" data-smsrs="1">처음 문구로</button></label>
-   <textarea id="smsTpl" rows="${SMS.st==='b'?3:2}" class="smsta">${esc(SMS.tpl)}</textarea>
-   ${ex?`<div class="smsex"><div class="smsexh"><span>미리보기 · ${esc(ex.n)}${OV.length?' <small>(가장 긴 학생)</small>':''}</span><em class="${ex.by>SMS_XL?'ov':ex.by>SMS_LIM?'lg':''}">${ex.by}/${SMS_XL}바이트 · ${ex.by>SMS_LIM?'장문':'단문'}</em></div><pre>${esc(exc[0])}${exc[1]?`<s class="smscut" title="에듀OK에서 잘려요">${esc(exc[1])}</s>`:''}</pre></div>`:''}
+   <label class="qal">문구 <span class="hint">눌러서 넣기 · 에듀OK 파일은 쉼표(,)·줄바꿈을 자동으로 바꿔요 · Y-문자 파일은 그대로</span> ${['{이름}','{시간}','{지금}','{날짜}','{학교}','{학년}','{지점}'].map(t=>`<button class="smstk" data-smstk="${t}">${t}</button>`).join('')}<button class="smstk rs" data-smsrs="1">처음 문구로</button></label>
+   <textarea id="smsTpl" rows="${SMS.st==='d'?9:SMS.st==='b'?3:2}" class="smsta">${esc(SMS.tpl)}</textarea>
+   ${ex?`<div class="smsex"><div class="smsexh"><span>미리보기 · ${esc(ex.n)}${OV.length?' <small>(가장 긴 학생)</small>':''}</span>${ML?'<em>Y-문자로 저장하면 이대로 · 에듀OK는 줄바꿈이 띄어쓰기로</em>':`<em class="${ex.by>SMS_XL?'ov':ex.by>SMS_LIM?'lg':''}">${ex.by}/${SMS_XL}바이트 · ${ex.by>SMS_LIM?'장문':'단문'}</em>`}</div><pre>${esc(exc[0])}${exc[1]?`<s class="smscut" title="에듀OK에서 잘려요">${esc(exc[1])}</s>`:''}</pre></div>`:''}
    ${OV.length?`<div class="smsov" role="alert"><b>${OV.length}명은 ${SMS_XL}바이트를 넘어 뒷부분이 잘려요</b> <small>에듀OK 엑셀 업로드는 한 줄 255바이트까지만 받아요(한글 2 · 영문·숫자·띄어쓰기 1) · 빨간 줄 그은 부분이 잘림 · 문구를 줄이거나 '짧게' 모양으로</small><div class="smsovl">${OV.map(x=>`<span>${esc(x.n)} <i>${x.by}</i></span>`).join('')}</div></div>`:''}
-   <div class="smsst"><span><b>${D.ok.length}</b>명 보냄 <small>(${lg?`단문 ${D.ok.length-lg} · 장문 ${lg}`:'모두 단문'})</small></span>${D.no.length?`<span class="no">연락처 없음 <b>${D.no.length}</b>명 <small>${esc(D.no.map(x=>x.n).join(', '))}</small></span>`:''}</div>
+   <div class="smsst"><span><b>${D.ok.length}</b>${(SMS.to||'s')==='s'?'명':'통'} 보냄 <small>(${lg?`단문 ${D.ok.length-lg} · 장문 ${lg}`:'모두 단문'})</small></span>${D.no.length?`<span class="no">${(SMS.to||'s')==='s'?'연락처':'보낼 번호'} 없음 <b>${D.no.length}</b>명 <small>${esc(D.no.map(x=>x.n).join(', '))}</small></span>`:''}</div>
    <div class="hint smswarn">파일에 학생 연락처가 들어가요 · 에듀OK에 올린 뒤에는 지워 주세요</div>
-   <div class="row" style="justify-content:flex-end;gap:6px"><button class="btn" data-act="closeModal">닫기</button><button class="btn pri" data-smsgo="1" ${D.ok.length?'':'disabled'}>엑셀(.xls) 저장…</button></div></div>`}
+   <div class="row" style="justify-content:flex-end;gap:6px"><button class="btn" data-act="closeModal">닫기</button><button class="btn" data-smsgo="y" ${D.ok.length?'':'disabled'} title="내 폰 Y-문자 앱에 넣는 엑셀 · 이름 | 전화번호 | 내용 · 줄바꿈·쉼표 그대로">Y-문자(.xlsx) 저장…</button><button class="btn pri" data-smsgo="1" ${D.ok.length?'':'disabled'}>에듀OK 엑셀(.xls) 저장…</button></div></div>`}
 /* 4.31.9 저장을 누르면 어떤 시간표로 보낼지 고르는 창(미리 골라 둔 칸으로 바로 저장하다 다른 시간표를 보낸 일 → 마지막에 꼭 고르게) */
 function smsPick(){const b=B();const keep=SMS.vid;const rows=b.versions.slice().reverse().map(x=>{SMS.vid=x.id;const D=smsData();const sc=typeof schedOf==='function'?schedOf(b,x.id):null;
     const tag=x.id===b.current?'<span class="smspt cur">지금 쓰는 시간표</span>':sc?`<span class="smspt sc">예정 · ${+sc.from.slice(5,7)}/${+sc.from.slice(8,10)}부터</span>`:'<span class="smspt">보관</span>';
-    const ov=D.ok.filter(y=>y.by>SMS_XL).length;return `<button class="smspk" data-smspk="${esc(x.id)}" ${D.ok.length?'':'disabled'}><span class="smspn"><b>${esc(x.name)}</b>${tag}</span><span class="smspi">반 ${(x.classes||[]).length} · <b>${D.ok.length}명</b>에게${ov?` · <em>${ov}명 뒷부분 잘림</em>`:''}</span></button>`}).join('');SMS.vid=keep;
-  $('modal').innerHTML=`<div class="dlg smsdlg" role="dialog" aria-modal="true" aria-labelledby="smsPT" style="width:min(560px,100%)"><h2 id="smsPT">어떤 시간표로 문자를 만들까요?</h2><div class="hint">누른 시간표의 수업 시간으로 바로 저장해요 · 확인 문자는 보통 가안(다음 시간표)을 보내요</div><div class="smspl">${rows}</div><div class="row" style="justify-content:flex-end"><button class="btn" data-smsback="1">돌아가기</button></div></div>`}
-function smsGo(){const D=smsData();if(!D.ok.length){toast('보낼 학생이 없어요');return}const sp='one'; /* 4.28.1 단문 포기(부원장님) — 나누기 고르기는 뺌(smsSplit은 남겨 둠) */
+    const ov=D.ok.filter(y=>y.by>SMS_XL).length;return `<button class="smspk" data-smspk="${esc(x.id)}" ${D.ok.length?'':'disabled'}><span class="smspn"><b>${esc(x.name)}</b>${tag}</span><span class="smspi">반 ${(x.classes||[]).length} · <b>${D.ok.length}명</b>에게${ov&&SMS.fmt!=='y'?` · <em>${ov}명 뒷부분 잘림</em>`:''}</span></button>`}).join('');SMS.vid=keep;
+  $('modal').innerHTML=`<div class="dlg smsdlg" role="dialog" aria-modal="true" aria-labelledby="smsPT" style="width:min(560px,100%)"><h2 id="smsPT">어떤 시간표로 문자를 만들까요?${SMS.fmt==='y'?' <span class="hint">Y-문자(.xlsx)</span>':' <span class="hint">에듀OK(.xls)</span>'}</h2><div class="hint">누른 시간표의 수업 시간으로 바로 저장해요 · 확인 문자는 보통 가안(다음 시간표)을 보내요</div><div class="smspl">${rows}</div><div class="row" style="justify-content:flex-end"><button class="btn" data-smsback="1">돌아가기</button></div></div>`}
+function smsGo(){const D=smsData();if(!D.ok.length){toast('보낼 학생이 없어요');return}
+  if(SMS.fmt==='y'){const gsel=D.gs.filter(g=>!(SMS.gx||new Set()).has(g));const nm=`${D.b.name}_Y문자_${D.v.name}${gsel.length<D.gs.length?'_'+gsel.join('·'):''}_${todayStr().slice(5).replace('-','')}`.replace(/[\\/:*?"<>|~]/g,'_');
+    const ph=p=>p.length===11?`${p.slice(0,3)}-${p.slice(3,7)}-${p.slice(7)}`:p.length===10?`${p.slice(0,3)}-${p.slice(3,6)}-${p.slice(6)}`:p;
+    const u8=ymXlsx([['이름','전화번호','내용'],...D.ok.map(x=>[x.rn||x.n,ph(x.ph),x.raw])]); /* 4.32.21 Y-문자 앱 양식(Y-문자_샘플.xlsx): 시트 '문자' · 이름 | 전화번호 | 내용 */
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u8],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=nm+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+    toast(`${D.ok.length}명 Y-문자 파일을 만들었어요 · 폰 Y-문자 앱에서 불러오세요`,5000);return}const sp='one'; /* 4.28.1 단문 포기(부원장님) — 나누기 고르기는 뺌(smsSplit은 남겨 둠) */
   const gsel=D.gs.filter(g=>!(SMS.gx||new Set()).has(g));const base=`${D.b.name}_확인문자${gsel.length<D.gs.length?'_'+gsel.join('·'):''}_${todayStr().slice(5).replace('-','')}`.replace(/[\\/:*?"<>|~]/g,'_');
   const dl=(rows,nm)=>{const u8=xlsMakeT([['번호','내용'],...rows]);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u8],{type:'application/vnd.ms-excel'}));a.download=nm+'.xls';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)};
   if(sp==='one'){dl(D.ok.map(x=>[x.ph,x.msg]),base);toast(`${D.ok.length}명 문자 파일을 만들었어요 · 에듀OK 문자 → 엑셀 업로드`,5000);return}
@@ -10828,21 +10966,34 @@ function smsGo(){const D=smsData();if(!D.ok.length){toast('보낼 학생이 없�
   if(sp==='rows'){const rows=[];P.forEach(x=>x.p.forEach(m=>rows.push([x.ph,m])));dl(rows,base);toast(`${D.ok.length}명 · 문자 ${rows.length}통(모두 단문) 파일을 만들었어요`,5000);return}
   for(let k=0;k<n;k++){const rows=P.filter(x=>x.p[k]).map(x=>[x.ph,x.p[k]]);setTimeout(()=>dl(rows,`${base}_${k+1}통째`),k*700)}
   toast(`파일 ${n}개를 만들었어요 · '1통째' 파일을 먼저 올리고, 몇 분 뒤 '2통째'를 올려 주세요`,7000)}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-act="smsOpen"],[data-smstk],[data-smsrs],[data-smsgo],[data-smsst],[data-smssp],[data-smsg],[data-smsga],[data-smspk],[data-smsback]');if(!t)return;e.stopPropagation();const d=t.dataset;
-  if(d.act==='smsOpen'){SMS.arm=0;smsOpen();return}if(d.smsgo){smsPick();return}if(d.smsback){smsRender();return}if(d.smspk){SMS.vid=d.smspk;smsGo();smsRender();return}SMS.arm=0;
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-act="smsOpen"],[data-smstk],[data-smsrs],[data-smsgo],[data-smsst],[data-smssp],[data-smsg],[data-smsga],[data-smspk],[data-smsback],[data-smsto]');if(!t)return;e.stopPropagation();const d=t.dataset;
+  if(d.act==='smsOpen'){SMS.arm=0;smsOpen();return}if(d.smsgo){SMS.fmt=d.smsgo==='y'?'y':'';smsPick();return}if(d.smsback){smsRender();return}if(d.smspk){SMS.vid=d.smspk;smsGo();smsRender();return}SMS.arm=0;
   if(d.smsg!==undefined){SMS.gx=SMS.gx||new Set();SMS.gx.has(d.smsg)?SMS.gx.delete(d.smsg):SMS.gx.add(d.smsg);setTimeout(smsRender,0);return}
   if(d.smsga){const D=smsData();SMS.gx=SMS.gx&&SMS.gx.size?new Set():new Set(D.gs);setTimeout(smsRender,0);return}
   if(d.smssp){SMS.sp=d.smssp;smsSave();setTimeout(smsRender,0);return}
-  if(d.smsst){SMS.st=d.smsst;SMS.tpl=SMS.tp[SMS.st]||SMS_ST[SMS.st].t;smsSave();setTimeout(smsRender,0);return}
+  if(d.smsto){SMS.to=d.smsto;smsSave();setTimeout(smsRender,0);return}if(d.smsst){SMS.st=d.smsst;SMS.tpl=SMS.tp[SMS.st]||SMS_ST[SMS.st].t;smsSave();setTimeout(smsRender,0);return}
   if(d.smsrs){delete SMS.tp[SMS.st];SMS.tpl=SMS_ST[SMS.st].t;smsSave();setTimeout(smsRender,0);return}
   if(d.smstk){const ta=$('smsTpl');if(!ta)return;const p=ta.selectionStart??ta.value.length;ta.value=ta.value.slice(0,p)+d.smstk+ta.value.slice(ta.selectionEnd??p);SMS.tpl=ta.value;SMS.tp[SMS.st]=SMS.tpl;smsSave();setTimeout(smsRender,0)}},true);
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.closest||!t.closest('.smsdlg'))return;SMS.arm=0;if(t.dataset&&t.dataset.smsv!==undefined){SMS.vid=t.value;SMS.armC=0;setTimeout(smsRender,0)}if(t.id==='smsTpl'){SMS.tpl=t.value||SMS_ST[SMS.st].t;if(t.value)SMS.tp[SMS.st]=t.value;else delete SMS.tp[SMS.st];smsSave();setTimeout(smsRender,0)}},true);
 try{document.head.insertAdjacentHTML('beforeend',`<style id="smscss">.smsta{width:100%;font:inherit;font-size:13px;line-height:1.5;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--panel);color:var(--fg);resize:vertical}
 .smstk{border:0;background:color-mix(in srgb,var(--info) 11%,transparent);color:var(--info);border-radius:6px;padding:1px 7px;margin-left:4px;font:inherit;font-size:11.5px;cursor:pointer;transition:background .15s}.smstk:hover{background:color-mix(in srgb,var(--info) 19%,transparent)}.smstk.rs{background:none;color:var(--muted)}
 .smsex{margin-top:10px;border:1px solid var(--line2);border-radius:12px;overflow:hidden}.smsexh{display:flex;justify-content:space-between;padding:6px 12px;font-size:11.5px;color:var(--muted);background:color-mix(in srgb,var(--line2) 40%,transparent)}.smsexh em{font-style:normal}.smsexh em.lg{color:#b7791f}
-.smsex pre{margin:0;padding:10px 12px;font:inherit;font-size:13px;line-height:1.55;white-space:pre-wrap;max-height:180px;overflow:auto}
-.smsseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.smsseg button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:10px;padding:7px 11px;font:inherit;cursor:pointer;text-align:left;transition:border-color .15s,background .15s}.smsseg button b{font-size:13px}.smsseg button small{font-size:11px;color:var(--muted)}.smsseg.sp button b{font-size:12.5px}.smsseg button[aria-pressed="true"]{border-color:color-mix(in srgb,var(--info) 55%,transparent);background:color-mix(in srgb,var(--info) 8%,var(--panel))}
+.smsex pre{margin:0;padding:10px 12px;font:inherit;font-size:13px;line-height:1.55;white-space:pre-wrap;max-height:260px;overflow:auto}
+.smsseg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.smsseg button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:10px;padding:7px 11px;font:inherit;cursor:pointer;text-align:left;transition:border-color .15s,background .15s}.smsseg button b{font-size:13px}.smsseg button small{font-size:11px;color:var(--muted)}.smsseg.sp button b{font-size:12.5px}.smsseg button[aria-pressed="true"]{border-color:color-mix(in srgb,var(--info) 55%,transparent);background:color-mix(in srgb,var(--info) 8%,var(--panel))}
 .smsst{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px}.smsst .no{color:#b45309}.smsst small{color:var(--muted)}.smswarn{margin-top:6px}.smsdlg .btn small{opacity:.75;margin-left:2px}</style>`)}catch(e){}
+
+/* 4.32.21 Y-문자 앱용 .xlsx — 샘플(Y-문자_샘플.xlsx)과 같은 꼴: 시트 '문자' · 공유 문자열(sharedStrings) · 내용 칸 줄바꿈 보이게(wrap) · 열 너비 16·17·70 */
+function ymXlsx(rows){const X=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'');
+  const SS=[],SI=new Map();const si=v=>{v=String(v);if(!SI.has(v)){SI.set(v,SS.length);SS.push(v)}return SI.get(v)};const C='ABC';
+  const sd=rows.map((r,ri)=>`<row r="${ri+1}">${r.map((v,ci)=>v===''||v==null?'':`<c r="${C[ci]}${ri+1}" t="s"${ri===0?' s="1"':ci===2?' s="2"':''}><v>${si(v)}</v></c>`).join('')}</row>`).join('');
+  const files=[['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+    ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="문자" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+    ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ['xl/styles.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><name val="맑은 고딕"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
+    ['xl/worksheets/sheet1.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="16" customWidth="1"/><col min="2" max="2" width="17" customWidth="1"/><col min="3" max="3" width="70" customWidth="1"/></cols><sheetData>${sd}</sheetData></worksheet>`]];
+  files.push(['xl/sharedStrings.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="${SS.length}" uniqueCount="${SS.length}">${SS.map(v=>`<si><t xml:space="preserve">${X(v)}</t></si>`).join('')}</sst>`]);
+  return zipStore(files)}
 
 /* 4.24.0 온라인 상담 신청 → 입학 문의 자동 등록
    신청 페이지(학부모 폰) → 지점 공개키로 잠금 → Cloudflare 수신함(암호문) → 이 PC가 몇 분마다 꺼내 풀어서 b.inq에 넣음(src '온라인 상담')
@@ -11089,6 +11240,8 @@ const HELP=[
   <li>'시험 기간' 상담은 학생마다 <b>자기 학교 시험</b> 기준으로 열려요(관리 기간 앞 14일·뒤 7일).</li></ul>`},
  {id:'teacher',t:'강사 관리 · 로그인 코드',b:`
   ${HF('teacher','강사 관리 — 휴무 요일·연락처·로그인 코드·주당 타임·오늘 수업')}
+  <li><b>학원 쉬는 날</b>(4.32.16): 강사 관리 위 <b>[학원 쉬는 날]</b>(또는 시간표 위 띠의 [쉬는 날 관리])에서 날짜·기간과 이름(성탄절·학원 방학 등)을 넣어요. <b>지점마다 따로</b>이고, 지점장·관리자 PC에서만 넣어요. 오늘이 쉬는 날이면 PC 시간표 위와 폰 [오늘]에 <b>'학원 쉬는 날'</b>이 뜨고(폰은 오늘 수업 목록을 숨김), 2주 안의 쉬는 날은 미리 보여요. 주간테스트는 저절로 밀리지 않아요 — 필요하면 [시험 → 한 주 밀기].</li>
+  ${HF('clbar','시간표 위 학원 쉬는 날 띠')}${HF('clsd','학원 쉬는 날 관리')}
   <ul><li>강사마다 휴무 요일·선생님 연락처·<b>로그인 코드</b>를 보기 모드에서도 바로 바꿔요. 이름·순서·추가·삭제는 수정 모드에서.</li>
   <li><b>강사용 로그인</b>: [만들기] → <b>[복사]</b>로 주소와 코드를 카톡 <b>1:1</b>로 보내 주세요. 로그인하면 그 선생님 이름이 있는 지점만 보이고 담당 학생 연락처가 바로 보여요. [바꾸기]로 새 코드를 만들면 예전 코드로 로그인한 기기는 다시 로그인해야 해요. 여러 지점에 등록된 선생님 코드는 전 지점이 같아야 해서 관리자 모드에서 바꿔요 — 단, <b>지점장은 자기 PC에서 자기 코드를 바꿀 수 있어요</b>(그 PC를 연결할 때 넣은 이름이 지점장 이름과 같을 때). 자기 지점은 바로 바뀌고, 다른 지점은 부원장님 PC가 켜져 있으면 2분 안에 같은 코드로 맞춰져요. 그 사이에도 새 코드로 로그인돼요. <b>행정 선생님 PC</b>도 [강사 관리] 아래 <b>내 로그인 코드</b> 칸에서 자기 코드만 바꿀 수 있어요(다른 지점은 맞춰지기 전까지 자기 지점만 보여요). 부원장님 PC는 창이 최소화돼 있어도 2분마다 받아서 맞춰요.</li>
   <li><b>행정 선생님</b>: 아래 행정 선생님 칸에서 이름을 넣고 [추가]하면 로그인 코드가 만들어져요. 행정 선생님 폰은 소속 지점 학생·연락처 전체, 다른 지점은 시간표만. 폰을 잃어버렸으면 <b>[기기 끊기]</b>(두 번).</li>
@@ -11171,6 +11324,12 @@ const HELP=[
   <li><b>선생님별 보기</b>: 위쪽 [모든 선생님]에서 선생님을 고르면 옆에 <b>[내 반 | 테스트 담당 | 둘 다]</b>가 떠요 — 내 반 = 그 선생님이 수업하는 반, 테스트 담당 = [테스트 담당]으로 정한 반(반 이름도 옆에 보여요). 점수 표·이번 주 · 통계 둘 다. 이번 주 · 통계의 묶음 카드 아래에는 <b>반끼리 비교</b>(같은 시험을 친 반마다 인원 · 평균(100점 환산) · 통과율 · 밀림 · 막대)가 떠요. 위쪽은 두 줄: 윗줄은 보기·거르기, 아랫줄은 설정([테스트 담당] [기준점수 일괄 변경] [시험 목록 · 고치기])과 오른쪽 끝 [+ 시험 추가].</li>
   <li><b>[테스트 담당]</b>: 자체시험 위쪽 단추 — 모든 반의 테스트 담당 선생님을 한 창에서 칩으로 골라요([반 관리]와 같은 설정). [기준점수 일괄 변경] 창에서도 <b>학년 기본 기준점수</b>로 같이 저장돼요(설정과 같은 값).</li>
   ${HF('tgdlg','선행 학생 — 자체시험 학년(반 친구들과 같게)')}
+  <li><b>한 주 밀기</b>(4.32.16): 정기시험 묶음을 고른 뒤 <b>[한 주 밀기]</b> → 주를 고르고 반 줄의 <b>[이 주 밀기]</b>. 그 반만 그 주가 쉬는 주로 세어져 '몇 회 밀림'에서 빠지고 뒤 회차가 한 주씩 밀려요. 반마다 진도가 다를 때 써요. 민 주는 칩의 ✕로 되돌려요. 학년 전체가 쉬는 주는 계획의 <b>휴무</b> 줄로 넣어요. 학원 쉬는 날을 넣어도 시험은 <b>저절로 밀리지 않아요</b>.</li>
+  ${HF('tpush','한 주 밀기 — 반마다 쉬는 주')}
+  <li><b>이 시험에서 빼기</b>(4.32.16): 잘못 들어간 학생은 이름 옆 <b>⋯</b> 창 아래에서 묶음마다 <b>[이 시험에서 빼기]</b>. 그 시험 표·밀림·평균에서 빠지고, 보이는 시험 어느 것의 대상도 아니면 <b>명단에서도 빠져요</b>(4.32.17 · 빗금 칸뿐인 줄은 안 보임 · 점수가 남은 학생은 그대로). 반·학년·점수는 그대로예요. 뺀 학생은 표 위에 이름 칩으로 보이고, 칩을 눌러 <b>[다시 넣기]</b>.</li>
+  ${HF('xo','이 시험에서 빼기')}
+  <li><b>학생 넣기·빼기</b>(4.32.19 · 4.32.20): 시험 표 위 설정 줄의 <b>[학생 넣기·빼기]</b>(창 위에서 묶음 고르기) 또는 학생 이름 옆 <b>⋯</b> 창의 <b>[같이 치기]</b> → 이름·학교로 찾아 <b>[같이 치기]</b>. 반·학년과 상관없이 그 학생도 이 묶음을 쳐요(밀림·평균에 들어감 · 자기 학년 탭에도 이 묶음이 보임). 대상인 학생은 같은 창에서 <b>[이 시험에서 빼기]</b>. 넣은 학생·뺀 학생은 아래 칩으로 모여 있고 ✕로 되돌려요.</li>
+  ${HF('xidlg','학생 넣기·빼기')}
   ${HF('tests','자체시험 — 점수 · 재시험 · 면제')}</ul>`},
  {id:'tasks',t:'업무',b:`
   ${HF('tasks','업무 — 모든 지점이 같이 쓰는 일 목록 · 담당별 합계')}
@@ -11209,6 +11368,7 @@ const HELP=[
   <li><b>로그인 문자 인증</b>(4.32.6): 에듀OK가 <b>로그인</b>에도 문자 인증을 넣었어요(2026-12-11). 로그인이 필요하면 에듀OK 로그인 창이 저절로 열리고, 저장해 둔 아이디·비밀번호는 채워져 있어요. 그 창에서 <b>[인증번호발송]</b> → 문자로 온 번호 입력 → <b>[인증 후 로그인]</b>을 누르면 이어서 명부를 받아요(5분 안에). 한 번 로그인해 두면 프로그램을 끌 때까지는 다시 안 물어요.</li>
   <li><b>문자 2차 인증</b>(4.32.3): 에듀OK가 엑셀을 받을 때 문자 인증을 요구하면(2026-12부터), <b>에듀OK 창이 저절로 열려요</b>. 그 창에서 <b>[인증번호 발송]</b> → 문자로 온 6자리 입력 → <b>[인증 후 다운로드]</b>를 누르면 파일을 받아 여기서 이어가요(5분 안에). 인증번호는 프로그램이 다루지 않고 직접 넣어요 — 등록된 휴대전화를 가진 사람이 있어야 받을 수 있어요.</li>
   <li><b>에듀OK가 응답하지 않을 때</b>(4.32.15): 에듀OK 창이 40초 넘게 하얗게 멈춰 있으면 기다리지 않고 <b>"에듀OK가 응답하지 않아요"</b>로 끝내요. 프로그램 창은 크롬과 같은 엔진이라 크롬에서도 안 열리면 사이트·인터넷 쪽 문제예요 — 엣지에서는 열리면 그쪽에서 엑셀을 받아 [불러오기]로 넣어도 돼요. 어디서 막혔는지(오류 코드·응답 없음)는 이 PC <code>data\eok_log.txt</code>에 그때그때 남아요.</li>
+  <li><b>처음 뜨는 안내 팝업</b>(4.32.26): 에듀OK 로그인 화면에 '휴대폰 2차 인증 시행' 같은 안내 팝업이 먼저 뜨면, 그 팝업이 화면을 덮어 인증번호 칸이 안 눌려요. 이제 프로그램이 아이디·비밀번호를 채운 뒤 <b>그 안내 팝업의 [확인]을 대신 눌러 닫아요</b>(직접 [확인]을 누른 것과 같아요 · 인증번호 발송·입력은 여전히 직접 해요). 그래도 칸이 안 눌리면 창을 10초쯤 그대로 두었다가 닫아 주세요 — 인증 칸 상태·보낸 요청·서버 응답이 <code>data\eok_log.txt</code>에 남아 원인을 찾을 수 있어요.</li>
   ${HF('eok','에듀OK에서 받기')}</ul>`},
  {id:'special',t:'방학 특강',b:`
   ${HF('special','특강 관리 — 요일·시작 시간·길이·기간·강사·학생')}
@@ -11221,6 +11381,7 @@ const HELP=[
   <li><b>제목</b>(4.19.2): 학년 보강처럼 명단이 너무 많으면 이름 없이 제목만 적어도 돼요(예: 고1 기말 대비) — 카드에 「보강 · 제목」으로 보여요. 선생님 폰 보강 등록에도 제목 칸이 있어요.</li>
   <li><b>연결할 수업</b>을 고르면 카드에 반 이름과 색이 붙고 [반 명단 채우기]로 학생을 한 번에 넣어요. <b>횟수</b>(예: 3회)를 고르면 그만큼만 보이고 끝나면 사라져요.</li>
   <li>시간표 위 <b>[메모 보기]</b>로 모든 메모를 보이기/가리기.</li>
+  <li><b>시간표마다 따로</b>(4.32.24): 예정·가안 시간표를 보면서 적은 메모(보강 등)는 <b>그 시간표에만</b> 보여요 — 지금 시간표와 폰 지금 화면엔 안 뜨고, 그 예정이 지금 시간표가 되는 날부터 보여요(폰 예정 미리 보기에도 보임). 지금 시간표에서 적은 메모와 예전 메모는 모든 시간표에 보여요.</li>
   <li><b>선생님 보강 등록</b>: 선생님이 폰의 <b>전체 → 내 시간표</b>에서 빈 칸을 눌러 보강을 등록하면 위쪽에 <b>선생님 보강 등록 ○건</b>이 떠요. [확인하기] → [승인]하면 빈 칸 메모로 들어가요. 지점장은 자기 지점 것을 승인해요. [승인]·[거절]은 누르는 즉시 목록에서 빠지고, 시간표에 넣고 올리는 일은 뒤에서 해요 — 그동안 위쪽 연동 표시에 <b>뱅글뱅글 '보강 반영 중'</b>이 떠요(실패하면 다시 목록에 넣고 알려 줘요). 여러 건이면 <b>[모두 승인]</b>으로 한 번에(지금 시간표에 없는 강사·교시는 빼고).</li>
   <li><b>보강 삭제 요청</b>: 선생님이 내 시간표에서 <b>보강이 적힌 자기 칸</b>을 누르면 '이 칸의 보강' 아래 <b>[삭제 요청]</b>이 있어요. 학생을 안 고르면 <b>보강 통째</b>, 몇 명을 고르면 <b>그 학생만 빼기</b>로 요청해요. 위쪽 띠에 <b>삭제 요청 ○건</b>이 같이 뜨고, 창에서 지금 명단과 <b>남는 명단</b>을 보고 [승인 · 지우기] 또는 [거절]. 승인 전까지 선생님 폰엔 그 보강에 '삭제 요청 중'이 붙고, 선생님이 [요청 취소]도 할 수 있어요. 승인되면 새 시간표 파일을 기다리지 않고 선생님 폰에서 바로 빠져요.</li>
   ${HF('m-nd','폰 — 보강 삭제 요청 (학생 골라 빼기)')}</ul>`},
@@ -11276,6 +11437,9 @@ const HELP=[
   <li><b>쉼표·줄바꿈 없음</b>(4.29.6): 에듀OK 엑셀 업로드는 문구 안의 쉼표(,)·줄바꿈에서 문자를 끊어 <b>다른 번호로 밀어 보내요</b>. 그래서 여러 요일은 가운뎃점(월 21:30 · 토 14:00), 같은 요일 여러 시간은 15:00·16:00으로 쓰고, 직접 고친 문구의 쉼표는 전각 쉼표(，)로, 줄바꿈은 띄어쓰기로 바꿔서 넣어요. 파일은 에듀OK 샘플 틀 그대로라 '사용예시문' 시트도 같이 들어 있어요.</li>
   <li><b>저장할 때 시간표 고르기</b>(4.31.9): 창 위에서 시간표를 미리 고르지 않아요. <b>[엑셀(.xls) 저장…]</b>을 누르면 <b>"어떤 시간표로 문자를 만들까요?"</b> 창이 떠요 — 시간표마다 <b>지금 쓰는 시간표</b>(주황)·<b>예정 ○/○부터</b>(초록)·보관 표시와 보낼 인원, 뒷부분이 잘리는 학생 수가 보여요. 누른 시간표로 바로 저장되고, [돌아가기]는 저장하지 않아요. 미리보기는 가장 최근 가안 기준이에요.${HF('smspick','저장을 누르면 어떤 시간표로 보낼지 골라요 (데모 자료)')}</li>
   <li><b>250바이트 넘으면 잘림</b>(4.29.7): 에듀OK 엑셀 업로드는 한 줄 <b>255바이트</b>(한글 2 · 영문·숫자·띄어쓰기 1)까지만 받고 뒤를 잘라요. 넘는 학생이 있으면 빨간 상자에 몇 명인지·누구인지, 미리보기엔 가장 긴 학생 문구와 <b>잘릴 부분(빨간 줄)</b>이 보여요. 시간표 고르는 창에도 잘리는 학생 수가 보여요. 문구를 줄이거나 '짧게' 모양을 쓰세요.</li>
+  <li><b>Y-문자 파일</b>(4.32.21): 같은 창의 <b>[Y-문자(.xlsx) 저장…]</b> → 시간표를 고르면 폰 <b>Y-문자</b> 앱에 넣는 엑셀(시트 '문자' · 이름 | 전화번호 | 내용)로 저장해요. 에듀OK 파일과 달리 문구의 <b>줄바꿈·쉼표가 그대로</b> 들어가고 글자 수 제한(255바이트)도 없어요. 파일을 카톡·폰 저장소·NAS로 폰에 옮겨 Y-문자에서 불러오세요. 학생 연락처가 들어 있으니 보낸 뒤에는 지워 주세요.</li>
+  <li><b>자세히 · Y-문자</b>(4.32.22): 모양에서 <b>자세히 · Y-문자</b>를 고르면 <b>지금 시간표</b>와 <b>바뀌는 시간표</b>를 <b>요일 순서로 한 줄에 하나씩</b>(예: · 화  18:30~20:00  고3 B · 이어진 교시는 14:00~17:00처럼 한 덩어리 · 이름이 같은 반은 합침) 넣은 여러 줄 문자가 돼요. 끝 시각은 다음 교시 시작(마지막 교시는 90분)으로 셈해요. 문구에 <b>{지금}</b>(지금 쓰는 시간표) · <b>{시간}</b>(저장할 때 고른 시간표) · <b>{날짜}</b>(고른 시간표가 시작하는 날, 예: 1월 1일)를 넣을 수 있어요. Y-문자 파일은 줄바꿈 그대로, 에듀OK 파일은 줄바꿈이 띄어쓰기로 바뀌어요.</li>
+  <li><b>받는 사람</b>(4.32.23): <b>학생 · 학부모(첫 번호) · 학부모 모두 · 학생+학부모</b> 중에서 골라요. 학부모 번호는 학생 관리의 학부모 연락처(명부에서 가져온 것)예요. Y-문자 파일의 이름 칸은 <b>'OOO 어머님'·'OOO 아버님'</b>처럼 들어가고, 문구의 {이름}은 학생 이름 그대로예요. 학부모 번호가 없는 학생은 '보낼 번호 없음'에 보여요.</li>
   ${HF('smsdlg','확인 문자 파일 (데모 자료)')}
   ${HF('smsov','250바이트 넘는 학생 — 잘릴 부분 표시 (데모 자료)')}
   ${HF('tcdlg','시간표 점검 창 — 왼쪽 기준, 오른쪽 점검 결과 (데모 자료)')}
@@ -11320,6 +11484,7 @@ const HELP=[
   <li>빈 칸의 <b>보강 카드</b>도 수업 카드처럼 이름·기간·반은 접혀 있고(겉엔 "보강 3명"만 — 칸이 넓어지지 않게), 누르면 펼쳐져요(<b>학생 이름 모두 보기</b>면 펼친 채). 펼친 뒤 밑줄 이름을 누르거나, <b>꾹 눌러</b> 크게 띄운 뒤 이름으로 옮겨 떼면 그 학생 카드(이 지점에 같은 이름이 한 명일 때).</li>
   <li><b>[설정]</b>: 맨 아래 이름 줄의 <b>[설정]</b>을 누르면 이 폰에만 저장되는 설정이 한곳에 모여 있어요 — <b>화면 색</b>(기본 · 연분홍: 기본은 휴대폰 다크 모드를 따라가고 연분홍은 늘 밝게) · <b>화면 크기</b> · <b>처음 열 탭</b> · 학생 이름 모두 보기 · 메모 보기 · [시험] 담당 학생만 · 정기 상담 지점 전체 · <b>접어 둔 칸 모두 펼치기</b> · <b>자료 새로 받기</b>(시간표가 이상할 때 · 로그인은 그대로) · 홈 화면에 추가 안내 · <b>로그아웃</b>.</li>
   ${HF('m-theme','폰 [설정] — 화면 색·크기·처음 탭·보기·정리·로그아웃')}
+  <li><b>눌림·움직임</b>(4.32.25): 단추·카드는 누르는 순간 살짝 작아져요(단추 0.97배 · 카드 0.98배). 창과 움직임은 처음이 빠르고 끝이 부드럽게, 한글은 단어 중간에서 줄이 바뀌지 않아요. 폰의 '애니메이션 제거'(움직임 줄이기)를 켜면 눌림·움직임이 꺼져요.</li>
   <li>카드를 <b>꾹 누르면</b> 그 수업이 크게 떠요. 누른 채 학생 이름 위로 옮겨 떼면 그 학생 카드.</li>
   <li><b>학생 카드</b>에 <b>자체시험 점수</b>(학원 시험 최근 6회 · 기준 아래는 빨갛게 · 지난 회 대비 ▲▼ · 재시험은 57 → 85)가 떠요. 선생님도 <b>같은 지점 학생 전체</b>(다른 지점은 안 보여요) — [시험] 탭과 같아요. 내신 성적은 폰으로 안 가요.</li>
   ${HF('m-ts','폰 학생 카드 — 자체시험 점수(같은 지점 전체)')}
