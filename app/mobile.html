@@ -773,13 +773,37 @@ s.gmiss{color:#b5481f;text-decoration-thickness:1.5px;text-decoration-color:colo
 .pkn span.hov small{color:inherit;opacity:.8}
 .pkc .pkhint{margin-top:10px;font-size:11.5px;color:var(--muted);text-align:center}
 .sh.stsh .grab{display:none}.sh.stsh .shp{padding-top:18px}.sh.stsh .sinfo{border:0;box-shadow:none;padding:4px 2px 0;animation:none}
-html.desk,html.desk body{background:transparent}
-html.desk body::before{content:'';position:fixed;left:0;right:0;bottom:0;top:var(--hdh,0px);background:var(--bg);z-index:-1;pointer-events:none}
-html.desk .hd{padding-top:8px;-webkit-app-region:drag;transition:background-color .3s var(--eo)} /* 3.78.2: 따로 있던 34px 제목띠를 머리줄에 합침 */
+/* 4.32.27 강사용 PC 창: 유리(아크릴) 대신 연회색 한 판 — 머리와 바탕이 같은 색, 탭은 알약 묶음, 넓은 창은 머리 한 줄(56px) */
+html.desk,html.desk body{background:var(--bg)}
+html.desk .hd,html.desk.glass .hd,html.desk.glass.scr .hd{background:var(--bg);color:var(--fg);padding-top:8px;-webkit-app-region:drag;transition:box-shadow .2s var(--eo)}
+html.desk.scr .hd{box-shadow:0 1px 0 var(--line)}
 html.desk .hd-r{padding-right:142px;min-height:36px} /* 프로그램이 넣는 창 버튼(최소화·최대화·닫기 46px×3) 자리 */
 html.desk .hd button,html.desk .hd select,html.desk .hd input,html.desk .hd a,html.desk .hd label,html.desk .hd [role=group]{-webkit-app-region:no-drag}
-html.desk.glass .hd{background:rgba(23,36,63,.70)}html.desk.glass.scr .hd{background:var(--navy)}
-@media (prefers-color-scheme:dark){html.desk.glass .hd{background:rgba(14,20,32,.62)}html.desk.glass.scr .hd{background:var(--navy)}}
+html.desk .hd-r b{color:var(--navy)}
+@media (prefers-color-scheme:dark){html.desk .hd-r b{color:var(--fg)}}
+html.desk .hd .srb,html.desk .hd #zm,html.desk .hd #brb,html.desk .hd #br,html.desk .hd .hdx{background:var(--panel);color:var(--fg);border:1px solid var(--line);box-shadow:none;border-radius:10px}
+html.desk .hd #zm button,html.desk .hd #zmPct,html.desk .hd #zm span{color:var(--fg)}
+html.desk .hd #zmFit{background:transparent;color:var(--fg)}html.desk .hd #zmFit *{color:inherit}html.desk .hd #zmFit[aria-pressed="true"]{background:var(--chip);color:var(--acc)}
+html.desk .hd .srb svg *,html.desk .hd #brb svg *{stroke:currentColor}html.desk .hd #brn{color:var(--fg)}
+html.desk .hd .meta{color:var(--muted)}
+html.desk .tabs{display:inline-flex;gap:4px;background:color-mix(in srgb,var(--line) 70%,var(--bg));border-radius:12px;padding:4px;margin:6px 0 10px;width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none}
+html.desk .tabs button{flex:none;min-height:30px;padding:0 14px;border-radius:8px;border-bottom:0;color:var(--muted);font-size:14px;transition:background-color .16s var(--eo),color .16s var(--eo),transform .16s var(--eo)}
+html.desk .tabs button:active{transform:scale(.97)}
+html.desk .tabs button[aria-selected="true"]{background:var(--panel);color:var(--fg);box-shadow:0 1px 2px rgba(20,30,50,.10)}
+html.desk .tind{display:none!important}
+#ymtWin button{color:var(--muted)!important;border:0!important;background:transparent!important}#ymtWin button:hover{background:color-mix(in srgb,var(--fg) 8%,transparent)!important}#ymtWin button:active{background:color-mix(in srgb,var(--fg) 14%,transparent)!important}
+#ymtWin button.x:hover{background:#C42B33!important;color:#fff!important}
+@media (min-width:1100px){
+ html.desk .hd{display:flex;align-items:center;gap:12px;padding:0 154px 0 16px;height:56px;box-sizing:border-box}
+ html.desk .hd-r{display:contents}
+ html.desk .hd-r img{order:1}html.desk .hd-r b{order:2;margin-right:12px}
+ html.desk .tabs{order:3;margin:0}
+ html.desk .hd .meta{order:4;margin:0 0 0 auto;padding:0;font-size:11.5px;white-space:nowrap;flex:none;display:flex;align-items:center;gap:6px}html.desk .hd .meta *{white-space:nowrap}
+ html.desk .hd .srb{order:5}html.desk .hd #zm{order:6}html.desk .hd #br,html.desk .hd #brb,html.desk .hd .hdx{order:7}
+ html.desk .hd .srb,html.desk .hd #zm,html.desk .hd #brb,html.desk .hd #br{height:36px;box-sizing:border-box}
+ html.desk .hd #zm button span{display:none}
+ #ymtWin{height:56px!important}#ymtWin button{height:56px!important}
+}
 .cnun{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}
 .cnun>div{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:9px 10px 9px 14px;font-size:14px;animation:tinR .25s var(--eo)}
 .cnun span{flex:1;display:flex;flex-direction:column}.cnun small{color:var(--muted);font-size:12px}
@@ -1777,7 +1801,7 @@ function stBody(){const b=D&&B();const {a}=thGet();const me=ME();const mt=me&&b&
    ${!wide&&!standalone()?`<div class="str"><span>홈 화면에 추가 안내<small>앱처럼 바로 여는 방법</small></span><button class="stb" data-st="inst">다시 보기</button></div>`:''}</div>
   <div class="stg"><h4>계정</h4>
    <div class="str"><span>${D&&D.v2?esc(D.myName||(mt&&mt.name)||''):mt?esc(mt.name):'이름 없음'}<small>${D&&D.v2?(isOwn()?'관리자':isAdm()?'행정 선생님':'선생님')+' 코드로 로그인':'이 폰에서 고른 이름'}</small></span>${D&&!D.v2?`<button class="stb" data-st="reme">${mt?'바꾸기':'정하기'}</button>`:''}<button class="stb out" data-st="logout">로그아웃</button></div></div>
-  <div class="stv">Y-MATH 시간표 · v4.32.26</div>`;return h}
+  <div class="stv">Y-MATH 시간표 · v4.32.28</div>`;return h}
 function stOpen(){shOpen(`<div id="stb">${stBody()}</div><div class="sbtn"><button data-act="shClose" class="pri">닫기</button></div>`,{cls:'stsh'})}
 const thOpen=stOpen;
 function stRe(){const w=$('stb');if(w)w.innerHTML=stBody()}
@@ -1853,7 +1877,7 @@ function cheerLine(b){const {ctx,pools,myT,adm}=cheerCtx(b);const list=[];pools.
   const seed=`${tdStr()}|${ctx}|${b.id}|${myT||(adm?D.myName:'')}`;let h=2166136261;for(let i=0;i<seed.length;i++){h^=seed.charCodeAt(i);h=Math.imul(h,16777619)}
   const line=list[(h>>>0)%list.length];const nm=myT?T(b,myT):adm?(D.myName||''):'';return nm&&!/선생님/.test(line)?`${esc(nm)} 선생님, ${esc(line)}`:esc(line)}
 const footBody=b=>{const me=ME();const mt=me&&b&&me.br===b.id&&TT(b,me.t);
-  return `<div class="foot">${b&&!b._nx?`<div class="cheer">${cheerLine(b)}</div>`:''}${isOwn()?`${esc(D.myName||'')} <small class="admt own">관리자</small> · `:isAdm()?`${esc(D.myName||'')} <small class="admt">행정</small> · `:D&&D.v2?`내 이름: ${esc(D.myName||(mt&&mt.name)||'')} · `:mt?`내 이름: ${esc(mt.name)} <button class="lnk" data-act="reMe">바꾸기</button> · `:'<button class="lnk" data-act="reMe">내 이름 정하기</button> · '}<button class="lnk" data-act="stOpen">설정</button><div class="vv">Y-MATH 시간표 · v4.32.26</div></div>`};
+  return `<div class="foot">${b&&!b._nx?`<div class="cheer">${cheerLine(b)}</div>`:''}${isOwn()?`${esc(D.myName||'')} <small class="admt own">관리자</small> · `:isAdm()?`${esc(D.myName||'')} <small class="admt">행정</small> · `:D&&D.v2?`내 이름: ${esc(D.myName||(mt&&mt.name)||'')} · `:mt?`내 이름: ${esc(mt.name)} <button class="lnk" data-act="reMe">바꾸기</button> · `:'<button class="lnk" data-act="reMe">내 이름 정하기</button> · '}<button class="lnk" data-act="stOpen">설정</button><div class="vv">Y-MATH 시간표 · v4.32.28</div></div>`};
 const foot=nd=>{const b=D&&B();if(nd)return '<div class="gpad" aria-hidden="true"></div>';return `${!b?'':dockHTML(b,false)}${footBody(b)}`};
 document.addEventListener('click',async e=>{if(DESK){const tl=e.target.closest&&e.target.closest('a.tel');if(tl){e.preventDefault();const n=tl.querySelector('b');const v=n?n.textContent:'';try{await navigator.clipboard.writeText(v)}catch(err){}fzToast('번호를 복사했어요 · '+v,1800);return}}if(memoClick(e))return;if(amClick(e))return;if(rqClick(e))return;const th=e.target.closest&&e.target.closest('th[data-dcol],th[data-tcol]');if(th&&pzV()&&pzV().contains(th)){pzZoomTh(th);return}const gc=e.target.closest('.gc');if(gc&&!ST.nm){gc.classList.toggle('op');if(pzV())setTimeout(()=>{pzMeasure();pzDock();pzApply()},340);return}
   const t=e.target.closest('button');if(!t)return;
@@ -2570,7 +2594,7 @@ document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D)load()});
 /* 새 버전(화면 파일) 불러오기 — 관리자 폰 [PC·업데이트]의 버튼으로만 (선생님 폰은 예전처럼 저절로): 올라가 있는 화면이 더 새 버전이면 바로 다시 열기, 창이 열려 있으면 아래 [지금 바꾸기] 띠
    주소 뒤에 ?v=버전을 붙여 다시 열어서 폰·GitHub에 남은 옛 화면을 건너뜀 */
-const MVER='4.32.26';const VC={last:0,nv:''};
+const MVER='4.32.28';const VC={last:0,nv:''};
 const vGt=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
 function verGo(v){try{sessionStorage.setItem('m_vgo',v)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(v)+'&t='+Date.now())}
 async function verChk(manual,resume){if(!manual&&Date.now()-VC.last<5*60000)return;VC.last=Date.now();if(manual)fzToast('새 버전 확인 중…',1200);
