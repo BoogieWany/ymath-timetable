@@ -523,6 +523,22 @@ body.wide .shp>h3{padding-right:34px}body.wide .sh .sbtn.solo{display:none}
 .ann .annk{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.3px;color:#a86a0a;background:rgba(224,163,58,.14);border-radius:999px;padding:2px 8px;margin-bottom:6px}
 .ann p{margin:0;white-space:pre-wrap;line-height:1.5;font-size:calc(14px*var(--mz,1));color:var(--fg)}
 .ann small{display:block;margin-top:6px;font-size:11.5px;color:var(--muted)}
+/* 4.32.29 공지: 맨 위 카드 · 접힌 한 줄 · 열면 뜨는 창 · 오늘 탭 빨간 점 */
+.annw{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+.annt{padding:14px 16px 12px 18px;border-color:color-mix(in srgb,#e0a33a 35%,var(--line))}.annt p{font-size:calc(15px*var(--mz,1));line-height:1.6}
+.annd{font-size:11.5px;color:var(--muted);margin-left:6px}
+.annf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}.annf small{margin:0}
+.annok{flex:none;min-height:36px;padding:0 14px;border:0;border-radius:10px;background:var(--acc);color:var(--panel);font-weight:700;font-size:13px;transition:transform .16s var(--eo)}.annok:active{transform:scale(.97)}
+.annmini{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--muted);font-size:13px;text-align:left;transition:transform .16s var(--eo)}.annmini:active{transform:scale(.98)}
+.annmini .annk{margin:0;flex:none}.annmini .t{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--fg)}.annmini em{flex:none;font-style:normal;font-size:12px}
+.annpop{max-height:60vh;overflow:auto;margin:4px 0 16px}.annpi p{margin:8px 0 4px;white-space:pre-wrap;font-size:16px;line-height:1.6;color:var(--fg)}.annpi small{display:block;font-size:12px;color:var(--muted)}
+.annpi+.annpi{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.annpi .annk{display:inline-block;font-size:11px;font-weight:700;color:#a86a0a;background:rgba(224,163,58,.14);border-radius:999px;padding:2px 8px}
+@media (prefers-color-scheme:dark){.annpi .annk{color:#f0c06a;background:rgba(224,163,58,.16)}}
+.annbt button{flex:1}.sh.annsh .sbtn.solo{display:flex}
+/* 4.32.31 Y-Work 좁은 창(오늘만) */
+html.ywt .hd,html.ywt #dock,html.ywt .foot,html.ywt #instBar{display:none!important}html.ywt body{background:var(--bg)}html.ywt #main{padding-top:12px}html.ywt .today-hd small{font-size:13px;color:var(--muted);font-weight:500;margin-left:6px}
+.tbd{display:inline-block;width:6px;height:6px;border-radius:50%;background:#E5484D;margin-left:4px;vertical-align:8px}
 @media (prefers-color-scheme:dark){.ann .annk{color:#f0c06a;background:rgba(224,163,58,.16)}}
 .memo{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 12px 8px 14px;box-shadow:0 1px 2px rgba(20,30,60,.04)}
 .memoh{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
@@ -1047,6 +1063,8 @@ thApply();try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change
 <script>
 /* 데이터 주소: PC 프로그램에서는 같은 주소의 view.json. 나중에 인터넷 서버로 옮겨도 이 파일과 view.json만 있으면 됨 */
 const SRC='view.json';
+/* 4.32.31 Y-Work 안에서 창을 줄였을 때(데스크탑 모드보다 좁을 때) — 시간표 화면이 이 페이지를 mobile.html?yw=today 로 띄움. 자료는 Y-Work 서버(부모 창의 다리 api.phoneView)에서 · 오늘 시간표만(공지 · 오늘 오는 학생 · 내 업무 띠 · 내 오늘 수업) */
+const YWT=/[?&]yw=today\b/.test(location.search);if(YWT)document.documentElement.classList.add('ywt');
 /* 글꼴이 준비될 때까지(최대 0.9초) 화면을 가렸다가 살며시 — 기본 글꼴로 떴다 바뀌는 번쩍임이 없게 */
 document.documentElement.classList.add('fx');
 (async()=>{try{await Promise.race([Promise.all(['400 1em "IBM Plex Sans KR"','600 1em "IBM Plex Sans KR"','700 1em "IBM Plex Sans KR"','500 1em "IBM Plex Mono"'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,900))])}catch(e){}document.documentElement.classList.remove('fx')})();
@@ -1085,7 +1103,15 @@ async function dec2(j,dk){const id=u8b64((await lgH(dk,'ymath-id')).slice(0,12))
 const isAdm=()=>!!(D&&D.v2&&D.role==='admin'); // 행정 선생님: 내 수업 없음 · 전 지점 · 학생 전체 연락처
 /* 예전 방식(공용 번호)으로 저장된 것은 처음 한 번 지움 */
 function legacyWipe(){if(!ls.get('m_pin','')&&!ls.get('m_key',''))return;['m_pin','m_key','m_me','m_noMe','m_cache'].forEach(k=>ls.set(k,''));try{Object.keys(localStorage).filter(k=>k.startsWith('m_ck_')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
+async function ywLoad(){try{const A=window.parent&&window.parent!==window&&window.parent.api;const j=A&&A.phoneView?await A.phoneView():null;
+    if(!j||!Array.isArray(j.branches)){if(!D){ST.mh='';$('main').innerHTML='<div class="off"><b>오늘 시간표를 받지 못했어요</b>창을 넓히면 전체 시간표가 보여요.<br><br><button class="btn" onclick="load()">다시 받기</button></div>'}return}
+    if(!j.v2)j.v2=1;
+    if(!Array.isArray(j.me)){const inf=(A.ywInfo&&A.ywInfo())||{};const nm=String(inf.name||'').replace(/\s+/g,'');const me=[]; /* 서버가 me를 안 주면 Y-Work 이름과 시간표 선생님 이름이 똑같을 때만 */
+      if(nm)j.branches.forEach(b=>(b.teachers||[]).forEach(t=>{if(String(t.name||'').replace(/\s+/g,'')===nm)me.push({br:b.id,t:t.id})}));j.me=me}
+    const first=!D;D=j;lastOk=Date.now();if(first)initBr();ST.tab='today';ST.mh='';render();if(first)fadeIn()}
+  catch(e){if(!D){ST.mh='';$('main').innerHTML='<div class="off"><b>오늘 시간표를 받지 못했어요</b><br><button class="btn" onclick="load()">다시 받기</button></div>'}}}
 async function load(pin){
+  if(YWT)return ywLoad();
   const p=pin??ls.get('m_pin','');
   try{const r=await fetch(SRC+'?t='+Date.now(),{headers:{'x-pin':p},cache:'no-store'});
     if(r.status===401){showPin(pin!==undefined?'번호가 맞지 않아요':'');return}
@@ -1111,7 +1137,7 @@ async function load(pin){
   catch(e){if(!D){const c=ls.get('m_cache','');const lk=LK();if(c&&(p||lk)){try{let j=JSON.parse(c);if(j.enc===2)j=await dec2(j,b64(lk.k));else if(j.enc)j=await dec(j,p);D=j;initBr();render();fadeIn();meta(true);return}catch(err){}}
       ST.mh='';$('main').innerHTML='<div class="off"><b>시간표를 받지 못했어요</b>인터넷 연결을 확인해 주세요. 학원 PC 주소로 연 경우에는 PC 프로그램이 켜져 있고 폰이 학원 와이파이에 있어야 해요.<br><br><button class="btn" onclick="load()">다시 연결</button></div>'}else meta(true)}}
 /* 열자마자: 이 폰에 저장해 둔 시간표를 먼저 그리고(키도 저장해 둬서 바로 풀림), 새 것은 뒤에서 조용히 받아 바뀐 것만 */
-async function boot(){legacyWipe();const p=ls.get('m_pin',''),c=ls.get('m_cache',''),lk=LK();
+async function boot(){if(YWT)return ywLoad();legacyWipe();const p=ls.get('m_pin',''),c=ls.get('m_cache',''),lk=LK();
   if(c){try{let j=JSON.parse(c),ct=null;if(j.enc===2){if(!lk||!(window.crypto&&crypto.subtle))throw 0;ct=j.h;j=await dec2(j,b64(lk.k))}else if(j.enc){if(!p||!(window.crypto&&crypto.subtle))throw 0;ct=j.ct;j=await dec(j,p)}
     if(j&&j.branches){D=j;lastCt=ct;initBr();render();fadeIn()}}catch(e){}}
   return load()}
@@ -1179,11 +1205,11 @@ const TABS=()=>viewOnlyB(B0())?[['grid',wide?'전체 시간표':'전체']]:(wide
 function render(){if(!D)return;document.body.classList.remove('nolog');document.body.dataset.vt=ST.tab;pvApply();nextApply();const b=B();ST.br=b.id;
   if(!TABS().some(x=>x[0]===ST.tab))ST.tab=TABS()[0][0];
   $('br').innerHTML=D.branches.map(x=>`<option value="${x.id}" ${x.id===b.id?'selected':''}>${esc(x.name)}</option>`).join('');$('brn').textContent=b.name;$('brb').classList.toggle('one',D.branches.length<2);
-  $('tabs').innerHTML=TABS().map(([k,l],i)=>`<button role="tab" data-tab="${k}" aria-selected="${k===ST.tab}"${wide&&i<9?` title="Ctrl + ${i+1}"`:''}>${l}${k==='cn'?cnBadge(b):k==='adm'&&typeof iqNwN==='function'&&iqNwN(b)?`<i class="tbn">${iqNwN(b)}</i>`:''}</button>`).join('')+'<i class="tind" id="tind"></i>';$('tabs').classList.toggle('many',!wide&&TABS().length>6);tabInd(true);
+  $('tabs').innerHTML=TABS().map(([k,l],i)=>`<button role="tab" data-tab="${k}" aria-selected="${k===ST.tab}"${wide&&i<9?` title="Ctrl + ${i+1}"`:''}>${l}${k==='today'&&annNew(b).length?'<i class="tbd" aria-label="새 공지"></i>':''}${k==='cn'?cnBadge(b):k==='adm'&&typeof iqNwN==='function'&&iqNwN(b)?`<i class="tbn">${iqNwN(b)}</i>`:''}</button>`).join('')+'<i class="tind" id="tind"></i>';$('tabs').classList.toggle('many',!wide&&TABS().length>6);tabInd(true);
   meta(false);sizeHd();{const sb=document.querySelector('.srb');if(sb)sb.title=wide?'찾기 (Ctrl + F · Ctrl + K)':'찾기'}
   const v={today:vToday,stu:vStu,grid:vGrid,adm:vAdm,sch:vSch,tk:vTk,ex:vEx,cn:vCn}[ST.tab]||vToday;if(ST.tab==='adm')adPoll();
-  $('main').classList.toggle('zm',ST.tab!=='grid'||ST.gl==='l');const mh=pvBar()+(ST.tab==='adm'?'':nxBar())+v(b);if(mh!==ST.mh||!$('main').firstChild){ST.mh=mh;$('main').innerHTML=mh}zmBar();
-  if(ST.tab==='stu'){const i=$('q');if(i){i.value=ST.q;}ctFill()}liveTick();glowApply()}
+  $('main').classList.toggle('zm',ST.tab!=='grid'||ST.gl==='l');const mh=(ST.tab==='today'||ST.tab==='grid'?annTop(b):'')+pvBar()+(ST.tab==='adm'?'':nxBar())+v(b);if(mh!==ST.mh||!$('main').firstChild){ST.mh=mh;$('main').innerHTML=mh}zmBar();
+  if(ST.tab==='stu'){const i=$('q');if(i){i.value=ST.q;}ctFill()}liveTick();glowApply();annPopSoon(b)}
 /* 1분마다: 오늘 화면은 교시가 바뀌었을 때만 다시 그리고(같으면 그대로), 분 단위 글자·남은 시간 선·지금 시각 선만 조용히 */
 function tick(){if(ST.tab==='today'&&!document.querySelector('#main input:focus'))render();else liveTick()}
 const C=(b,id)=>b.classes.find(c=>c.id===id);
@@ -1403,6 +1429,12 @@ const clsdTxt=x=>{const w=d=>'일월화수목금토'[new Date(d+'T00:00:00').get
 function clsdHTML(b){const td=tdStr();const now=clsdOn(b,td);const soon=clsdL(b).filter(x=>x!==now&&(x.e||x.s)>=td&&x.s<=plusD(td,14));if(!now&&!soon.length)return '';
   return (now?`<div class="clsdm now"><b>오늘은 학원 쉬는 날이에요</b><span>${esc(now.n||'쉬는 날')} · ${clsdTxt(now)}</span></div>`:'')+(soon.length?`<div class="clsdm"><b>다가오는 쉬는 날</b>${soon.map(x=>`<span>${clsdTxt(x)} ${esc(x.n||'쉬는 날')}</span>`).join('')}</div>`:'')}
 function vToday(b){const d=todayD();const dt=new Date();const me=ME();const myT=me&&me.br===b.id&&TT(b,me.t)?me.t:null;const shut=!!clsdOn(b,tdStr());
+  if(YWT){let h=`<div class="today-hd">${dt.getMonth()+1}월 ${dt.getDate()}일 ${d}요일 <small>${esc(b.name)}</small></div>`+clsdHTML(b)+tdyHTML(b); /* 4.32.31 Y-Work 좁은 창: 오늘 오는 학생 · 내 업무 띠 · 내 오늘 수업만 (공지는 맨 위 카드) */
+    {const tk=tkMine(b);if(tk.length)h+=`<button class="cnban tkban" data-act="tkOpen"><span>내 업무 · <b>${tk.length}개</b> 남았어요${tk.some(t=>t.d&&t.d<=plusD(tdStr(),3))?' <i>기한 임박</i>':''}</span><em>›</em></button>`}
+    if(myT&&!shut){const mine=todayItems(b,d).filter(x=>x.t===myT);const mk=marks(mine);h+=`<div class="sec">${esc(T(b,myT))} 선생님 오늘 수업 <small>${mine.length?mine.length+'개':''}</small></div>`;
+      h+=mine.length?`<div class="list mine">${mine.map((x,i)=>x.sp?spCard(b,x.sp,`${spTime(x.sp)}${spD(x.sp)}`,mk[i],x):card(b,x.o,`${esc(pshort(per(b,d,x.o.p).name))}`,false,mk[i],Object.assign({mine:1},x))).join('')}</div>`:`<div class="empty">오늘은 수업이 없어요</div>`}
+    else if(!myT)h+=`<div class="empty">Y-Work 이름과 같은 선생님을 시간표에서 찾지 못했어요 · 창을 넓히면 전체 시간표가 보여요</div>`;
+    return `<div>${h}</div>`}
   let h=instHTML()+meHTML(b)+`<div class="today-hd">${dt.getMonth()+1}월 ${dt.getDate()}일 ${d}요일</div>`+clsdHTML(b)+(wide?'':tdyHTML(b))+exTmrHTML(b);
   h+=cnUndoHTML(b);{const tk=tkMine(b);if(tk.length)h+=`<button class="cnban tkban" data-act="tkOpen"><span>내 업무 · <b>${tk.length}개</b> 남았어요${tk.some(t=>t.d&&t.d<=plusD(tdStr(),3))?' <i>기한 임박</i>':''}</span><em>›</em></button>`}
   if(tkAllOn()){const A=D.tka.filter(t=>!t.x);const late=A.filter(t=>t.d&&t.d<tdStr()).length;h+=`<button class="cnban tkban tka" data-act="tkAll"><span>전체 업무 · 진행 중 <b>${A.length}개</b>${late?` <i>기한 지남 ${late}</i>`:''}</span><em>›</em></button>`}{const cs=cnState(b);if(cs&&cs.P.length)h+=`<button class="cnban" data-act="goCn"><span>${admLike()||!cs.wins.length?'지정 상담':'정기 상담'} · <b>${cs.P.length}명</b> 남았어요${cs.P.some(x=>x.asg.length)?' <i>지정 있음</i>':''}</span><em>›</em></button>`}
@@ -1801,7 +1833,7 @@ function stBody(){const b=D&&B();const {a}=thGet();const me=ME();const mt=me&&b&
    ${!wide&&!standalone()?`<div class="str"><span>홈 화면에 추가 안내<small>앱처럼 바로 여는 방법</small></span><button class="stb" data-st="inst">다시 보기</button></div>`:''}</div>
   <div class="stg"><h4>계정</h4>
    <div class="str"><span>${D&&D.v2?esc(D.myName||(mt&&mt.name)||''):mt?esc(mt.name):'이름 없음'}<small>${D&&D.v2?(isOwn()?'관리자':isAdm()?'행정 선생님':'선생님')+' 코드로 로그인':'이 폰에서 고른 이름'}</small></span>${D&&!D.v2?`<button class="stb" data-st="reme">${mt?'바꾸기':'정하기'}</button>`:''}<button class="stb out" data-st="logout">로그아웃</button></div></div>
-  <div class="stv">Y-MATH 시간표 · v4.32.28</div>`;return h}
+  <div class="stv">Y-MATH 시간표 · v4.32.33</div>`;return h}
 function stOpen(){shOpen(`<div id="stb">${stBody()}</div><div class="sbtn"><button data-act="shClose" class="pri">닫기</button></div>`,{cls:'stsh'})}
 const thOpen=stOpen;
 function stRe(){const w=$('stb');if(w)w.innerHTML=stBody()}
@@ -1877,7 +1909,7 @@ function cheerLine(b){const {ctx,pools,myT,adm}=cheerCtx(b);const list=[];pools.
   const seed=`${tdStr()}|${ctx}|${b.id}|${myT||(adm?D.myName:'')}`;let h=2166136261;for(let i=0;i<seed.length;i++){h^=seed.charCodeAt(i);h=Math.imul(h,16777619)}
   const line=list[(h>>>0)%list.length];const nm=myT?T(b,myT):adm?(D.myName||''):'';return nm&&!/선생님/.test(line)?`${esc(nm)} 선생님, ${esc(line)}`:esc(line)}
 const footBody=b=>{const me=ME();const mt=me&&b&&me.br===b.id&&TT(b,me.t);
-  return `<div class="foot">${b&&!b._nx?`<div class="cheer">${cheerLine(b)}</div>`:''}${isOwn()?`${esc(D.myName||'')} <small class="admt own">관리자</small> · `:isAdm()?`${esc(D.myName||'')} <small class="admt">행정</small> · `:D&&D.v2?`내 이름: ${esc(D.myName||(mt&&mt.name)||'')} · `:mt?`내 이름: ${esc(mt.name)} <button class="lnk" data-act="reMe">바꾸기</button> · `:'<button class="lnk" data-act="reMe">내 이름 정하기</button> · '}<button class="lnk" data-act="stOpen">설정</button><div class="vv">Y-MATH 시간표 · v4.32.28</div></div>`};
+  return `<div class="foot">${b&&!b._nx?`<div class="cheer">${cheerLine(b)}</div>`:''}${isOwn()?`${esc(D.myName||'')} <small class="admt own">관리자</small> · `:isAdm()?`${esc(D.myName||'')} <small class="admt">행정</small> · `:D&&D.v2?`내 이름: ${esc(D.myName||(mt&&mt.name)||'')} · `:mt?`내 이름: ${esc(mt.name)} <button class="lnk" data-act="reMe">바꾸기</button> · `:'<button class="lnk" data-act="reMe">내 이름 정하기</button> · '}<button class="lnk" data-act="stOpen">설정</button><div class="vv">Y-MATH 시간표 · v4.32.33</div></div>`};
 const foot=nd=>{const b=D&&B();if(nd)return '<div class="gpad" aria-hidden="true"></div>';return `${!b?'':dockHTML(b,false)}${footBody(b)}`};
 document.addEventListener('click',async e=>{if(DESK){const tl=e.target.closest&&e.target.closest('a.tel');if(tl){e.preventDefault();const n=tl.querySelector('b');const v=n?n.textContent:'';try{await navigator.clipboard.writeText(v)}catch(err){}fzToast('번호를 복사했어요 · '+v,1800);return}}if(memoClick(e))return;if(amClick(e))return;if(rqClick(e))return;const th=e.target.closest&&e.target.closest('th[data-dcol],th[data-tcol]');if(th&&pzV()&&pzV().contains(th)){pzZoomTh(th);return}const gc=e.target.closest('.gc');if(gc&&!ST.nm){gc.classList.toggle('op');if(pzV())setTimeout(()=>{pzMeasure();pzDock();pzApply()},340);return}
   const t=e.target.closest('button');if(!t)return;
@@ -2116,6 +2148,25 @@ document.addEventListener('keydown',e=>{if(e.target.id==='ckIn'&&e.key==='Enter'
 const memoL=()=>{try{const a=JSON.parse(ls.get('m_memo','[]'));return Array.isArray(a)?a:[]}catch(e){return []}};
 const memoW=a=>ls.set('m_memo',JSON.stringify(a));
 const annL=b=>(b.ann||[]).filter(a=>!a.until||a.until>=tdStr());
+/* 4.32.29 선생님 공지: 시간표를 열면 공지 창([오늘 그만 보기]·[확인]) + '오늘'·'전체' 맨 위 공지 카드([확인했어요]로 한 줄로 접기) · 확인 전엔 오늘 탭에 빨간 점
+   m_annAck{id:1} 확인했어요(창도 더는 안 뜸) · m_annOff{id:날짜} 오늘 그만 보기 · ANN_X 이번에 닫음(다시 열면 또 뜸) */
+const annJ=k=>{try{const o=JSON.parse(ls.get(k,'{}'));return o&&typeof o==='object'?o:{}}catch(e){return {}}};
+const annVis=b=>b&&!b._nx&&!viewOnlyB(b)?annL(b):[];
+const annNew=b=>{const K=annJ('m_annAck');return annVis(b).filter(a=>!K[a.id])};
+const ANN_X=new Set();let annT=0;
+const annAt=a=>{if(!a.at)return '';const d=new Date(a.at);return `${d.getMonth()+1}/${d.getDate()}`};
+function annTop(b){const A=annVis(b);if(!A.length)return '';const K=annJ('m_annAck');
+  return `<div class="annw">${A.map(a=>K[a.id]?`<button class="annmini" data-annx="${esc(a.id)}" title="펼치기"><span class="annk">공지</span><span class="t">${esc(a.tx)}</span><em>펼치기</em></button>`
+    :`<div class="ann annt"><span class="annk">공지</span>${annAt(a)?`<span class="annd">${annAt(a)}</span>`:''}<p>${esc(a.tx)}</p><div class="annf"><small>${a.until?mdd(a.until)+'까지':''}</small><button class="annok" data-annok="${esc(a.id)}">확인했어요</button></div></div>`).join('')}</div>`}
+function annPopSoon(b){clearTimeout(annT);annT=setTimeout(()=>annPop(b),500)}
+function annPop(b){if(!b||$('sh')||document.hidden)return;const off=annJ('m_annOff'),td=tdStr();
+  const A=annNew(b).filter(a=>!ANN_X.has(a.id)&&off[a.id]!==td);if(!A.length)return;A.forEach(a=>ANN_X.add(a.id));
+  const ids=esc(A.map(a=>a.id).join(','));
+  shOpen(`<div class="annpop">${A.map(a=>`<div class="annpi"><span class="annk">공지</span>${annAt(a)?`<span class="annd">${annAt(a)}</span>`:''}<p>${esc(a.tx)}</p>${a.until?`<small>${mdd(a.until)}까지</small>`:''}</div>`).join('')}</div>
+    <div class="sbtn annbt"><button data-annoff="${ids}">오늘 그만 보기</button><button class="pri" data-act="shClose">확인</button></div>`,{cls:'annsh'})}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-annok],[data-annx],[data-annoff]');if(!t)return;e.stopPropagation();
+  if(t.dataset.annoff!=null){const o=annJ('m_annOff'),td=tdStr();Object.keys(o).forEach(k=>{if(o[k]<td)delete o[k]});t.dataset.annoff.split(',').forEach(id=>o[id]=td);ls.set('m_annOff',JSON.stringify(o));shClose();return}
+  const K=annJ('m_annAck');if(t.dataset.annok!=null)K[t.dataset.annok]=1;else delete K[t.dataset.annx];ls.set('m_annAck',JSON.stringify(K));ST.mh='';render()},true);
 /* 4.29.2 '오늘' 카드: 첫 수업(내 반) · 청강 · 방문상담 — 오늘 탭 맨 위 / 그 밖엔 공지 칸 맨 위 */
 function tdyHTML(b){if(!b||b._nx||viewOnlyB(b))return '';const F=b.students.filter(s=>isFirstS(s)&&(newAllM(b)||csMine(b,s)));
   const mineP=s=>{const L=[];b.classes.forEach(c=>Object.entries(c.members||{}).forEach(([t,a])=>{if(a.includes(s.id))L.push(c.id+'|'+t)}));return [...new Set(L)]};
@@ -2143,7 +2194,7 @@ function dockIn(b){if(viewOnlyB(b))return `<div class="ann vo"><span class="annk
   const tdy=ST.tab==='today'&&!wide?'':tdyHTML(b); /* 4.29.2 오늘 탭은 맨 위에 따로 */
   const trf=TF.length?`<div class="ann tra"><span class="annk">청강 예정</span>${TF.map(x=>{const pp=trPairs(b,x.c);return `<p><b>${esc(x.n)}</b> ${esc(x.g||'')} · ${mdd(x.d)}(${wdn(x.d)})${pp.length?' · '+esc(pp.map(p=>`${p.c}(${p.t}T)`).join(', ')):''}</p>`}).join('')}</div>`:'';
   const vsf=VF.length?`<div class="ann vsa"><span class="annk">방문상담 예정</span>${VF.map(x=>`<p><b>${esc(x.n)}</b> ${esc([x.s,x.g].filter(Boolean).join(' '))} · ${mdd(x.d)}(${wdn(x.d)})${x.tm?' '+esc(x.tm):''}</p>`).join('')}</div>`:'';
-  return tdy+`${P.length?`<div class="ann nwa"><span class="annk">새로 오는 학생</span>${P.map(s=>`<p><b>${esc(s.name)}</b> ${esc(s.grade||'')} · ${mdd(s.from)}(${wdn(s.from)})부터${pcls(s)?' · '+esc(pcls(s)):''}</p>`).join('')}</div>`:''}${trf}${vsf}${A.map(a=>`<div class="ann"><span class="annk">공지</span><p>${esc(a.tx)}</p>${a.until?`<small>${mdd(a.until)}까지</small>`:''}</div>`).join('')}
+  return tdy+`${P.length?`<div class="ann nwa"><span class="annk">새로 오는 학생</span>${P.map(s=>`<p><b>${esc(s.name)}</b> ${esc(s.grade||'')} · ${mdd(s.from)}(${wdn(s.from)})부터${pcls(s)?' · '+esc(pcls(s)):''}</p>`).join('')}</div>`:''}${trf}${vsf}
   <div class="memo"><div class="memoh"><b>내 메모</b><small>${DESK?'이 PC에만':'이 폰에만'} 저장돼요</small><button class="memoadd" data-memo="add">+ 추가</button></div>
   <ul>${M.map(memoLi).join('')}</ul><button class="mempty" data-memo="add"${M.length?' hidden':''}>할 일이나 메모를 적어 두세요</button>
   <button class="mclr" data-memo="clr"${M.some(m=>m.done)?'':' hidden'}>다 한 것 지우기</button></div>`}
@@ -2173,7 +2224,7 @@ function exStripM(b){if(viewOnlyB(b))return '';const td=tdStr();/* 3.74.2: 끝�
 function dockHTML(b,inGrid){return `<div id="dock" class="dock${inGrid?' ind':''}">${inGrid?dockPill(b):''}${exStripM(b)}${dockIn(b)}${dockCheer(b,inGrid)}</div>`}
 /* 시간표 아래 남은 칸이 좁으면 카드를 찌그러뜨리지 않고 한 줄 버튼으로 → 눌러서 시트로 보기 */
 function dockPill(b){if(viewOnlyB(b))return '';const ex=((b&&!b._nx&&b.exl)||[]).length,P=b&&!b._nx?b.students.filter(isPreS).length:0,TN=b&&!b._nx?b.students.filter(s=>isFirstS(s)&&(newAllM(b)||csMine(b,s))).length+trToday(b).length+vsL(b).filter(x=>x.d===tdStr()).length:0,VF=b&&!b._nx?vsL(b).filter(x=>x.d>tdStr()).length:0,TF=b&&!b._nx?trL(b).filter(x=>x.d>tdStr()).length:0,A=b&&!b._nx?annL(b).length:0,M=memoL().filter(m=>!m.done).length;
-  const parts=[TN?`오늘 ${TN}`:'',ex?`다가오는 시험 ${ex}`:'',P?`새로 오는 학생 ${P}`:'',TF?`청강 예정 ${TF}`:'',VF?`방문상담 예정 ${VF}`:'',A?`공지 ${A}`:'',M?`메모 ${M}`:''].filter(Boolean);
+  const parts=[TN?`오늘 ${TN}`:'',ex?`다가오는 시험 ${ex}`:'',P?`새로 오는 학생 ${P}`:'',TF?`청강 예정 ${TF}`:'',VF?`방문상담 예정 ${VF}`:'',M?`메모 ${M}`:''].filter(Boolean);
   return `<button class="dpill${TN?' tdn':''}" data-act="dockSheet"><span>${parts.length?parts.map(x=>esc(x)).join(' · '):'공지 · 내 메모'}</span><em>보기 ›</em></button>`}
 function dockSheet(){const b=B();const w=document.createElement('div');w.innerHTML=exStripM(b)+dockIn(b);w.querySelectorAll('.memo').forEach(x=>x.remove());const M=memoL();
   shOpen(`<h3>오늘 · 새로 오는 학생 · 공지</h3><div class="dsheet">${w.innerHTML||'<div class="cth">지금 보여 줄 공지가 없어요</div>'}</div>${M.length?`<div class="dsm"><b>내 메모</b> ${M.filter(m=>!m.done).length}개 <small>· 메모 쓰기·고치기는 [오늘] 탭 맨 아래에서</small></div>`:''}<div class="sbtn" style="margin-top:12px"><button data-act="dockToday">오늘 탭에서 보기</button><button class="pri" data-act="shClose" style="flex:1">닫기</button></div>`,{stay:true,cls:'stsh'})}
@@ -2594,7 +2645,7 @@ document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D)load()});
 /* 새 버전(화면 파일) 불러오기 — 관리자 폰 [PC·업데이트]의 버튼으로만 (선생님 폰은 예전처럼 저절로): 올라가 있는 화면이 더 새 버전이면 바로 다시 열기, 창이 열려 있으면 아래 [지금 바꾸기] 띠
    주소 뒤에 ?v=버전을 붙여 다시 열어서 폰·GitHub에 남은 옛 화면을 건너뜀 */
-const MVER='4.32.28';const VC={last:0,nv:''};
+const MVER='4.32.33';const VC={last:0,nv:''};
 const vGt=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
 function verGo(v){try{sessionStorage.setItem('m_vgo',v)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(v)+'&t='+Date.now())}
 async function verChk(manual,resume){if(!manual&&Date.now()-VC.last<5*60000)return;VC.last=Date.now();if(manual)fzToast('새 버전 확인 중…',1200);
