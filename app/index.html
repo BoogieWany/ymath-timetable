@@ -4060,7 +4060,7 @@ var qrcode = function() {
 /* 4.01.0 펼침 메뉴(details.impm·.thm): 바깥을 누르거나 항목을 고르면 닫힘 */
 document.addEventListener('click',e=>{document.querySelectorAll('details.impm[open],details.thm[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.impm-l button'))d.open=false})},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details.impm[open],details.thm[open]').forEach(d=>d.open=false)});
-const APPVER='4.32.26', APPDATE='2026-12-03';
+const APPVER='4.32.28', APPDATE='2026-12-03';
 const DAYS=['월','화','수','목','금','토','일'];
 // 파스텔 추천 색 52가지 (밝은 24 + 조금 진한 24 + 무채색 4)
 const PALETTE=['#F1C9C5','#F1D4C5','#F1DFC5','#F1EAC5','#EEF1C5','#E3F1C5','#D8F1C5','#CDF1C5','#C5F1C9','#C5F1D4','#C5F1DF','#C5F1EA','#C5EEF1','#C5E3F1','#C5D8F1','#C5CDF1','#C9C5F1','#D4C5F1','#DFC5F1','#EAC5F1','#F1C5EE','#F1C5E3','#F1C5D8','#F1C5CD','#E3A6A0','#E3B7A0','#E3C7A0','#E3D8A0','#DEE3A0','#CDE3A0','#BCE3A0','#ABE3A0','#A0E3A6','#A0E3B7','#A0E3C7','#A0E3D8','#A0DEE3','#A0CDE3','#A0BCE3','#A0ABE3','#A6A0E3','#B7A0E3','#C7A0E3','#D8A0E3','#E3A0DE','#E3A0CD','#E3A0BC','#E3A0AB','#E5E1D8','#D8DEE6','#E8D9CF','#D9E4D7'];
@@ -11511,6 +11511,7 @@ const HELP=[
   <p class="hint">4.29.3: 입학 문의 화면 맨 위에 <b>입학 예정 n명</b> 묶음 — 첫 수업일·반·잡힌 방문상담/청강이 보이고, 카드를 누르면 학생 카드와 <b>[방문상담]·[청강 잡기]</b>. 입학 예정으로 옮길 때 문의에 잡아 둔 청강·방문상담은 그대로 따라가요.</p>
   <li><b>PC 브라우저</b>로 같은 주소를 열면 설치 없이 지점 시간표 전체 격자로 보여요.</li>
   <li><b>강사용 PC 프로그램</b>(설치파일 폴더의 강사용 설치 exe): 같은 화면을 전용 창으로 열어요 — 화면·자료는 늘 최신이라 따로 업데이트할 게 없어요. PC에선 <b>오늘</b>이 두 단(왼쪽 내 수업·업무·시험·새 학생·공지·메모, 오른쪽 <b>이번 주 내 시간표</b>와 오늘 전체 수업), <b>Ctrl+F</b>(또는 Ctrl+K)로 찾기 · <b>Ctrl+1~9</b>로 탭 이동(4.11.0), <b>표 크기</b>는 위쪽 바의 [작게 · % · 크게 · 화면에 맞춤](Ctrl+휠 · Ctrl+0), <b>[인쇄]</b>(Ctrl+P), 시험 달력은 칸 안에 바로 학생 이름, 관리 탭의 학생·문의는 여러 칸, 창은 오른쪽 위 × 나 Esc로 닫아요. 창을 반쪽(960px 이상)으로 붙여도 PC 화면이 유지되고 보던 탭이 남아요. 전화번호를 누르면 복사돼요.</li>
+  <li><b>창 모양</b>(4.32.27): 유리처럼 비치던 남색 머리 대신 <b>연회색 한 판</b>이에요 — 머리와 바탕이 같은 색이고, 아래로 내리면 옅은 선이 생겨요. 탭은 알약 모양 묶음(고른 탭만 흰색). 창이 넓으면(1100px 이상) 제목·탭·적용본·찾기·표 크기·지점이 <b>한 줄</b>에 들어가 시간표가 더 넓게 보여요(표 크기 단추는 아이콘만 · 마우스를 올리면 이름). 다크 모드도 같은 모양이고, 강사용 프로그램을 다시 설치하지 않아도 바뀌어요. <b>강사용 프로그램 v1.3.0</b>(설치파일 폴더의 강사용 설치 v1.3.0)을 다시 설치하면 창 뒤 유리 비침·창 단추 색·인터넷 끊김 안내 화면까지 같은 모양이 돼요.</li>
   ${HF('d-grid','강사용 PC 창 — 전체 시간표 · 위쪽 바 표 크기 · [인쇄]')}
   ${HF('d-today','강사용 PC 창 — 오늘 두 단')}
   ${HF('d-xcal','강사용 PC 창 — 시험 달력(칸 안에 이름)')}
