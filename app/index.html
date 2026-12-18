@@ -1696,6 +1696,34 @@ details.stathide{gap:0}details.stathide>summary{cursor:pointer;font-size:13px;co
 body{word-break:keep-all;overflow-wrap:break-word}
 .hint,.helpw,.dlg p,.box{line-height:1.6}
 @media (prefers-reduced-motion:reduce){.btn:active:not(:disabled),.chipx:active,.seg>button:active{transform:none}}
+
+/* 4.32.35 행정 : 반 관리는 보기만 (넣기·빼기·강사 빼기·반 복사·삭제 숨김) */
+.stfro [data-rm],.stfro [data-add],.stfro [id^="add_"],.stfro [data-copyfrom],.stfro #addTch,.stfro [data-deltch],.stfro [data-act="dupClass"],.stfro [data-act="delClass"]{display:none!important}
+/* 4.32.35 Y-Work 강사 「내 반 성적」 안내 띠 */
+.grmine{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:8px 16px 0;padding:10px 14px;border-radius:12px;background:var(--info-bg);color:var(--fg);font-size:13px;line-height:1.5}
+.grmine .hint{font-size:12px}
+
+/* 4.32.35 Y-콕 계정 칸 · 맞추기 (Y-Work 안에서만) */
+.sikok .koka{padding:8px 0;border-top:1px solid var(--line2)}.sikok .koka:first-child{border-top:0}
+.sikok .kokl{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}.sikok .kokm{margin-top:2px;font-size:12px}
+.sikok .kokbtn{margin-top:6px;gap:8px;flex-wrap:wrap}.sikok .kokymt{margin-top:6px;font-size:12px}
+.koktag{font-style:normal;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--info-bg);color:var(--info)}.koktag.warn{background:var(--warn-bg);color:var(--warn)}
+.kokerr{color:var(--err);font-size:13px}
+.kokpw{margin:4px 0 8px;padding:10px 12px;border-radius:12px;background:var(--ok-bg);display:grid;gap:4px}.kokpw .mono{font-size:16px;letter-spacing:.04em}.kokpw .row{gap:8px;margin:2px 0 0}
+.dlg.kokm .kmsum{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.kmc{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--line2);color:var(--fg)}.kmc b{margin-left:2px}
+.kmc.ok{background:var(--ok-bg);color:var(--ok)}.kmc.info{background:var(--info-bg);color:var(--info)}.kmc.warn{background:var(--warn-bg);color:var(--warn)}.kmc.err{background:var(--err-bg);color:var(--err)}
+.dlg.kokm .kms{margin-top:16px}.dlg.kokm .kms h3{display:flex;align-items:baseline;gap:8px;font-size:14px;margin:0 0 6px}
+.dlg.kokm .kmt td{padding:6px 8px;vertical-align:top}.dlg.kokm .kmt td.ck{width:28px}
+.dlg.kokm .kmko{display:flex;flex-wrap:wrap;gap:6px}.dlg.kokm .kmk{font-size:12px;padding:4px 10px;border:1px solid var(--line);border-radius:10px}
+.dlg.kokm .kmn{border:0;background:none;padding:0;min-height:0;font:inherit;color:var(--fg);cursor:pointer;box-shadow:none}.dlg.kokm .kmn:hover b{text-decoration:underline}
+
+/* 4.32.37 Y-Work로 전체 보내기 */
+.dlg.ywi .ywig{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;margin-top:12px}
+.dlg.ywi .ywig input{width:100%}
+.dlg.ywi .ywit td,.dlg.ywi .ywit th{padding:6px 8px;white-space:nowrap}.dlg.ywi .ywit td.ywir{white-space:normal;min-width:150px}
+.dlg.ywi .ywir.bad{color:var(--err)}.dlg.ywi .ywiok{color:var(--ok)}.dlg.ywi .ywid{color:var(--warn)}
+.dlg.ywi .ywisum{margin-top:10px}
 </style>
 </head>
 <body>
@@ -4060,7 +4088,7 @@ var qrcode = function() {
 /* 4.01.0 펼침 메뉴(details.impm·.thm): 바깥을 누르거나 항목을 고르면 닫힘 */
 document.addEventListener('click',e=>{document.querySelectorAll('details.impm[open],details.thm[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.impm-l button'))d.open=false})},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details.impm[open],details.thm[open]').forEach(d=>d.open=false)});
-const APPVER='4.32.33', APPDATE='2026-12-03';
+const APPVER='4.32.38', APPDATE='2026-12-03';
 const DAYS=['월','화','수','목','금','토','일'];
 // 파스텔 추천 색 52가지 (밝은 24 + 조금 진한 24 + 무채색 4)
 const PALETTE=['#F1C9C5','#F1D4C5','#F1DFC5','#F1EAC5','#EEF1C5','#E3F1C5','#D8F1C5','#CDF1C5','#C5F1C9','#C5F1D4','#C5F1DF','#C5F1EA','#C5EEF1','#C5E3F1','#C5D8F1','#C5CDF1','#C9C5F1','#D4C5F1','#DFC5F1','#EAC5F1','#F1C5EE','#F1C5E3','#F1C5D8','#F1C5CD','#E3A6A0','#E3B7A0','#E3C7A0','#E3D8A0','#DEE3A0','#CDE3A0','#BCE3A0','#ABE3A0','#A0E3A6','#A0E3B7','#A0E3C7','#A0E3D8','#A0DEE3','#A0CDE3','#A0BCE3','#A0ABE3','#A6A0E3','#B7A0E3','#C7A0E3','#D8A0E3','#E3A0DE','#E3A0CD','#E3A0BC','#E3A0AB','#E5E1D8','#D8DEE6','#E8D9CF','#D9E4D7'];
@@ -4661,7 +4689,7 @@ function viewClasses(){
   cls.forEach(c=>{const cnt=countBy(c.id);const placed=Object.values(cnt).reduce((a,b)=>a+b,0),rule=Object.values(c.rule).reduce((a,b)=>a+b,0);
     const n=new Set(Object.values(c.members).flat().filter(active)).size;
     h+=`<button class="it${c.id===UI.cls?' on':''}" data-cls="${c.id}"><span class="sw" style="background:${c.color}"></span><span class="n">${esc(c.name)}</span><span class="hint">${n}명 · ${placed}/${rule}</span></button>`});
-  h+='</div><div class="ed">';
+  h+=`</div><div class="ed${typeof isStaff==='function'&&isStaff()?' stfro':''}">`; /* 4.32.35 행정 : 반은 보기만 — 넣기·빼기 단추 숨김 (서버도 막음 · 구름 11) */
   const c=C(UI.cls);
   if(!c){h+='<div class="empty">반이 없어요. [+ 새 반]으로 만드세요.</div></div></div>';return h}
   h+=`<div class="row"><label for="cName">반 이름</label><input id="cName" value="${esc(c.name)}" style="width:200px"><span class="sp"></span><button class="btn" data-act="dupClass">반 복사</button><button class="btn danger" data-act="delClass">반 삭제 (휴지통)</button></div>
@@ -4689,7 +4717,7 @@ function viewStudents(){
   const qm=s=>!f.q||s.name.includes(f.q.trim())||(s.school||'').includes(f.q.trim());
   const list=b.students.filter(s=>(!f.g||s.grade===f.g)&&(f.st?stLabel(s)===f.st:!isOut(s))).sort((a,b)=>GRADE_ORDER(a.grade)-GRADE_ORDER(b.grade)||sortKo(a.name,b.name));
   const nA=b.students.filter(s=>!offS(s)&&!isPre(s)).length;const nO=b.students.filter(isOut).length;const nP=b.students.filter(isPre).length;
-  let h=`<div class="card-h"><h2>학생 관리 · ${esc(b.name)}</h2>${typeof isStaff==='function'&&isStaff()?'<button class="btn sm" data-act="statPop" title="실적 통계 (내 지점)">실적 통계</button>':''}<span class="hint">재원 ${nA}명 · 휴원 ${b.students.filter(s=>s.status==='휴원').length}명${nP?` · 예정 ${nP}명`:''}${nO?` · 퇴원 ${nO}명`:''}</span><span class="sp"></span><button class="btn" data-pdf="studentAll" title="재원생마다 한 장씩 주간 시간표">재원생 전체 PDF</button>${typeof skCan==='function'&&skCan(b)&&b.students.some(s=>!offS(s)&&/^고/.test(s.grade||''))?'<button class="btn" data-act="skOpen" title="학생 확인용(PDF·그림) · 반별용 · 재확인 학생">선택과목 명단</button>':''}${b.gradeUndo?`<button class="btn" data-act="gradeUndo" data-label="학년 되돌리기" title="${esc(b.gradeUndo.at)}에 올린 학년을 그 전으로">학년 되돌리기</button>`:''}<button class="btn" data-act="gradeUp" title="이 지점 학생 전체를 한 학년씩 올리기 (미리 보고 확인)">학년 올리기</button><button class="btn" data-act="g3" title="고3 학생을 모두 퇴원으로 · 고3만 있는 반은 휴지통으로 (미리 보고 확인)">고3 졸업</button><button class="btn" data-act="siOpen" title="구글 시트에서 받은 시간표 엑셀(.xlsx)로 새 시간표 만들기">시트 시간표 가져오기</button><button class="btn" data-act="xiOpen">주간 시간표 가져오기</button><button class="btn eokbtn" data-act="eokOpen" title="에듀OK에 로그인해서 재학생명부·입학희망생명부를 받아 바로 불러와요">에듀OK에서 받기</button><button class="btn pri" data-act="importRoster">재학생명부 가져오기</button></div>`;
+  let h=`<div class="card-h"><h2>학생 관리 · ${esc(b.name)}</h2>${typeof isStaff==='function'&&isStaff()?'<button class="btn sm" data-act="statPop" title="실적 통계 (내 지점)">실적 통계</button>':''}<span class="hint">재원 ${nA}명 · 휴원 ${b.students.filter(s=>s.status==='휴원').length}명${nP?` · 예정 ${nP}명`:''}${nO?` · 퇴원 ${nO}명`:''}</span><span class="sp"></span>${typeof kokMatchBtn==='function'?kokMatchBtn(b):''}<button class="btn" data-pdf="studentAll" title="재원생마다 한 장씩 주간 시간표">재원생 전체 PDF</button>${typeof skCan==='function'&&skCan(b)&&b.students.some(s=>!offS(s)&&/^고/.test(s.grade||''))?'<button class="btn" data-act="skOpen" title="학생 확인용(PDF·그림) · 반별용 · 재확인 학생">선택과목 명단</button>':''}${b.gradeUndo?`<button class="btn" data-act="gradeUndo" data-label="학년 되돌리기" title="${esc(b.gradeUndo.at)}에 올린 학년을 그 전으로">학년 되돌리기</button>`:''}<button class="btn" data-act="gradeUp" title="이 지점 학생 전체를 한 학년씩 올리기 (미리 보고 확인)">학년 올리기</button><button class="btn" data-act="g3" title="고3 학생을 모두 퇴원으로 · 고3만 있는 반은 휴지통으로 (미리 보고 확인)">고3 졸업</button><button class="btn" data-act="siOpen" title="구글 시트에서 받은 시간표 엑셀(.xlsx)로 새 시간표 만들기">시트 시간표 가져오기</button><button class="btn" data-act="xiOpen">주간 시간표 가져오기</button><button class="btn eokbtn" data-act="eokOpen" title="에듀OK에 로그인해서 재학생명부·입학희망생명부를 받아 바로 불러와요">에듀OK에서 받기</button><button class="btn pri" data-act="importRoster">재학생명부 가져오기</button></div>`;
   if(UI.importRes){const r=UI.importRes;h+=`<div class="sec"><div class="box"><b>명부 가져오기 결과 (${r.total}명)</b>
     <div>새로 추가 ${r.added.length}명${r.added.length?': '+esc(r.added.join(', ')):''}</div>${r.iqDone&&r.iqDone.length?`<div>입학 문의 → 입학 완료 ${r.iqDone.length}명: ${esc(r.iqDone.join(', '))}</div>`:''}${r.re&&r.re.length?`<div>재입학(퇴원 학생 되살림) ${r.re.length}명: ${esc(r.re.join(', '))}</div>`:''}${r.hasFrom?`<div>입학일 반영 ${r.from}명 · 지금 신입 ${(r.nNew||[]).length}명${(r.nNew||[]).length?' ('+esc(r.nNew.join(', '))+')':''} · 입학 예정 ${(r.nPre||[]).length}명${(r.nPre||[]).length?' ('+esc(r.nPre.join(', '))+')':''}${r.nCs?` · 신입 상담 전 ${r.nCs}명`:''}</div>`:''}<div>정보 바뀜 ${r.changed.length}명${r.changed.length?': '+esc(r.changed.join(', ')):''}</div>${r.ph!==undefined?`<div>연락처 들어 있는 학생 ${r.ph}명${r.ph?'':' · 명부에 연락처 칸이 없거나 비어 있어요'}</div>`:''}
     ${r.missing.length?missBoxHTML(b,r):''}
@@ -4773,7 +4801,7 @@ function viewSettings(){
 
 /* ================= 화면: 프로그램 관리 (프로그램 관리자만 · 관리자 모드를 열면 보임) ================= */
 function viewAdmin(){const b=B();
-  return `<div class="card-h"><h2>프로그램 관리</h2><span class="hint">프로그램 관리자만 쓰는 설정이에요 · 지점장 PC에는 이 탭이 없어요</span>${admBtnHTML()}</div>
+  return `<div class="card-h"><h2>프로그램 관리</h2><span class="hint">프로그램 관리자만 쓰는 설정이에요 · 지점장 PC에는 이 탭이 없어요</span>${admBtnHTML()}</div>${typeof ywiHTML==='function'?ywiHTML():''}
   <div class="sec"><h3>지점</h3><div class="row"><span class="hint">지금 보는 지점: <b>${esc(b.name)}</b></span><span class="sp"></span><button class="btn" data-act="newBranch">새 지점 만들기</button><button class="btn danger" data-act="delBranch" ${DB.branches.length<2||!UI.edit?'disabled':''} title="${UI.edit?'':'수정 모드에서 지울 수 있어요'}">이 지점 삭제</button></div><div class="hint">새 지점은 지금 지점의 강사·교시 설정을 복사해서 시작해요. 학생과 반은 비어 있어요. 지점 이름은 [설정 → 지점]에서 바꿔요.</div></div>
   <div class="sec"><h3>강사용 지점 보기</h3><div class="hint">선생님은 <b>이름이 있는 지점만</b> 보여요(여러 지점에 이름이 있으면 그 지점들) · <b>지점장</b>은 다른 지점도 <b>전체 시간표만</b> 볼 수 있어요(협조할 때 참고용 · 학생 카드·공지·신입·연락처는 안 보임) · 행정 선생님은 소속 지점 전부 + 다른 지점 전체 시간표만 · 관리자(부원장님 폰)는 모든 지점 · 지점장은 아래 [지점장]에서 정해요</div></div>
   ${ownHTML()}
@@ -4836,7 +4864,7 @@ function render(){
   const sc=$('view').querySelector('.scroll');const keep=sc?[sc.scrollLeft,sc.scrollTop]:null;
   /* 3.81.8 안쪽에서 따로 굴러가는 칸(학교 목록 등 data-ks)도 다시 그릴 때 그 자리 그대로 */const ksk=[...$('view').querySelectorAll('[data-ks]')].map(e=>[e.dataset.ks,e.scrollTop,e.scrollLeft]);
   {const vw=$('view');if(UI._lastView!==UI.view){UI._lastView=UI.view;vw.classList.remove('vin');void vw.offsetWidth;vw.classList.add('vin')}}
-  $('view').innerHTML=(UI._vo&&['grid','student','classes'].includes(UI.view)?`<div class="viewonly vo">${esc(b.name)}은(는) 참고용으로 <b>시간표만</b> 볼 수 있어요 · 학생 관리·강사 관리·성적은 자기 지점에서</div>`:'')+(!UI.edit&&wide&&UI.view!=='help'&&UI.view!=='export'?(typeof isViewer==='function'&&isViewer()?'<div class="viewonly"><b>열람 전용 PC</b>예요 · 전 지점 자료를 볼 수 있고 고칠 수는 없어요.</div>':'<div class="viewonly">보기 모드예요. 고치려면 위쪽 <b>보기·수정 스위치</b>를 켜세요 (들어갈 때 자동 백업).</div>'):'')+(UI.view==='grid'&&!UI.gteach&&typeof exAsgBarPC==='function'?exAsgBarPC(b):'')+(UI.view==='grid'&&!UI.gteach&&typeof closedBarPC==='function'?closedBarPC(b):'')+(UI.view==='grid'&&!UI.gteach&&typeof todayBarPC==='function'?todayBarPC(b):'')+(UI.view==='grid'?(UI.gteach&&T(UI.gteach)?viewTeacherIn():viewGrid(ISS)):UI.view==='teacher'?viewTeachers():UI.view==='school'?viewSchool():UI.view==='grades'?viewGrades():UI.view==='tasks'?viewTasks():UI.view==='student'?viewStudent():UI.view==='classes'?viewClasses():UI.view==='students'?viewStudents():UI.view==='help'?viewHelp():UI.view==='admin'?viewAdmin():UI.view==='stats'?viewStats():UI.view==='export'&&typeof viewExport==='function'?viewExport():viewSettings());
+  $('view').innerHTML=(UI._vo&&['grid','student','classes'].includes(UI.view)?`<div class="viewonly vo">${esc(b.name)}은(는) 참고용으로 <b>시간표만</b> 볼 수 있어요 · 학생 관리·강사 관리·성적은 자기 지점에서</div>`:'')+(!UI.edit&&wide&&UI.view!=='help'&&UI.view!=='export'&&!(UI.view==='grades'&&typeof grMine==='function'&&grMine())?(typeof isViewer==='function'&&isViewer()?'<div class="viewonly"><b>열람 전용 PC</b>예요 · 전 지점 자료를 볼 수 있고 고칠 수는 없어요.</div>':'<div class="viewonly">보기 모드예요. 고치려면 위쪽 <b>보기·수정 스위치</b>를 켜세요 (들어갈 때 자동 백업).</div>'):'')+(UI.view==='grid'&&!UI.gteach&&typeof exAsgBarPC==='function'?exAsgBarPC(b):'')+(UI.view==='grid'&&!UI.gteach&&typeof closedBarPC==='function'?closedBarPC(b):'')+(UI.view==='grid'&&!UI.gteach&&typeof todayBarPC==='function'?todayBarPC(b):'')+(UI.view==='grid'?(UI.gteach&&T(UI.gteach)?viewTeacherIn():viewGrid(ISS)):UI.view==='teacher'?viewTeachers():UI.view==='school'?viewSchool():UI.view==='grades'?viewGrades():UI.view==='tasks'?viewTasks():UI.view==='student'?viewStudent():UI.view==='classes'?viewClasses():UI.view==='students'?viewStudents():UI.view==='help'?viewHelp():UI.view==='admin'?viewAdmin():UI.view==='stats'?viewStats():UI.view==='export'&&typeof viewExport==='function'?viewExport():viewSettings());
   const sc2=$('view').querySelector('.scroll');if(sc2&&keep&&UI._keepScroll!==false){sc2.scrollLeft=keep[0];sc2.scrollTop=keep[1]}UI._keepScroll=true;
   ksk.forEach(([k,t,l])=>{const e=$('view').querySelector(`[data-ks="${CSS.escape(k)}"]`);if(e){e.scrollTop=t;e.scrollLeft=l}});
   if(!wide){renderIssues();renderDetail()}
@@ -7141,6 +7169,7 @@ function stiSetHTML(s){const id=s.id;const cur=stLabel(s);
   <label class="chk"><input type="checkbox" id="stKey" ${s.key?'checked':''}> <i class="kst">★</i>주요 학생</label>
   <label class="sifrom">첫 수업일 <input id="stFrom" type="date" value="${esc(s.from||'')}"></label></div>
   <div class="row" id="stOutRow"${cur==='퇴원'?'':' hidden'}><label for="stOut">퇴원일</label><input id="stOut" type="date" value="${esc(s.out||todayStr())}"><span class="hint">퇴원하면 모든 반·특강 명단에서 빠지고, 학생 관리 '퇴원'에 남아요</span></div>
+  ${isPre(s)&&!pbRO()?`<div class="row pbrow"><span class="hint" style="flex:1">아직 첫 수업 전이에요 · 첫 수업일이 미정이 되면 다시 입학 문의(입학희망생)로 돌릴 수 있어요(반에서도 빠지고, 메모·청강·방문상담은 문의에 그대로)</span><button class="btn sm" data-preback="${id}" data-label="입학 문의로 되돌리기">입학 문의로 되돌리기</button></div>`:''}
   <div class="hint sishint">입학 예정이면 첫 수업일을 꼭 · 앞날이면 그날 저절로 재원, 오늘이거나 지난 날이면 그날부터 재원(입학일) · 2주 동안 '신입' · ★ 주요 학생은 정기 상담을 따로 챙기고 선생님 폰에도 ★로 보여요</div>
   ${csTgt(s)?`<div class="row csrow"><label>신입 상담</label>${s.cs?`<span class="cst ok">상담 완료 · ${mdS(s.cs)}${s.csBy?' · '+esc(csByT(s.csBy)):''}</span><button class="btn sm" data-csset="${id}|0" data-label="상담 취소">상담 취소</button>`:`<span class="cst no">상담 전</span><button class="btn sm" data-csset="${id}|1">상담 완료로 표시</button>`}<span class="hint">선생님이 강사용에서 누르면 저절로 바뀌어요 · 바로 저장</span></div>`:''}</div>`}
 function stiDirty(){const w=document.querySelector('.stinfo[data-stid]');if(!w)return;const bar=w.querySelector('.sisave');if(bar&&bar.hidden){bar.hidden=false;requestAnimationFrame(()=>bar.classList.add('on'))}}
@@ -7172,7 +7201,7 @@ async function stSave0(d,id){const v=(document.querySelector('[data-stv][aria-pr
 /* 학생 관리 맨 위: 입학 예정 · 신입(첫 수업일부터 2주) */
 function newBoxHTML(b){const L=b.students.filter(s=>isPre(s)||isNewS(s)||(csTgt(s)&&!s.cs)).sort((a,z)=>(a.cs?1:0)-(z.cs?1:0)||(a.from||'').localeCompare(z.from||''));if(!L.length)return '';const nd=L.filter(s=>csTgt(s)&&!s.cs).length;
   const cls=id=>V().classes.filter(c=>Object.values(c.members).some(a=>a.includes(id))).map(c=>c.name);
-  return `<div class="sec newbox"><h3>신입 · 입학 예정 ${nd?`<span class="csnB">상담 전 ${nd}명</span>`:''}<span class="hint">예정은 첫 수업일까지 선생님 폰 공지에 떠요 · 상담 완료한 학생은 첫 수업일부터 2주 뒤 빠지고, 상담 전은 계속 남아요</span></h3><div class="nbl">${L.map(s=>`<div class="nbi${csTgt(s)&&!s.cs?' csno':''}"><span class="nbt ${isPre(s)?'pre':'nw'}">${isPre(s)?'예정':'신입'}</span><b>${esc(s.name)}</b>${csTgt(s)?(s.cs?`<span class="cst ok" title="${esc(s.csBy?csByT(s.csBy)+'가 ':'')}${esc(s.cs)} 상담 완료">상담 ✓ ${mdS(s.cs)}${s.csBy?' '+esc(csByT(s.csBy)):''}</span>`:'<span class="cst no">상담 전</span>'):''}<span class="hint">${esc([s.school,s.grade].filter(Boolean).join(' · '))}</span><span class="nbd">${mdS(s.from)}${isPre(s)?'부터':' 시작'}</span><span class="hint nbc">${esc(cls(s.id).join(', ')||'반 없음')}</span>${phCell(s)}${isPre(s)?vsBtnPC(s,'s:'+s.id)+trBtnPC(s,'s:'+s.id):''}<button class="btn sm" data-status="${s.id}">상태</button></div>`).join('')}</div></div>`}
+  return `<div class="sec newbox"><h3>신입 · 입학 예정 ${nd?`<span class="csnB">상담 전 ${nd}명</span>`:''}<span class="hint">예정은 첫 수업일까지 선생님 폰 공지에 떠요 · 상담 완료한 학생은 첫 수업일부터 2주 뒤 빠지고, 상담 전은 계속 남아요</span></h3><div class="nbl">${L.map(s=>`<div class="nbi${csTgt(s)&&!s.cs?' csno':''}"><span class="nbt ${isPre(s)?'pre':'nw'}">${isPre(s)?'예정':'신입'}</span><b>${esc(s.name)}</b>${csTgt(s)?(s.cs?`<span class="cst ok" title="${esc(s.csBy?csByT(s.csBy)+'가 ':'')}${esc(s.cs)} 상담 완료">상담 ✓ ${mdS(s.cs)}${s.csBy?' '+esc(csByT(s.csBy)):''}</span>`:'<span class="cst no">상담 전</span>'):''}<span class="hint">${esc([s.school,s.grade].filter(Boolean).join(' · '))}</span><span class="nbd">${mdS(s.from)}${isPre(s)?'부터':' 시작'}</span><span class="hint nbc">${esc(cls(s.id).join(', ')||'반 없음')}</span>${phCell(s)}${isPre(s)?vsBtnPC(s,'s:'+s.id)+trBtnPC(s,'s:'+s.id):''}<button class="btn sm" data-status="${s.id}">상태</button>${isPre(s)&&!pbRO()?`<button class="btn sm" data-preback="${s.id}" data-label="문의로" title="입학 예정을 취소하고 다시 입학 문의(입학희망생)로 돌려요 · 반에서도 빠져요">문의로</button>`:''}</div>`).join('')}</div></div>`}
 
 async function examSave(){const f=$('exFrom').value,t=$('exTo').value,fh=($('exFromH')||{}).value||'',th=($('exToH')||{}).value||'';const bad=(a,z)=>(a&&!z)||(!a&&z)||(a&&z&&z<a);if(bad(f,t)||bad(fh,th)){toast('시험 기간을 시작·끝 날짜로 정해 주세요');return}
   await quickChange(()=>{const b=B();if(f&&t)b.exam={from:f,to:t};else delete b.exam;if(fh&&th)b.examH={from:fh,to:th};else delete b.examH},f||fh?`시험 기간 저장했어요 · 중등 ${f?annMD(f)+'~'+annMD(t):'없음'} · 고등 ${fh?annMD(fh)+'~'+annMD(th):f?'중등과 같게':'없음'}`:'시험 기간을 해제했어요')}
@@ -7481,6 +7510,27 @@ async function inqNote(id,tx){tx=String(tx||'').trim().slice(0,300);if(!tx){toas
 async function inqNoteDel(id,nid){await quickChange(()=>{const x=(B().inq||[]).find(y=>y.id===id);if(!x)return;x.notes=(x.notes||[]).filter(n=>n.id!==nid)},'메모를 지웠어요')}
 async function inqSet(id,st){const q=(B().inq||[]).find(x=>x.id===id);if(!q)return;
   await quickChange(()=>{const x=(B().inq||[]).find(y=>y.id===id);if(!x)return;x.st=st;delete x.gone;if(st==='cancel')x.cancelAt=todayStr();else delete x.cancelAt},st==='cancel'?`${q.name} · 입학취소 (취소된 문의에 남아요)`:`${q.name} · 다시 문의 중으로`)}
+/* 4.32.38 입학 예정 → 다시 입학 문의(입학희망생)로 (부원장님 12-18) · 첫 수업일 전(isPre)만
+   학생을 지우고(모든 판의 반·수업 칸·특강·소개비 줄에서도) 문의로 돌림 · 원래 문의가 있으면 그 문의를 다시 '문의 중'(메모·청강·방문상담 그대로) · 없으면 새 문의
+   PC·Y-Work(preBackGo) · 폰은 adOps 'iqUnpre'로 같은 preToInq를 씀 */
+function preToInq(b,sid,td,by){const s=(b.students||[]).find(x=>x.id===sid);if(!s||s.status!=='예정'||!s.from||s.from<=td)return null;
+  const q0=(b.inq||[]).find(q=>q.st==='done'&&q.sid===sid);const pa=(s.pa||[]).filter(p=>p&&p.n).map(p=>({l:p.l||'보호자',n:p.n}));
+  const note={id:uid('n'),at:td,by:by||'',tx:`입학 예정(첫 수업 ${s.from.slice(5).replace('-','/')})에서 다시 문의로 돌렸어요`};
+  let q=q0;if(q){q.st='open';delete q.sid;delete q.doneAt;delete q.auto;delete q.cancelAt;delete q.gone}
+  else{q={id:uid('q'),st:'open',at:td,reg:s.at||td,src:'입학 예정에서 되돌림'};b.inq=(b.inq||[]).concat([q])}
+  q.name=s.name;q.school=s.school||'';q.grade=s.grade||'';q.ph=s.ph||'';q.pa=pa;q.want=s.from;
+  if(s.vs)q.vs=s.vs;if(s.tr)q.tr=s.tr;q.notes=(q.notes||[]).concat([note]);
+  (b.versions||[]).forEach(v=>{(v.sessions||[]).forEach(o=>{if(o.a)o.a=o.a.filter(x=>x!==sid);if(o.x)o.x=o.x.filter(x=>x!==sid)});(v.classes||[]).forEach(c=>Object.keys(c.members||{}).forEach(t=>{c.members[t]=c.members[t].filter(x=>x!==sid)}))});
+  (b.specials||[]).forEach(x=>{if(x.members)x.members=x.members.filter(y=>y!==sid)});
+  if(b.refs)b.refs=b.refs.filter(r=>!r||r.sid!==sid); /* 입학 전이라 소개비는 아직 안 셌음 · 다시 입학할 때 새로 */
+  b.students=b.students.filter(x=>x.id!==sid);return q}
+const pbRO=()=>(typeof isViewer==='function'&&isViewer())||(typeof pcViewOnly==='function'&&pcViewOnly(B()));
+function preBackInfo(b,sid){const v=(b.versions||[]).find(x=>x.id===b.current)||{classes:[]};const n=(v.classes||[]).filter(c=>Object.values(c.members||{}).some(a=>a.includes(sid))).length;const q0=(b.inq||[]).some(q=>q.st==='done'&&q.sid===sid);return {n,q0}}
+async function preBackGo(el,sid){const b=B();const s=S(sid);if(!s||!isPre(s))return;if(typeof pcViewOnly==='function'&&pcViewOnly(b))return;
+  const inf=preBackInfo(b,sid);if(!armed(el,'pb'+sid,inf.n?`한 번 더 · 반 ${inf.n}곳에서도 빠져요`:'한 번 더 누르면 문의로'))return;const nm=s.name;const by=(typeof SYNC!=='undefined'&&SYNC.info&&SYNC.info.name)||'';
+  if(!$('modal').hidden){$('modal').hidden=true}
+  await quickChange(()=>{preToInq(B(),sid,todayStr(),by)},`${nm} · 입학 예정을 취소하고 다시 입학 문의로 돌렸어요${inf.n?` · 반 ${inf.n}곳에서 뺐어요`:''}`)}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-preback]');if(!t)return;e.preventDefault();e.stopPropagation();preBackGo(t,t.dataset.preback)},true);
 /* 4.29.1 청강(체험): q.tr={d:날짜, c:['반id|선생님id',…]} · 그 반 선생님 폰에 이름·학교·학년·반만 · 지난 날이면 '청강함' */
 const trPairNm=(b,x)=>{const [cid,t]=String(x).split('|');const v=(b.versions||[]).find(y=>y.id===b.current)||{classes:[]};const c=v.classes.find(y=>y.id===cid);return c?`${c.name}`:''};
 function trBtnPC(q,k){k=k||q.id;if(!q.tr||!q.tr.d)return `<button class="btn sm" data-iqtr="${k}" title="청강(체험) 날짜와 들어갈 반 · 그 반 선생님 폰에 보여요">청강 잡기</button>`;const b=B();const past=q.tr.d<todayStr();const cn=[...new Set((q.tr.c||[]).map(x=>trPairNm(b,x)).filter(Boolean))];
@@ -7814,8 +7864,8 @@ function stInfoDlg(id){const b=B();const s=S(id);if(!s)return;const td=todayStr(
   const secRf=typeof refStiHTML==='function'?refStiHTML(b,s):'';const back=UI.stiBack;UI.stiBack=null;
   $('modal').hidden=false;$('modal').innerHTML=`<div class="dlg stinfo" role="dialog" aria-modal="true" aria-labelledby="siT" style="width:min(780px,100%)" data-sti0="${id}"${edS?` data-stid="${id}"`:''}${back?` data-stiback="${esc(back)}"`:''}>
     <div class="sih"><div><h2 id="siT">${tag}${esc(sname(id))}</h2><div class="hint">${esc([s.school,s.grade].filter(Boolean).join(' · '))||'학교 없음'} · <b class="sist${s.status==='휴원'?' away':isOut(s)?' out':isPre(s)?' pre':''}">${esc(stl)}</b>${s.from&&!isPre(s)?` · 첫 수업 ${esc(mdS(s.from))}`:''}</div></div><span class="sp"></span>${back==='ref'?'<button class="btn sm" data-act="refList" title="소개비 명단으로 돌아가기">← 소개비 명단</button>':''}<button class="btn sm" data-act="stiClose" data-label="닫기" aria-label="닫기">닫기</button></div>
-    ${edS?stiSetHTML(s):''}<div class="sigrid">${secCls}${secPh}${secEx}${secSj}${secCn}${secRf}${edS?`<div class="sic"><h4>특이사항 <small>PC에서만 · 폰엔 안 나가요</small></h4><textarea id="stNote" class="sinoteed" rows="3" maxlength="1000" placeholder="예: 서술형에서 실수가 잦음 · 수학여행 뒤 상담 필요">${esc(s.note||'')}</textarea></div>`:s.note?`<div class="sic"><h4>특이사항 <small>PC에서만</small></h4><div class="sinote2">${esc(s.note)}</div></div>`:''}${!Object.values(s.avail||{}).some(v=>v==='no'||v==='pref')?'':`<div class="sic"><h4>시간 조건</h4><div class="sir">${av}</div></div>`}</div>
-    <div class="sic sigr"><h4>성적 <button class="lnk sm" data-act="tgDlg" data-sid="${id}" title="선행(월반) 학생의 자체시험 학년·학교">${s.tg?`선행 · 자체시험 ${esc(s.tg)}${s.tsc?' '+esc(s.tsc):''}${s.tgb?' + '+esc(s.grade||''):''}`:'자체시험 학년'}</button></h4>${typeof grHistHTML==='function'?grHistHTML(s):''}${typeof tstHistHTML==='function'?tstHistHTML(b,s):''}</div>${edS?'<div class="sisave" hidden><span>바뀐 내용이 있어요</span><span class="sp"></span><button class="btn" data-act="stiReset">되돌리기</button><button class="btn pri" data-act="stSave">저장</button></div>':''}</div>`;sifApply()}
+    ${edS?stiSetHTML(s):''}<div class="sigrid">${secCls}${secPh}${secEx}${secSj}${secCn}${secRf}${typeof kokSecHTML==='function'?kokSecHTML(b,s):''}${edS?`<div class="sic"><h4>특이사항 <small>PC에서만 · 폰엔 안 나가요</small></h4><textarea id="stNote" class="sinoteed" rows="3" maxlength="1000" placeholder="예: 서술형에서 실수가 잦음 · 수학여행 뒤 상담 필요">${esc(s.note||'')}</textarea></div>`:s.note?`<div class="sic"><h4>특이사항 <small>PC에서만</small></h4><div class="sinote2">${esc(s.note)}</div></div>`:''}${!Object.values(s.avail||{}).some(v=>v==='no'||v==='pref')?'':`<div class="sic"><h4>시간 조건</h4><div class="sir">${av}</div></div>`}</div>
+    <div class="sic sigr"><h4>성적 <button class="lnk sm" data-act="tgDlg" data-sid="${id}" title="선행(월반) 학생의 자체시험 학년·학교">${s.tg?`선행 · 자체시험 ${esc(s.tg)}${s.tsc?' '+esc(s.tsc):''}${s.tgb?' + '+esc(s.grade||''):''}`:'자체시험 학년'}</button></h4>${typeof grHistHTML==='function'?grHistHTML(s):''}${typeof tstHistHTML==='function'?tstHistHTML(b,s):''}</div>${edS?'<div class="sisave" hidden><span>바뀐 내용이 있어요</span><span class="sp"></span><button class="btn" data-act="stiReset">되돌리기</button><button class="btn pri" data-act="stSave">저장</button></div>':''}</div>`;sifApply();if(typeof kokLoad==='function')kokLoad()}
 /* 3.81.5 선택과목: 누르면 바로 켜지고(기다림 없음) 저장은 뒤에서 */
 /* 3.81.7 학생 정보 칸마다 접기·펼치기(제목 줄 누르기 · 이 PC에 기억) */
 const SIF={get(){try{return new Set(JSON.parse(localStorage.getItem('ymt_sifold')||'[]'))}catch(e){return new Set()}},set(S){try{localStorage.setItem('ymt_sifold',JSON.stringify([...S]))}catch(e){}}};
@@ -8004,6 +8054,7 @@ function adOps(b,x){const out=[];const td=todayStr();const by=x.mgr?(String(x.by
       b.inq=(b.inq||[]).concat([{id:uid('q'),st:'open',at:td,reg:td,name:n,school:adS(a.school).slice(0,20),grade:adS(a.grade).slice(0,10),ph:'',pa:/^0\d{8,10}$/.test(ph)?[{l:'보호자',n:ph}]:[],want:adD(a.want),src:'폰에서 입력'}]);break}
     case 'iqReg':{const q=(b.inq||[]).find(i=>i.id===a.id);if(!q||q.st!=='open')throw '문의 없음';const fd=adD(a.from);const pre=fd&&fd>td;const sid=uid('s');
       b.students.push({id:sid,name:q.name,school:q.school||'',grade:q.grade||'',status:pre?'예정':'재원',...(fd?{from:fd}:{}),...(q.ph?{ph:q.ph}:{}),...(q.pa&&q.pa.length?{pa:q.pa.map(p=>({l:p.l||'보호자',n:p.n}))}:{}),...(!q.school||!q.grade?{quick:1}:{}),...(q.tr?{tr:q.tr}:{}),...(q.vs?{vs:q.vs}:{}),at:td});q.st='done';q.sid=sid;q.doneAt=td;lastSid=sid;break}
+    case 'iqUnpre':{const s=stu(a.sid);if(!s)throw '학생 없음';if(!preToInq(b,s.id,td,by))throw '입학 예정(첫 수업 전) 학생이 아님';break} /* 4.32.38 입학 예정 → 다시 문의 */
     case 'iqX':{const q=(b.inq||[]).find(i=>i.id===a.id);if(!q)throw '문의 없음';if(a.back){q.st='open';delete q.cancelAt}else{q.st='cancel';q.cancelAt=td}break}
     case 'iqNote':{const q=(b.inq||[]).find(i=>i.id===a.id);if(!q)throw '문의 없음';const tx=adS(a.tx).slice(0,300);if(!tx)throw '내용 없음';q.notes=(q.notes||[]).concat([{id:uid('n'),at:td,by,tx}]);if(q.onl&&!q.onl.seen)q.onl.seen=td;break} /* 입학 문의 메모(통화 내용 등) */
     case 'iqVs':{const q=adTgt(b,a.id);if(!q)throw '문의 없음';const d=adD(a.d);if(!d){delete q.vs;break}const tm=/^([01]?\d|2[0-3]):[0-5]\d$/.test(String(a.tm||''))?String(a.tm).padStart(5,'0'):'';q.vs={d,tm};break} /* 4.29.2 방문상담 날짜·시간 · d 비우면 빼기 */
@@ -8171,8 +8222,8 @@ async function shPull(name,opt={}){const H=SH[name];if(!H||!bridge||!bridge.shar
 const schPull=async opt=>{const r=await shPull('schools',opt);try{await schAliasMigrate()}catch(e){}return r};const tkPull=opt=>shPull('tasks',opt);
 async function schPersist(){try{if(!bridge){localStorage.setItem(UI.edit?'ymt_draft':'ymt_db',JSON.stringify(DB));return}if(UI.edit){await bridge.saveDraft(JSON.stringify(DB));if(ORIG)await bridge.save(ORIG,{quiet:false})}else await bridge.save(JSON.stringify(DB),{quiet:false})}catch(e){}} /* 3.87.5 공유 자료(성적·학교·업무)도 폰용 파일 다시 올리기(3초 모아서 · 같은 내용이면 건너뜀) — 예전엔 조용히 저장만 해서 다음 적용 때까지 폰에 안 갔음 */
 async function shPush(name){const H=SH[name];if(!H||!bridge||!bridge.sharedPush||typeof syOn!=='function'||!syOn())return true;
-  if(typeof isViewer==='function'&&isViewer()){/* 열람 전용: 올리지 않고 서버 것으로 되돌림 */toast(RO_MSG,4000);try{DB[H.sha]='';H.st.last=0;H.st.busy=false;await shPull(name,{force:true})}catch(e){}try{render()}catch(e){}return false}for(let i=0;i<3;i++){let r;try{r=await bridge.sharedPush(name,DB[name],DB[H.sha]||'')}catch(e){r={ok:false,err:e.message}}
-    if(r&&r.ok){DB[H.sha]=r.sha;await schPersist();return true}if(!r||!r.conflict){H.st.err=(r&&r.err)||'';toast('공유 자료를 올리지 못했어요 · '+(H.st.err||'인터넷 확인'));return false}
+  if(typeof isViewer==='function'&&isViewer()&&!(name==='grades'&&typeof grMine==='function'&&grMine())){/* 열람 전용: 올리지 않고 서버 것으로 되돌림 · 4.32.35 Y-Work 강사 내 반 성적은 올림 */toast(RO_MSG,4000);try{DB[H.sha]='';H.st.last=0;H.st.busy=false;await shPull(name,{force:true})}catch(e){}try{render()}catch(e){}return false}for(let i=0;i<3;i++){let r;try{r=await bridge.sharedPush(name,DB[name],DB[H.sha]||'')}catch(e){r={ok:false,err:e.message}}
+    if(r&&r.ok){DB[H.sha]=r.sha;await schPersist();if(r.ignored>0)toast('일부 칸은 저장되지 않았어요 (내 반 학생이 아니에요)',4500);return true}if(!r||!r.conflict){H.st.err=(r&&r.err)||'';toast('공유 자료를 올리지 못했어요 · '+(H.st.err||'인터넷 확인'));return false}
     let p;try{p=await bridge.sharedPull(name,'')}catch(e){p=null}if(p&&p.ok&&p.data){H.merge(H.get(),p.data);DB[H.sha]=p.sha}}toast('공유 자료를 올리지 못했어요 · 잠시 뒤 다시 저장해 주세요');return false}
 const schPush=()=>shPush('schools');
 async function shSave(name,fn,msg,opt){const H=SH[name];fn(H.get(),Date.now());
@@ -8594,7 +8645,16 @@ function grPatch(){if(UI.view!=='grades')return false;const cur=$('view');let ht
   const sa=[...cur.querySelectorAll('.sec')].filter(x=>!x.querySelector('table.grt,input,select,textarea')),sb=[...tp.querySelectorAll('.sec')].filter(x=>!x.querySelector('table.grt,input,select,textarea'));if(sa.length===sb.length)sa.forEach((x,i)=>{const nb=sb[i].innerHTML;if(x.innerHTML!==nb){const h=x.querySelector(':scope > h3');x.innerHTML=nb}});
   return true}
 /* 고칠 수 있는 지점: 연동 없으면 모두 · 관리자 PC 모두 · 지점장·행정 PC는 자기 지점 */
-const grCanEditB=id=>typeof syOn!=='function'||!syOn()||isOwner()||id===myBr();
+/* 4.32.35 Y-Work 강사 「내 반 성적」(부원장님 12-16) — 서버가 info.grades='mine' 으로 알려 줌 · 내 반 학생(GET my/students)의 내신·자체시험 칸만 고침
+   시험 만들기·고치기·기준점수·시트 불러오기는 지점장·원장 몫 · 다른 칸은 서버가 받아도 무시(구름 11) · PC 프로그램에선 늘 꺼져 있음 */
+const GRM={stu:null,br:null,busy:false,err:''};
+const grMine=()=>typeof syOn==='function'&&syOn()&&typeof isViewer==='function'&&isViewer()&&!!(SYNC.info&&SYNC.info.grades==='mine');
+const grMineS=sid=>!!(GRM.stu&&GRM.stu.has(sid));
+const grMineT=(t,s)=>grMine()&&!!t&&!!s&&grMineS(s.id)&&!!(GRM.br&&GRM.br[t.br]);
+async function grMineLoad(force){if(!grMine()||!bridge||!bridge.myStudents||GRM.busy||(GRM.stu&&!force))return;GRM.busy=true;let r=null;try{r=await bridge.myStudents()}catch(e){r={ok:false,err:e.message}}
+  if(r&&r.ok){const S=new Set(),Bm={};Object.entries(r.br||{}).forEach(([b,o])=>{Bm[b]=1;((o&&o.students)||[]).forEach(id=>S.add(id))});GRM.stu=S;GRM.br=Bm;GRM.err=''}else{GRM.stu=GRM.stu||new Set();GRM.br=GRM.br||{};GRM.err=(r&&r.err)||'내 반 학생을 받지 못했어요'}
+  GRM.busy=false;if(UI.view==='grades')render()}
+const grCanEditB=id=>grMine()?!!(GRM.br&&GRM.br[id]):(typeof syOn!=='function'||!syOn()||isOwner()||id===myBr());
 const grCanEdit=()=>grCanEditB(B().id);
 const grKey=(ek,subj)=>`${ek}|${subj||''}`;
 const grHas=r=>!!r&&(r.exp!=null||r.fin!=null||r.gr!=null);
@@ -8630,24 +8690,26 @@ async function grMigrate(){if(GR_MIG||!DB||!DB.branches)return;GR_MIG=true;try{i
     await shSave('grades',(G,now)=>{const at=1; /* 옮긴 기록은 at=1: 그 뒤 어느 PC에서 고친 값이든 이김 */todo.forEach(b=>{(b.students||[]).forEach(s=>(s.grades||[]).forEach(r=>{if(!grHas(r))return;const cur=(G.rec[s.id]||{})[grKey(r.ek,r.subj)];if(grHas(cur))return;grPutRec(G,s.id,r.ek,r.subj||'',{exp:r.exp,fin:r.fin,gr:r.gr},at)}));
       (b.tests||[]).forEach(t=>{if(!t||!t.id)return;if(!G.tests[t.id])G.tests[t.id]={id:t.id,br:b.id,name:t.name||'',grade:t.grade||'',date:t.date||'',max:t.max||100,...(t.cut!=null?{cut:t.cut}:{}),at};const d=G.tres[t.id]=G.tres[t.id]||{};Object.entries(t.res||{}).forEach(([sid,r])=>{if(!d[sid])d[sid]=Object.assign({},r,{at})})});G.mig[b.id]=1})},'')}finally{GR_MIG=false}}
 /* ===== 화면 ===== */
-function viewGrades(){const b=B();const td=todayStr();UI.gr=UI.gr||{ek:ekNow(td),g:'',cls:'',q:'',one:false,out:false,stat:'cls'};const G=UI.gr;const ed=grCanEdit();
+function viewGrades(){const b=B();const td=todayStr();UI.gr=UI.gr||{ek:ekNow(td),g:'',cls:'',q:'',one:false,out:false,stat:'cls'};const G=UI.gr;const ed=grCanEdit();const mine=grMine();if(mine&&!GRM.stu)grMineLoad();
   const y=+G.ek.split('|')[0];const grades=[...new Set(b.students.filter(s=>!isOut(s)).map(s=>s.grade).filter(Boolean))].sort((a,z)=>GRADE_ORDER(a)-GRADE_ORDER(z));
   const v=(b.versions||[]).find(x=>x.id===b.current)||{classes:[]};const clsOpts=v.classes.slice().sort((a,z)=>sortKo(a.name,z.name));
   let L=b.students.filter(s=>(G.out?true:!isOut(s))&&!isPre(s)&&(!G.g||s.grade===G.g)&&(!G.q||s.name.includes(G.q.trim())||(s.school||'').includes(G.q.trim())));
   if(G.cls){const c=v.classes.find(x=>x.id===G.cls);const ids=new Set(c?Object.values(c.members||{}).flat():[]);L=L.filter(s=>ids.has(s.id))}
+  if(mine)L=L.filter(s=>grMineS(s.id)); /* 4.32.35 강사 : 내신은 내 반 학생만 (서버도 내 반 것만 줌) */
   const skipN=L.filter(s=>exSkipEk(gAt(s,G.ek),G.ek)).length;L=L.filter(s=>!exSkipEk(gAt(s,G.ek),G.ek)); /* 3.78.3: 중3 2학기 기말 · 고3 2학기 시험은 없어 명단에서 뺌 */
   L.sort((a,z)=>GRADE_ORDER(a.grade)-GRADE_ORDER(z.grade)||sortKo(a.name,z.name));
   const nIn=L.filter(s=>grSubjects(s,G.ek).some(sj=>{const r=grRec(s,G.ek,sj);return r&&(r.fin!=null||r.exp!=null)})).length;
   const modeSeg=`<span class="seg grmode"><button data-gro="mode" data-v="" aria-pressed="${!G.mode}">내신</button><button data-gro="mode" data-v="t" aria-pressed="${G.mode==='t'}">자체시험</button></span>`;
   const shared=typeof syOn==='function'&&syOn()?(SH.grades.st.err?` · <span class="bad">공유 실패: ${esc(SH.grades.st.err)}</span>`:' · 잠금 없이 바로 저장'):'';
-  if(G.mode==='t')return `<div class="card-h"><h2>성적 관리 · ${esc(b.name)}</h2>${modeSeg}<span class="hint">학원 자체시험(단원테스트·내신대비 회차) 점수 · 재시험 · 면제${shared}</span></div>`+viewTests(b,G,ed);
-  let h=`<div class="card-h"><h2>성적 관리 · ${esc(b.name)}</h2>${modeSeg}<span class="hint">${esc(ekShort(G.ek))} · ${L.length}명 중 입력 ${nIn}명 · 등락은 같은 과목 바로 전 시험과 비교${skipN?` · <b>${ekMk(G.ek)==='f2'?'중3·고3':'고3'} ${skipN}명</b>은 이 시험이 없어 뺐어요`:''}${shared}</span><span class="sp"></span>${ed?'<button class="btn" data-act="grImport" title="구글 시트 중등부·고등부 시험결과 시트(.xlsx)를 그대로 넣으면 이름+학교로 맞춰 들어와요">시트 불러오기</button>':''}</div>
+  const ttl=mine?'내 반 성적':'성적 관리';const mineH=mine?grMineHint():'';
+  if(G.mode==='t')return `<div class="card-h"><h2>${ttl} · ${esc(b.name)}</h2>${modeSeg}<span class="hint">학원 자체시험(단원테스트·내신대비 회차) 점수 · 재시험 · 면제${mine?' · 같은 지점 시험은 다 보이고, 점수는 내 반 학생 칸만 적을 수 있어요':shared}</span></div>`+mineH+viewTests(b,G,ed&&!mine);
+  let h=`<div class="card-h"><h2>${ttl} · ${esc(b.name)}</h2>${modeSeg}<span class="hint">${esc(ekShort(G.ek))} · ${L.length}명 중 입력 ${nIn}명 · 등락은 같은 과목 바로 전 시험과 비교${skipN?` · <b>${ekMk(G.ek)==='f2'?'중3·고3':'고3'} ${skipN}명</b>은 이 시험이 없어 뺐어요`:''}${shared}</span><span class="sp"></span>${ed&&!mine?'<button class="btn" data-act="grImport" title="구글 시트 중등부·고등부 시험결과 시트(.xlsx)를 그대로 넣으면 이름+학교로 맞춰 들어와요">시트 불러오기</button>':''}</div>
   <div class="tools grtools"><label class="chk" style="gap:6px">연도 <select data-gro="y">${[y-2,y-1,y,y+1].map(yy=>`<option value="${yy}" ${yy===y?'selected':''}>${yy}</option>`).join('')}</select></label><span class="seg">${ekAll(y).map(ek=>`<button data-grek="${esc(ek)}" aria-pressed="${ek===G.ek}">${ek.split('|')[1]}학기 ${ek.split('|')[2]}</button>`).join('')}</span>
     <span class="seg cgg"><button data-grg="" aria-pressed="${!G.g}">전체</button>${grades.map(g=>`<button data-grg="${esc(g)}" aria-pressed="${G.g===g}">${esc(g)}</button>`).join('')}</span>
     <select data-gro="cls"><option value="">모든 반</option>${clsOpts.map(c=>`<option value="${c.id}" ${G.cls===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
     ${grQHTML(G)}
     <span class="sp"></span><label class="chk"><input type="checkbox" data-gro="out" ${G.out?'checked':''}> 퇴원 포함</label><span class="seg"><button data-gro="one" data-v="0" aria-pressed="${!G.one}">과목별 줄</button><button data-gro="one" data-v="1" aria-pressed="${!!G.one}">한 줄로</button></span></div>`;
-  if(!ed)h+='<div class="hint" style="padding:8px 16px">다른 지점 성적은 보기만 할 수 있어요</div>';
+  if(mine)h+=mineH;else if(!ed)h+='<div class="hint" style="padding:8px 16px">다른 지점 성적은 보기만 할 수 있어요</div>';
   h+=`<div class="sec grsec"><h3>점수 입력 <span class="hint">예상·확정 점수를 적으면 바로 저장돼요 · 등급은 학기 기말 줄에 · 이름을 누르면 학생 카드(성적 흐름·특이사항)</span></h3><div class="scroll grscroll">${G.one?grOneTable(b,L,G,ed):grRowTable(b,L,G,ed)}</div></div>`;
   h+=grStatsHTML(b,L,G);
   return h}
@@ -8669,6 +8731,9 @@ function grStatsHTML(b,L,G){const ek=G.ek;const st=G.stat||'cls';const v=(b.vers
   const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*10)/10:null;const rows=Object.values(grp).sort((a,z)=>sortKo(a.k,z.k)).map(o=>{const up=o.d.filter(x=>x>0).length,dn=o.d.filter(x=>x<0).length;return `<tr><td class="l"><b>${esc(o.k)}</b>${o.sub&&st!=='t'?` <small class="hint">${esc(o.sub)}</small>`:''}</td><td class="num">${o.n.size}</td><td class="num">${o.fin.length}</td><td class="num">${avg(o.exp)??'–'}</td><td class="num">${avg(o.fin)??'–'}</td><td class="num">${o.d.length?grDeltaHTML(avg(o.d)):'–'}</td><td class="num"><span class="grd up">▲${up}</span> <span class="grd dn">▼${dn}</span></td></tr>`});
   return `<div class="sec"><h3>성적 통계 <span class="hint">${esc(ekShort(ek))} · 확정 점수 기준</span><span class="sp"></span><span class="seg"><button data-gro="stat" data-v="cls" aria-pressed="${st==='cls'}">반별</button><button data-gro="stat" data-v="sch" aria-pressed="${st==='sch'}">학교별</button><button data-gro="stat" data-v="t" aria-pressed="${st==='t'}">선생님별</button></span></h3>
     <div class="scroll"><table class="tbl grst"><thead><tr><th class="l">${st==='cls'?'반':st==='sch'?'학교':'선생님'}</th><th>인원</th><th>확정 입력</th><th>예상 평균</th><th>확정 평균</th><th>평균 등락</th><th>상승 / 하락</th></tr></thead><tbody>${rows.join('')||'<tr><td colspan="7" class="hint">아직 점수가 없어요</td></tr>'}</tbody></table></div></div>`}
+/* 4.32.35 강사 「내 반 성적」 안내 띠 */
+function grMineHint(){if(!GRM.stu)return '<div class="grmine"><span>내 반 학생을 불러오는 중이에요…</span></div>';const n=GRM.stu.size;
+  return `<div class="grmine">${n?`<span><b>내 반 학생 ${n}명</b>의 내신 · 자체시험 점수를 적을 수 있어요 · 바로 저장돼요</span><span class="hint">시험 만들기 · 기준 점수 · 시트 불러오기는 지점장 · 원장님이 해요</span>`:`<span>${esc(GRM.err||'지금 시간표에 내가 선생님으로 들어간 반이 없어요')}</span>`}</div>`}
 /* ===== 입력 저장: 바뀐 칸을 모아 한 번에 (0.9초 뒤 또는 칸 떠날 때) · 잠금 없이 공유 자료로 ===== */
 const GRQ={pend:{},timer:0};
 /* 3.79.7: 찾기 칸 — 돋보기·지우기(×)·Ctrl+F · Enter면 첫 학생 첫 칸으로 · Esc 지움 */
@@ -8802,7 +8867,7 @@ function viewTests(b,G,ed){const grades=[...new Set(b.students.filter(s=>!isOut(
   let h=`<div class="tools grtools"><span class="seg tvseg"><button data-gro="tv" data-v="" aria-pressed="true">점수 표</button><button data-gro="tv" data-v="wk" aria-pressed="false">이번 주 · 통계</button></span><span class="seg cgg">${grades.map(g=>`<button data-gro="tg" data-v="${esc(g)}" aria-pressed="${G.tg===g}">${esc(g)} <small>${tstList(b,g).length}</small></button>`).join('')||'<span class="hint">학생이 없어요</span>'}</span>
     <select data-gro="cls"><option value="">모든 반</option>${clsOpts.map(c=>`<option value="${c.id}" ${G.cls===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>${whoSelHTML(b,G)}${serSel}${grQHTML(G)}
     <span class="sp"></span>${tsoHTML()}<label class="chk"><input type="checkbox" data-gro="out" ${G.out?'checked':''}> 퇴원 포함</label></div>${grActHTML(b,G,ed,true)}${ttL}`;
-  const cell=(s,t)=>{if(!tstFor(t,s))return `<td class="tcell tna" title="${esc(t.cls&&t.cls.length?t.cls.join('·')+' 반':tstSchTxt(t.sch))} 학생만 치는 시험"><span>—</span></td>`;const r=tstRes(t,s.id);const na=tstIsNA(t,s);const dl=(DL.D[t.id]||{})[s.id];return `<td class="tcell"><span class="griw"><input class="gri${r.x?' gx':''}${na?' gna':''}${r.sc==null&&!r.x&&tstAutoX(t,s)?' gxa':''}" type="text" inputmode="decimal" autocomplete="off" data-ti="${esc(t.id)}|${esc(s.id)}|sc" value="${r.x?'-':na?'미응시':r.sc==null?'':r.re!=null?r.sc+'/'+r.re:r.sc}" ${ed?'':'disabled'} placeholder="${r.sc==null&&!r.x&&tstAutoX(t,s)?'면제':'점수'}" title="${na?'미응시(보류) — 밀림에서 빠져요 · 점수를 적으면 점수로 · 지우면 다시 밀림으로':r.sc==null&&!r.x&&tstAutoX(t,s)?'첫 수업일 전 회차라 저절로 면제 · 점수를 적으면 점수로':'점수 · - 를 넣으면 면제(안 친 걸로 안 셈) · 미 를 넣으면 미응시(보류)'}"${t.cut&&r.sc!=null&&scE(r)<t.cut?' data-low="1"':''}${r.re!=null?' data-re="1"':''}>${t.cut&&r.sc!=null&&ed?`<button class="rebtn" data-act="reAdd" data-k="${esc(t.id)}|${esc(s.id)}" tabindex="-1" title="재시험 점수 넣기 (칸에 57/85처럼 적어도 돼요)">재</button>`:''}<span class="rev" aria-hidden="true">${r.re!=null&&r.sc!=null?revHTML(r):''}</span></span>${tstDlHTML(r.sc==null?null:dl,DL.C[t.id+'|'+s.id])}</td>`};
+  const cell=(s,t)=>{if(!tstFor(t,s))return `<td class="tcell tna" title="${esc(t.cls&&t.cls.length?t.cls.join('·')+' 반':tstSchTxt(t.sch))} 학생만 치는 시험"><span>—</span></td>`;const r=tstRes(t,s.id);const na=tstIsNA(t,s);const dl=(DL.D[t.id]||{})[s.id];return `<td class="tcell"><span class="griw"><input class="gri${r.x?' gx':''}${na?' gna':''}${r.sc==null&&!r.x&&tstAutoX(t,s)?' gxa':''}" type="text" inputmode="decimal" autocomplete="off" data-ti="${esc(t.id)}|${esc(s.id)}|sc" value="${r.x?'-':na?'미응시':r.sc==null?'':r.re!=null?r.sc+'/'+r.re:r.sc}" ${ed||grMineT(t,s)?'':'disabled'} placeholder="${r.sc==null&&!r.x&&tstAutoX(t,s)?'면제':'점수'}" title="${na?'미응시(보류) — 밀림에서 빠져요 · 점수를 적으면 점수로 · 지우면 다시 밀림으로':r.sc==null&&!r.x&&tstAutoX(t,s)?'첫 수업일 전 회차라 저절로 면제 · 점수를 적으면 점수로':'점수 · - 를 넣으면 면제(안 친 걸로 안 셈) · 미 를 넣으면 미응시(보류)'}"${t.cut&&r.sc!=null&&scE(r)<t.cut?' data-low="1"':''}${r.re!=null?' data-re="1"':''}>${t.cut&&r.sc!=null&&(ed||grMineT(t,s))?`<button class="rebtn" data-act="reAdd" data-k="${esc(t.id)}|${esc(s.id)}" tabindex="-1" title="재시험 점수 넣기 (칸에 57/85처럼 적어도 돼요)">재</button>`:''}<span class="rev" aria-hidden="true">${r.re!=null&&r.sc!=null?revHTML(r):''}</span></span>${tstDlHTML(r.sc==null?null:dl,DL.C[t.id+'|'+s.id])}</td>`};
   const avg=t=>{const L0=L;{const L=L0.filter(s=>tstFor(t,s));const a=L.map(s=>scE(tstRes(t,s.id))).filter(x=>x!=null);const nre=TSO()?0:L.filter(s=>{const r=tstRes(t,s.id);return r.re!=null&&t.cut&&r.sc<t.cut&&r.re>=t.cut}).length;const dd=L.map(s=>tstRes(t,s.id).sc==null?null:(DL.D[t.id]||{})[s.id]).filter(x=>x!=null);return a.length?{dl:dd.length?Math.round(dd.reduce((x,y)=>x+y,0)/dd.length*10)/10:null,n:a.length,avg:Math.round(a.reduce((x,y)=>x+y,0)/a.length*10)/10,ok:t.cut?a.filter(x=>x>=t.cut).length:null,nre,d:L.filter(s=>tstRes(t,s.id).d).length,s:L.filter(s=>tstRes(t,s.id).s).length}:null}};
   const naAll=ed&&!curS&&!G.ts&&SER.some(x=>(x.iv||x.pw)&&x.s0&&L.some(st=>tstFor(x,st)&&(tserPace(x,st.id).behind||0)>0));
   h+=`<div class="sec grsec"><h3>자체시험 점수 <span class="hint">${esc(G.tg||'')} · 점수 칸에 57/85 = 재시험 · - = 면제 · 미 = 미응시(보류) · 기준 점수 아래는 빨갛게 · ▲▼는 지난 회 대비</span>${naAll?`<button class="btn sm tnaall" data-act="tnaBulk" data-id="*" title="${esc(G.tg)} 정기시험 묶음 전부 · 오늘까지 밀린 칸만">밀린 회차 미응시로…</button>`:''}</h3>
@@ -11071,6 +11136,134 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(d.act==='obSave'||d.obany){t.disabled=true;const o=d.obany?{any:d.obany}:{url:$('obUrl').value.trim(),...($('obKey').value.trim()?{key:$('obKey').value.trim()}:{})};
     OBS.info=await bridge.obSet(o);if(OBS.info.ready&&!OBS.info.err){const r=await obKeysSync(true);toast(r&&r.ok?(d.obany?'담당 지점을 바꿨어요':'수신함에 연결했어요 · 지점 열쇠를 올렸어요'):(r&&r.err)||'지점 열쇠를 올리지 못했어요')}else toast(OBS.info.err||'주소와 열쇠를 넣어 주세요');UI.obOpen=true;render();if(OBS.info.ready)obTick(true)}},true);
 setTimeout(()=>obTick(true).then(()=>{if(UI.view==='students')render()}),9000);setInterval(()=>obTick(),3*60e3);
+
+/* ===== 4.32.35 Y-콕 계정 칸 (Y-Work 안에서만 · 구름 11 · 부원장님 12-16 「학생 관리는 시간표 쪽을 따라감」)
+   학생 창 「Y-콕 계정」 + 학생 관리 [Y-콕 계정 맞추기] 대조 목록
+   · 계정 주인은 Y-콕, 시간표 학생과 잇는 표는 Y-Work 서버(ymt_koklink) — 이 화면은 단추만
+   · 반(cls)은 넣지 않음 : 반 정본 옮기기는 원장님 · 별이 확인 뒤 (구름 11 3-4)
+   · 비밀번호는 서버가 만들어 한 번만 줌 → 화면에 한 번 보여 주고 지움 (어디에도 저장하지 않음)
+   · PC 프로그램에는 bridge.kokAcct 가 없어 늘 숨음 ===== */
+const KOK={pw:null,pwT:0,match:null,mbusy:false};
+/* 4.32.36 강사(Y-Work 내 반 성적과 같은 「내 반」)에게도 엶 — 원장님 12-17 (구름 15) · 내 반 학생 창에서만 · 맞추기 목록은 안 보임 */
+const kokT=()=>typeof grMine==='function'&&grMine();
+const kokOn=()=>!!(bridge&&bridge.kokAcct)&&typeof syOn==='function'&&syOn()&&!!SYNC.info&&(['owner','branch','staff'].includes(SYNC.info.role)||kokT());
+const kokCanB=b=>kokOn()&&!!b&&(kokT()?!!(GRM.br?GRM.br[b.id]:b.id===myBr()):!(typeof pcViewOnly==='function'&&pcViewOnly(b))&&(SYNC.info.role==='owner'||b.id===myBr()));
+const kokAdm=b=>kokCanB(b)&&!kokT(); /* 맞추기 목록 = 원장 · 부원장 · 행정 */
+const kokPair=()=>kokOn()&&!kokT()&&SYNC.info.role!=='staff'; /* 대조 목록 한꺼번에 잇기 = 원장 · 부원장만 */
+const KOK_MSG={KOK_LINKED:'이미 이어진 계정이 있어요',KOK_EXISTS:'같은 이름 · 학년 · 관의 계정이 이미 있어요 · 아래 후보에서 [잇기]를 눌러 주세요',KOK_GRADE:'학년이 초4~고3일 때만 만들 수 있어요',KOK_OUT:'퇴원한 학생은 만들 수 없어요',KOK_KWAN:'이 지점이 Y-콕의 어느 관인지 몰라요 · 원장님이 시간표 설정에서 정해 주세요',KOK_REFUSED:'Y-콕이 만들기를 거절했어요',KOK_TAKEN:'그 계정은 다른 학생과 이어져 있어요',KOK_NO_ACCT:'Y-콕에 그 계정이 없어요',KOK_NOT_LINKED:'이어진 계정이 없어서 초기화할 수 없어요',KOK_SCOPE:'이 직급은 이 일을 할 수 없어요 (만들기 · 초기화는 Y-콕 권한이 있어야 해요)',KOK_NOT_MINE:'내 반 학생의 Y-콕 계정만 다룰 수 있어요',KOK_DOWN:'Y-콕이 지금 꺼져 있어요 · 잠시 뒤 다시 해 주세요',FORBIDDEN:'이 학생의 계정은 다룰 수 없어요(직급 · 지점)',NO_STUDENT:'서버에 이 학생이 아직 없어요 · 시간표를 한 번 저장한 뒤 다시 해 주세요',PREVIEW:'미리 보기에서는 바꾸지 않아요'};
+const kokSoon=r=>!!r&&!r.ok&&r.status===404&&!r.code; /* 서버를 다시 켜기 전 = 길이 없음 */
+const kokErr=r=>!r?'서버에 연결되지 않아요':(KOK_MSG[r.code]||r.err||'잘 안 됐어요');
+const kokD=v=>{if(!v)return '';const d=new Date(v);return isNaN(d)?String(v).slice(0,10):`${d.getMonth()+1}/${d.getDate()}`};
+function kokPwClear(){KOK.pw=null;clearTimeout(KOK.pwT)}
+/* 학생 창 칸 */
+function kokSecHTML(b,s){if(!kokCanB(b)||!s)return '';if(kokT()&&GRM.stu&&!grMineS(s.id))return '';return `<div class="sic sikok" id="kokBox" data-br="${esc(b.id)}" data-sid="${esc(s.id)}"><h4>Y-콕 계정 <small>학생 앱</small></h4><div class="kokb"><span class="hint">불러오는 중…</span></div></div>`}
+function kokAcctHTML(a,o){o=o||{};const cls=(a.cls||[]).filter(Boolean);return `<div class="koka${o.cand?' cand':''}"><div class="kokl"><b class="mono">${esc(a.login||a.id||'')}</b>${a.name?`<span>${esc(a.name)}</span>`:''}<small class="hint">${esc([a.grade,a.branch].filter(Boolean).join(' · '))}</small>${a.trial?'<em class="koktag">체험</em>':''}${a.state&&a.state!=='active'?`<em class="koktag warn">${esc(a.state)}</em>`:''}</div>
+  <div class="kokm hint">${cls.length?`Y-콕 반 ${esc(cls.join(', '))}`:'Y-콕 반 없음'}${a.last_login?` · 마지막 접속 ${esc(kokD(a.last_login))}`:''}${a.expires?` · ${esc(kokD(a.expires))}까지`:''}</div>${o.btn||''}</div>`}
+function kokBodyHTML(r,sid){if(kokSoon(r))return '<span class="hint">학원 서버가 새로 켜지면 열려요 (준비 중)</span>';if(!r||!r.ok)return `<span class="kokerr">${esc(kokErr(r))}</span>`;
+  const pw=KOK.pw&&KOK.pw.sid===sid?`<div class="kokpw" role="status"><div><span class="hint">새 비밀번호</span> <b class="mono">${esc(KOK.pw.pw)}</b></div><div class="hint">지금 한 번만 보여요 · 학생에게 전해 주세요 · 아이디 <b class="mono">${esc(KOK.pw.login||'')}</b>${KOK.pw.note?` · ${esc(KOK.pw.note)}`:''}</div><div class="row"><button class="btn sm" data-kok="pwcopy">복사</button><button class="btn sm pri" data-kok="pwdone">다 봤어요</button></div></div>`:'';
+  const ymt=(r.ymtCls||[]).length?`<div class="hint kokymt">시간표 반 ${esc(r.ymtCls.join(', '))} · 반은 아직 Y-콕 학생관리에서 넣어요</div>`:'';
+  if(r.linked&&r.acct)return pw+kokAcctHTML(r.acct,{btn:`<div class="row kokbtn"><button class="btn sm" data-kok="reset">비밀번호 초기화</button><button class="btn sm" data-kok="unlink" data-label="잇기 끊기">잇기 끊기</button></div>`})+ymt;
+  if(r.missing)return `<div class="kokerr">이어 두었던 Y-콕 계정이 사라졌어요 · 끊고 다시 이어 주세요</div><div class="row kokbtn"><button class="btn sm" data-kok="unlink" data-label="잇기 끊기">잇기 끊기</button></div>`;
+  const C=r.cands||[];
+  return pw+`<div class="hint">아직 이어진 계정이 없어요${C.length?` · 이름 · 학년이 맞는 계정 ${C.length}개`:''}</div>${C.map(a=>kokAcctHTML(a,{cand:1,btn:`<div class="row kokbtn"><button class="btn sm" data-kok="link" data-k="${esc(a.id)}">이 계정과 잇기</button></div>`})).join('')}<div class="row kokbtn"><button class="btn sm${C.length?'':' pri'}" data-kok="create">${C.length?'그래도 새로 만들기':'새 계정 만들기'}</button><span class="hint">이름 + 학년으로 로그인하는 계정 · 반은 넣지 않아요</span></div>`+ymt}
+async function kokLoad(){let box=$('kokBox');if(!box)return;const sid=box.dataset.sid;
+  if(kokT()){if(!GRM.stu)await grMineLoad();box=$('kokBox');if(!box||box.dataset.sid!==sid)return;if(!grMineS(sid)){box.remove();return}} /* 강사 : 내 반 학생이 아니면 칸을 숨김 */if(KOK.pw&&KOK.pw.sid!==sid)kokPwClear();const r=await bridge.kokAcct(box.dataset.br,sid);const bx=$('kokBox');if(!bx||bx.dataset.sid!==sid)return;const el=bx.querySelector('.kokb');if(el)el.innerHTML=kokBodyHTML(r,sid)}
+async function kokDo(el){const box=el.closest('#kokBox');const k=el.dataset.kok;
+  if(k==='pwdone'){kokPwClear();kokLoad();return}
+  if(k==='pwcopy'){if(!KOK.pw)return;try{await navigator.clipboard.writeText(KOK.pw.pw);toast('복사했어요 · 붙여 넣은 뒤엔 지워 주세요')}catch(e){toast('복사하지 못했어요 · 화면을 보고 적어 주세요')}return}
+  if(!box)return;const br=box.dataset.br,sid=box.dataset.sid;
+  if(k==='unlink'&&!armed(el,'kokun','한 번 더 누르면 끊어요'))return;
+  if(k==='reset'&&!armed(el,'kokrs','한 번 더 누르면 새 비밀번호'))return;
+  el.disabled=true;let r;
+  if(k==='link')r=await bridge.kokLink(br,sid,el.dataset.k);
+  else if(k==='unlink')r=await bridge.kokUnlink(br,sid);
+  else if(k==='create')r=await bridge.kokCreate(br,sid);
+  else if(k==='reset')r=await bridge.kokReset(br,sid);
+  else return;
+  if(!r||!r.ok){el.disabled=false;toast(kokSoon(r)?'학원 서버가 새로 켜지면 돼요 (준비 중)':kokErr(r),5000);if(r&&r.code==='KOK_EXISTS')kokLoad();return}
+  if(r.pw){kokPwClear();KOK.pw={sid,pw:String(r.pw),login:(r.acct&&r.acct.login)||'',note:r.note||''};r.pw=null;KOK.pwT=setTimeout(()=>{kokPwClear();if($('kokBox'))kokLoad()},5*60*1000)} /* 5분 지나면 저절로 지움 */
+  toast(k==='link'?'이었어요':k==='unlink'?'잇기를 끊었어요':k==='create'?'계정을 만들었어요':'비밀번호를 새로 만들었어요');KOK.match=null;kokLoad()}
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-kok]');if(el){e.preventDefault();kokDo(el);return}const m=e.target.closest&&e.target.closest('[data-kokm]');if(m){if(m.type!=='checkbox')e.preventDefault();kokMDo(m)}});
+/* 모달을 닫으면 비밀번호도 지움 */
+new MutationObserver(()=>{const m=$('modal');if(KOK.pw&&(!m||m.hidden||!$('kokBox')))kokPwClear()}).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['hidden']});
+/* ===== 학생 관리 [Y-콕 계정 맞추기] — 처음 한 번 대조 목록 (읽기 · 원장 · 부원장은 자동 짝 한꺼번에 잇기) ===== */
+function kokMatchBtn(b){return kokAdm(b)?'<button class="btn" data-kokm="open" title="시간표 학생과 Y-콕 학생 계정을 짝지어 봐요">Y-콕 계정 맞추기</button>':''}
+const KOK_KIND={linked:['이어짐','ok'],auto:['짝 후보 하나','info'],many:['후보 여럿','warn'],none:['계정 없음','none'],missing:['계정 사라짐','err']};
+async function kokMatchDlg(){const b=B();if(!kokAdm(b))return;$('modal').hidden=false;$('modal').innerHTML=`<div class="dlg kokm" role="dialog" aria-modal="true" aria-labelledby="kmT" style="width:min(860px,100%)"><h2 id="kmT">Y-콕 계정 맞추기 · ${esc(b.name)}</h2><div id="kmBody"><span class="hint">불러오는 중…</span></div></div>`;
+  const r=await bridge.kokMatch(b.id);KOK.match=r&&r.ok?r:null;const el=$('kmBody');if(el)el.innerHTML=kokMatchHTML(r)}
+function kokMatchHTML(r){if(kokSoon(r))return '<div class="hint">학원 서버가 새로 켜지면 열려요 (준비 중)</div><div class="row"><span class="sp"></span><button class="btn" data-act="closeModal">닫기</button></div>';
+  if(!r||!r.ok)return `<div class="kokerr">${esc(kokErr(r))}</div><div class="row"><span class="sp"></span><button class="btn" data-act="closeModal">닫기</button></div>`;
+  const c=r.count||{};const rows=r.rows||[];const can=kokPair();const by=k=>rows.filter(x=>x.kind===k);
+  const chip=(k,n)=>`<span class="kmc ${KOK_KIND[k][1]}">${KOK_KIND[k][0]} <b>${n}</b></span>`;
+  const head=`<div class="kmsum">${['linked','auto','many','none','missing'].map(k=>chip(k,c[k]!=null?c[k]:by(k).length)).join('')}${c.clsDiff?`<span class="kmc warn">반 이름 다름 <b>${c.clsDiff}</b></span>`:''}${(r.kokOnly||[]).length?`<span class="kmc none">Y-콕에만 있음 <b>${r.kokOnly.length}</b></span>`:''}</div>
+    <div class="hint">짝만 이어요 · Y-콕 반은 바꾸지 않아요 · 학생 ${c.students!=null?c.students:rows.length}명 · ${esc(r.kwan||'')}</div>`;
+  const nm=x=>`<button class="lnk kmn" data-act="stCard" data-sid="${esc(x.sid)}"><b>${esc(x.name||sname(x.sid))}</b></button> <small class="hint">${esc(x.grade||'')}</small>`;
+  const acc=a=>a?`<b class="mono">${esc(a.login||a.id)}</b> <small class="hint">${esc([a.grade,a.branch].filter(Boolean).join(' · '))}</small>`:'';
+  const cls=x=>`<small class="hint">${esc((x.ymtCls||[]).join(', '))}</small>${x.clsSame===false?' <em class="koktag warn" title="시간표 반과 Y-콕 반 이름이 달라요 (반 맞추기 때 볼 자료)">반 다름</em>':''}`;
+  const A=by('auto');
+  const sAuto=A.length?`<div class="kms"><h3>짝 후보가 하나뿐인 학생 <small class="hint">이름 · 학년 · 관이 맞아요 · 확인하고 이어요</small>${can?'<span class="sp"></span><label class="chk"><input type="checkbox" data-kokm="all" checked> 모두</label>':''}</h3><table class="tbl kmt"><tbody>${A.map(x=>`<tr>${can?`<td class="ck"><input type="checkbox" data-kokpair="${esc(x.sid)}|${esc((x.cands&&x.cands[0]&&x.cands[0].id)||(x.acct&&x.acct.id)||'')}" checked aria-label="${esc(x.name||'')} 잇기"></td>`:''}<td class="l">${nm(x)}</td><td class="l">${cls(x)}</td><td class="l">→ ${acc((x.cands&&x.cands[0])||x.acct)}</td></tr>`).join('')}</tbody></table>${can?'<div class="row"><span class="sp"></span><button class="btn pri" data-kokm="pair">고른 짝 잇기</button></div>':'<div class="hint">한꺼번에 잇기는 원장님 · 부원장님이 해요 · 학생 창에서는 하나씩 이을 수 있어요</div>'}</div>`:'';
+  const list=(k,t,sub)=>{const L=by(k);return L.length?`<div class="kms"><h3>${t} <small class="hint">${sub}</small></h3><table class="tbl kmt"><tbody>${L.map(x=>`<tr><td class="l">${nm(x)}</td><td class="l">${cls(x)}</td><td class="l">${k==='many'?(x.cands||[]).map(acc).join('<br>'):k==='linked'?acc(x.acct):''}</td></tr>`).join('')}</tbody></table></div>`:''};
+  const ko=(r.kokOnly||[]);const sKo=ko.length?`<div class="kms"><h3>Y-콕에만 있는 계정 <small class="hint">시간표 학생과 짝이 없어요 · 퇴원생 · 체험 · 이름 표기가 다른 학생일 수 있어요</small></h3><div class="kmko">${ko.map(a=>`<span class="kmk">${acc(a)}${a.name?` <span>${esc(a.name)}</span>`:''}</span>`).join('')}</div></div>`:'';
+  return head+sAuto+list('many','후보가 여럿인 학생','이름을 누르면 학생 창에서 골라 이어요')+list('none','계정이 없는 학생','학생 창에서 [새 계정 만들기]')+list('missing','이어 둔 계정이 사라진 학생','학생 창에서 끊고 다시 이어요')+sKo+list('linked','이미 이어진 학생','')+'<div class="row"><span class="sp"></span><button class="btn" data-act="closeModal">닫기</button></div>'}
+async function kokMDo(el){const k=el.dataset.kokm;if(k==='open'){kokMatchDlg();return}
+  if(k==='all'){document.querySelectorAll('[data-kokpair]').forEach(x=>x.checked=el.checked);return}
+  if(k==='pair'){if(!kokPair())return;const b=B();const pairs=[...document.querySelectorAll('[data-kokpair]:checked')].map(x=>{const [sid,kokId]=x.dataset.kokpair.split('|');return {sid,kokId}}).filter(p=>p.sid&&p.kokId);if(!pairs.length){toast('고른 짝이 없어요');return}
+    if(!armed(el,'kokpair',`한 번 더 누르면 ${pairs.length}명 이어요`))return;el.disabled=true;const r=await bridge.kokMatchLink(b.id,pairs);
+    if(!r||!r.ok){el.disabled=false;toast(kokSoon(r)?'학원 서버가 새로 켜지면 돼요 (준비 중)':kokErr(r),5000);return}
+    const sk=r.skipped||[];toast(`${r.linked||0}명 이었어요${sk.length?` · ${sk.length}명은 건너뜀`:''}`,4500);kokMatchDlg()}}
+
+/* ===== 4.32.37 [Y-Work로 전체 보내기] (부원장님 12-16 「바로 보내기 단추」 · 설계.md 9장 · 구름 18)
+   프로그램 관리 탭 · 관리자 PC에서만 · 세 지점 시간표 + 공유 자료(학교 · 업무 · 성적 · 메모 시트)를 Y-Work 서버로 바로 보냄
+   업로드 열쇠는 원장님이 Y-Work [관리]에서 만들어(24시간 · 한 번만 보임) 부원장님이 이 창에 직접 넣음 — 화면 · 파일 · 기록 어디에도 남기지 않음
+   보낸 뒤 서버가 돌려준 숫자(학생 · 반 · 수업 · 판 · 선생님)를 이 PC 숫자와 나란히 보여 줌 · 끝나면 열쇠를 버리게(import/done finish) ===== */
+const YWI={busy:false,res:null,base:'https://ymath.familyds.com:8443'};
+const ywiOn=()=>!!(bridge&&bridge.ywImport)&&typeof isOwner==='function'&&isOwner()&&!(typeof isViewer==='function'&&isViewer());
+function ywiCur(b){return (b.versions||[]).find(v=>v.id===b.current)||{classes:[],sessions:[]}}
+function ywiCount(b){const v=ywiCur(b);const S=b.students||[];return {students:S.filter(s=>!isOut(s)).length,studentsAll:S.length,classes:(v.classes||[]).length,sessions:(v.sessions||[]).length,versions:(b.versions||[]).length,teachers:(b.teachers||[]).length}}
+const YWI_F=[['students','재원(퇴원 뺀)'],['studentsAll','학생 전체'],['classes','반'],['sessions','수업 칸'],['versions','시간표 판'],['teachers','선생님']];
+function ywiShared(){const L=[];['schools','tasks','grades'].forEach(n=>{if(DB[n]&&typeof DB[n]==='object')L.push({name:n,lab:{schools:'학교 정보',tasks:'업무',grades:'성적'}[n],data:DB[n]})});
+  (DB.branches||[]).forEach(b=>{const d=DB['ms_'+b.id];if(d&&d.list&&Object.keys(d.list).length)L.push({name:'ms_'+b.id,lab:`메모 시트 · ${b.name}`,data:d})});
+  if(DB.msheets&&DB.msheets.list&&Object.keys(DB.msheets.list).length)L.push({name:'msheets',lab:'메모 시트(예전 한 파일)',data:DB.msheets});return L}
+const ywiKB=o=>{const n=JSON.stringify(o).length;return n>1048576?`${Math.round(n/1048576*10)/10}MB`:`${Math.max(1,Math.round(n/1024))}KB`};
+function ywiHTML(){if(!ywiOn())return '';return `<div class="sec ownbox" id="ywiBox"><h3>Y-Work로 옮기기 <small class="hint">처음 한 번 · 바꾸는 날 한 번 더</small></h3><div class="row"><span class="hint">세 지점 시간표와 공유 자료(학교 · 업무 · 성적 · 메모 시트)를 Y-Work 서버로 바로 보내요 · 원장님이 Y-Work [관리]에서 만든 <b>업로드 열쇠</b>(24시간 · 한 번만 보임)가 있어야 해요 · 평문 파일은 남지 않아요</span><span class="sp"></span><button class="btn pri" data-ywi="open">Y-Work로 전체 보내기</button></div></div>`}
+function ywiDlg(){if(!ywiOn())return;if(UI.edit){toast('수정 모드를 끝내고(적용 · 취소) 보내 주세요 — 적용한 시간표만 보내요',5000);return}YWI.res=null;
+  const B=DB.branches||[],SHL=ywiShared();
+  $('modal').hidden=false;$('modal').innerHTML=`<div class="dlg ywi" role="dialog" aria-modal="true" aria-labelledby="ywiT" style="width:min(760px,100%)"><h2 id="ywiT">Y-Work로 전체 보내기</h2>
+  <div class="hint">이 PC에 있는 <b>적용된</b> 시간표를 그대로 보내요 · 서버에 있던 것은 서버가 백업(「전체 보내기 전」)으로 남겨요</div>
+  <div class="ywig"><label for="ywiBase">서버 주소</label><input id="ywiBase" value="${esc(YWI.base)}" spellcheck="false" autocomplete="off">
+  <label for="ywiKey">업로드 열쇠</label><input id="ywiKey" type="password" autocomplete="off" spellcheck="false" placeholder="원장님이 Y-Work에서 만든 열쇠를 붙여 넣기"></div>
+  <div class="hint">열쇠는 이 창을 닫으면 지워져요 · 이 PC · 파일 · 기록 어디에도 남지 않아요</div>
+  <div class="scroll" style="max-height:46vh;margin-top:12px"><table class="tbl ywit"><thead><tr><th class="l">보낼 것</th>${YWI_F.map(f=>`<th>${f[1]}</th>`).join('')}<th>크기</th><th class="l">결과</th></tr></thead><tbody>
+  ${B.map(b=>{const c=ywiCount(b);return `<tr data-ywib="${esc(b.id)}"><td class="l"><b>${esc(b.name)}</b></td>${YWI_F.map(f=>`<td class="num" data-f="${f[0]}">${c[f[0]]}</td>`).join('')}<td class="num">${ywiKB(b)}</td><td class="l ywir"><span class="hint">대기</span></td></tr>`}).join('')}
+  ${SHL.map(x=>`<tr data-ywis="${esc(x.name)}"><td class="l">${esc(x.lab)}</td><td colspan="${YWI_F.length}"></td><td class="num">${ywiKB(x.data)}</td><td class="l ywir"><span class="hint">대기</span></td></tr>`).join('')}
+  </tbody></table></div>
+  <div class="ywisum" id="ywiSum"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:12px"><span class="sp"></span><button class="btn" data-act="closeModal">닫기</button><button class="btn pri" data-ywi="go">보내기</button></div></div>`;
+  setTimeout(()=>{const k=$('ywiKey');if(k)k.focus()},30)}
+function ywiRow(sel,html,cls){const tr=document.querySelector(sel);if(!tr)return;const td=tr.querySelector('.ywir');if(td){td.innerHTML=html;td.className='l ywir'+(cls?' '+cls:'')}}
+async function ywiGo(btn){if(YWI.busy)return;const key=(($('ywiKey')||{}).value||'').trim(),base=(($('ywiBase')||{}).value||'').trim().replace(/\/+$/,'');
+  if(!key){toast('업로드 열쇠를 넣어 주세요');return}if(!base){toast('서버 주소를 넣어 주세요');return} /* https 검사는 main.js 가 함 */
+  if(!armed(btn,'ywigo','한 번 더 누르면 보내요'))return;YWI.busy=true;YWI.base=base;btn.disabled=true;const sum=$('ywiSum');let bad=0,miss=0;
+  const call=(path,body)=>bridge.ywImport({base,key,path,body});
+  try{
+    /* 보내기 전에 최신으로 (다른 PC가 올린 것 받기 · 공유 자료도) */
+    if(sum)sum.innerHTML='<span class="hint">최신 자료를 받는 중…</span>';
+    try{if(typeof syncPull==='function')await syncPull({silent:true})}catch(e){}
+    try{for(const n of ['schools','tasks','grades'])if(typeof shPull==='function')await shPull(n,{force:true})}catch(e){}
+    for(const b of DB.branches||[]){const sel=`tr[data-ywib="${CSS.escape(b.id)}"]`;ywiRow(sel,'<span class="hint">보내는 중…</span>');const mine=ywiCount(b);
+      const r=await call('branch',{data:b});if(!r||!r.ok){bad++;ywiRow(sel,esc((r&&r.err)||'보내지 못했어요'),'bad');if(r&&(r.status===401||r.status===403||r.status===429))break;continue}
+      const sc=r.counts||{};const diff=YWI_F.filter(f=>sc[f[0]]!=null&&sc[f[0]]!==mine[f[0]]);if(diff.length)miss++;
+      ywiRow(sel,`${diff.length?`<b class="ywid">서버 숫자가 달라요</b> ${diff.map(f=>`${f[1]} ${mine[f[0]]}→${sc[f[0]]}`).join(' · ')}`:'<b class="ywiok">맞음</b>'} <small class="hint">rev ${esc(String(r.rev??''))}</small>`,diff.length?'warn':'ok')}
+    if(!bad)for(const x of ywiShared()){const sel=`tr[data-ywis="${CSS.escape(x.name)}"]`;ywiRow(sel,'<span class="hint">보내는 중…</span>');
+      const r=await call('shared',{name:x.name,data:x.data});if(!r||!r.ok){bad++;ywiRow(sel,esc((r&&r.err)||'보내지 못했어요'),'bad');if(r&&(r.status===401||r.status===403||r.status===429))break;continue}ywiRow(sel,'<b class="ywiok">보냄</b>','ok')}
+    let fin=null;if(!bad){fin=await call('done',{finish:true})}
+    YWI.res={at:Date.now(),bad,miss,fin:!!(fin&&fin.ok)};
+    if(sum)sum.innerHTML=bad?`<div class="box warn"><span>${bad}개를 보내지 못했어요 · 위 줄의 까닭을 보고 다시 눌러 주세요 (보낸 것은 다시 보내도 서버가 새 판으로 받아요)</span></div>`
+      :`<div class="box ok"><span><b>다 보냈어요</b> · ${fin&&fin.ok?'열쇠는 서버에서 버렸어요':'끝 알림을 못 보내서 열쇠가 24시간 뒤에 저절로 없어져요'}${miss?` · <b>숫자가 다른 지점 ${miss}곳</b>은 구름에게 알려 주세요`:' · 숫자가 모두 맞아요'}</span></div>`;
+    if(!bad){const k=$('ywiKey');if(k)k.value=''}
+  }finally{YWI.busy=false;btn.disabled=false}}
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-ywi]');if(!el)return;e.preventDefault();if(el.dataset.ywi==='open')ywiDlg();else if(el.dataset.ywi==='go')ywiGo(el)});
+/* 창을 닫으면 열쇠 칸도 같이 사라짐(모달 내용이 바뀜) — 따로 들고 있는 변수 없음 */
 </script>
 <script>/* ================= 도움말 (사용 설명서 · 관리자 도움말) =================
    그림: 데모 자료로 찍은 화면(test/helpshots.js → app/helpimg.js, 처음 도움말 열 때만 불러옴) · F(이름,설명)
@@ -11178,7 +11371,7 @@ const HELP=[
   <li><b>청강 날</b>: PC 지점 시간표 위에 <b>오늘</b> 띠(입학일이 오늘인 학생 = 첫 수업, 오늘 청강 학생 · 반·선생님·시간)가 떠요. 폰은 맨 위 남색 <b>오늘</b> 카드, 그날 요일 반 카드에 <b>+첫날 1 · +청강 1</b>. 앞으로 있을 청강은 폰 <b>청강 예정</b> 칸에.</li>
   <li><b>[방문상담]</b> (4.29.2): 학부모가 학원에 오는 <b>날짜·시간</b>을 남겨요(PC 문의 줄 · 지점장·관리자 폰 문의 카드 시트). 버튼이 <b>방문 12/5 16:00</b>으로 바뀌고 지나면 <b>방문함</b>. 지점장·행정·관리자 폰과 PC에만 보여요(선생님 폰 X). 당일엔 오늘 띠·오늘 카드에 <b>방문상담</b>, 앞으로 있을 건 폰 <b>방문상담 예정</b> 칸에.</li>
   ${HF('vsdlg','방문상담 — 날짜와 시간 (데모 자료)')}
-  <li><b>입학 예정 학생도</b> (4.29.3): [학생 관리] <b>신입 · 입학 예정</b> 칸의 예정 학생 줄에 [방문상담]·[청강 잡기]가 있어요(폰은 관리 → 입학 문의 맨 위 '입학 예정' 묶음). 문의에서 입학 예정으로 옮기면 잡아 둔 청강·방문상담이 따라가요.</li>
+  <li><b>입학 예정 → 다시 입학 문의</b> (4.32.38): 첫 수업일이 미정이 되면, [학생 관리] <b>신입 · 입학 예정</b> 줄의 <b>[문의로]</b>나 학생 정보 창 <b>[입학 문의로 되돌리기]</b>를 두 번 눌러요(폰은 입학 예정 카드 아래 버튼). 학생 목록과 반에서 빠지고 입학 문의 <b>문의 중</b>으로 돌아가요. 원래 문의가 있으면 그 문의로 돌아가 메모·청강·방문상담이 그대로 남고, 희망일에는 예정이던 첫 수업일이 들어가요. 소개비 줄은 지워지니 다시 입학할 때 새로 넣어요. 첫 수업일이 지나 재원이 된 학생은 되돌릴 수 없어요.${HF('prebk','학생 정보 창 — 입학 예정 학생의 [입학 문의로 되돌리기]')}</li><li><b>입학 예정 학생도</b> (4.29.3): [학생 관리] <b>신입 · 입학 예정</b> 칸의 예정 학생 줄에 [방문상담]·[청강 잡기]가 있어요(폰은 관리 → 입학 문의 맨 위 '입학 예정' 묶음). 문의에서 입학 예정으로 옮기면 잡아 둔 청강·방문상담이 따라가요.</li>
   ${HF('trbar','시간표 위 오늘 띠 — 첫 수업·청강·방문상담 (데모 자료)')}
   <li>지점장·행정 PC에서만 보이고 선생님 폰에는 안 나가요. 지점장 폰 [관리] 탭에는 진행 중인 문의와 <b>입학 취소한 지 30일 안 된 문의</b>만 가요(취소한 문의는 번호 빼고 · 4.06.0).</li></ul>`},
  {id:'msh',t:'메모 시트 (지점장·행정)',b:`
@@ -11522,7 +11715,7 @@ const HELP=[
   <li><b>공지가 눈에 띄게</b>(4.32.29): 선생님이 시간표를 열면 <b>공지 창</b>이 떠요 — [확인]은 이번만 닫고(다시 열면 또 떠요), [오늘 그만 보기]는 그날은 안 띄워요. 공지는 <b>'오늘'·'전체' 맨 위 카드</b>로도 보이고, 확인 전엔 오늘 탭에 빨간 점이 붙어요. 카드의 <b>[확인했어요]</b>를 누르면 한 줄로 접히고 점이 사라지며 그 공지는 더 이상 창으로 뜨지 않아요(접힌 줄을 누르면 다시 펼쳐져요). 공지를 새로 쓰면 다시 떠요. 확인 여부는 각자 폰·PC에만 남아요.</li>
   ${HF('m-annpop','폰 — 열면 뜨는 공지 창')}</ul>`},
  {id:'sync',t:'지점 연동 (여러 PC)',b:`
-  <ul><li><b>Y-Work로 옮기는 중</b>(4.32.31 · 시험판): 원장님 결정으로 시간표가 Y-Work 안의 [시간표] · [업무] · [관리] 「시간표·업무」로 옮겨 가요. 지금은 원장님·부원장님만 시험판으로 보고, 다른 분들은 이 PC 프로그램을 그대로 써요. Y-Work 안에서는 위쪽이 흰 한 줄 머리이고, 창을 좁히면 오늘 시간표(공지 · 오늘 오는 학생 · 내 업무 · 내 오늘 수업)만 보여요. 바꾸는 날은 시험판 비교가 끝난 뒤 정해요.</li>
+  <ul><li><b>Y-Work로 옮기는 중</b>(4.32.31 · 시험판): 원장님 결정으로 시간표가 Y-Work 안의 [시간표] · [업무] · [관리] 「시간표·업무」로 옮겨 가요. 지금은 원장님·부원장님만 시험판으로 보고, 다른 분들은 이 PC 프로그램을 그대로 써요. Y-Work 안에서는 위쪽이 흰 한 줄 머리이고, 창을 좁히면 오늘 시간표(공지 · 오늘 오는 학생 · 내 업무 · 내 오늘 수업)만 보여요. 바꾸는 날은 시험판 비교가 끝난 뒤 정해요.</li><li><b>[Y-Work로 전체 보내기]</b>(4.32.37 · 관리자 PC): [프로그램 관리] 맨 위 <b>Y-Work로 옮기기</b> 칸의 단추예요. 원장님이 Y-Work [관리]에서 만든 <b>업로드 열쇠</b>(24시간 · 한 번만 보임)를 창에 붙여 넣고 [보내기]를 두 번 누르면, 세 지점 시간표와 공유 자료(학교 · 업무 · 성적 · 메모 시트)가 평문 파일 없이 서버로 바로 가요. 지점마다 이 PC 숫자(재원 · 학생 전체 · 반 · 수업 칸 · 판 · 선생님)와 서버가 받은 숫자를 나란히 보여 주고, 다 보내면 서버가 열쇠를 버려요. 수정 모드 중에는 못 보내요(적용한 시간표만). 바꾸는 날에도 한 번 더 눌러 최신으로 보내요.${HF('ywi','Y-Work로 전체 보내기 창 · 지점마다 숫자 맞춰 보기')}</li><li><b>Y-Work 안에서 바뀐 것</b>(4.32.34~35): 판 안 탭 줄은 숨기고, 화면 고르기는 Y-Work 탭과 [관리] 차림표가 맡아요. <b>반 관리</b>는 [관리] 맨 앞으로 옮겼어요(행정은 보기만 · 넣기 · 빼기 단추가 안 보여요).</li><li><b>강사 「내 반 성적」</b>(4.32.35 · Y-Work 안에서만): 강사는 [시간표] 위쪽 <b>[내 반 성적]</b>에서 <b>내 반 학생</b>의 내신(예상 · 확정 · 등급)과 자체시험 점수를 적어요. 자체시험은 같은 지점 시험이 다 보이고 점수는 내 반 칸만 적혀요. 시험 만들기 · 기준 점수 · 시트 불러오기는 지점장 · 원장님 몫이고, 내 반이 아닌 칸은 서버가 받지 않아요(「일부 칸은 저장되지 않았어요」).</li><li><b>Y-콕 계정 칸</b>(4.32.35 · Y-Work 안에서만): 학생 창에 <b>Y-콕 계정</b> 칸이 생겨요 — 이어진 학생 앱 계정 보기 · [이 계정과 잇기] · [새 계정 만들기] · [비밀번호 초기화] · [잇기 끊기]. 새 비밀번호는 한 번만 보여 주고 어디에도 남기지 않아요. 학생 관리 위 <b>[Y-콕 계정 맞추기]</b>는 시간표 학생과 Y-콕 계정을 짝지어 보는 목록이에요(짝 후보 하나뿐인 학생은 원장님 · 부원장님이 한꺼번에 이어요). Y-콕 반은 아직 Y-콕 학생관리에서 넣어요. <b>강사</b>(4.32.36 · 원장님 결정)는 <b>내 반 학생</b>의 학생 창에서만 이 칸을 써요(맞추기 목록은 없어요 · 조교는 보기 · 잇기 · 끊기만).</li>
   <li>지점장 PC·행정 PC는 부원장님께 받은 <b>연결 코드</b>로 연결해요. 자기 지점은 고치고, 다른 지점은 시간표만 봐요.</li>
   <li><b>먼저 수정 모드를 켠 PC만</b> 그 지점을 고쳐요(위쪽 "🔒 ○○ 수정 중"). [적용]하면 다른 PC로 올라가고 잠금이 풀려요.</li>
   <li><b>나스 빠른 동기화</b>: PC끼리는 학원 나스(<code>서성완T › 1. 프로그램 › Y-MATH시간표</code>) <b>하나로만</b> 주고받아요. 저장은 바로, 다른 PC엔 <b>몇 초 안에</b> 보여요(4초마다 확인). 원본이 하나라 어느 쪽이 최신인지 헷갈릴 일이 없어요.</li>
