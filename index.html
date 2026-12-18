@@ -1833,7 +1833,7 @@ function stBody(){const b=D&&B();const {a}=thGet();const me=ME();const mt=me&&b&
    ${!wide&&!standalone()?`<div class="str"><span>홈 화면에 추가 안내<small>앱처럼 바로 여는 방법</small></span><button class="stb" data-st="inst">다시 보기</button></div>`:''}</div>
   <div class="stg"><h4>계정</h4>
    <div class="str"><span>${D&&D.v2?esc(D.myName||(mt&&mt.name)||''):mt?esc(mt.name):'이름 없음'}<small>${D&&D.v2?(isOwn()?'관리자':isAdm()?'행정 선생님':'선생님')+' 코드로 로그인':'이 폰에서 고른 이름'}</small></span>${D&&!D.v2?`<button class="stb" data-st="reme">${mt?'바꾸기':'정하기'}</button>`:''}<button class="stb out" data-st="logout">로그아웃</button></div></div>
-  <div class="stv">Y-MATH 시간표 · v4.32.37</div>`;return h}
+  <div class="stv">Y-MATH 시간표 · v4.32.38</div>`;return h}
 function stOpen(){shOpen(`<div id="stb">${stBody()}</div><div class="sbtn"><button data-act="shClose" class="pri">닫기</button></div>`,{cls:'stsh'})}
 const thOpen=stOpen;
 function stRe(){const w=$('stb');if(w)w.innerHTML=stBody()}
@@ -1909,7 +1909,7 @@ function cheerLine(b){const {ctx,pools,myT,adm}=cheerCtx(b);const list=[];pools.
   const seed=`${tdStr()}|${ctx}|${b.id}|${myT||(adm?D.myName:'')}`;let h=2166136261;for(let i=0;i<seed.length;i++){h^=seed.charCodeAt(i);h=Math.imul(h,16777619)}
   const line=list[(h>>>0)%list.length];const nm=myT?T(b,myT):adm?(D.myName||''):'';return nm&&!/선생님/.test(line)?`${esc(nm)} 선생님, ${esc(line)}`:esc(line)}
 const footBody=b=>{const me=ME();const mt=me&&b&&me.br===b.id&&TT(b,me.t);
-  return `<div class="foot">${b&&!b._nx?`<div class="cheer">${cheerLine(b)}</div>`:''}${isOwn()?`${esc(D.myName||'')} <small class="admt own">관리자</small> · `:isAdm()?`${esc(D.myName||'')} <small class="admt">행정</small> · `:D&&D.v2?`내 이름: ${esc(D.myName||(mt&&mt.name)||'')} · `:mt?`내 이름: ${esc(mt.name)} <button class="lnk" data-act="reMe">바꾸기</button> · `:'<button class="lnk" data-act="reMe">내 이름 정하기</button> · '}<button class="lnk" data-act="stOpen">설정</button><div class="vv">Y-MATH 시간표 · v4.32.37</div></div>`};
+  return `<div class="foot">${b&&!b._nx?`<div class="cheer">${cheerLine(b)}</div>`:''}${isOwn()?`${esc(D.myName||'')} <small class="admt own">관리자</small> · `:isAdm()?`${esc(D.myName||'')} <small class="admt">행정</small> · `:D&&D.v2?`내 이름: ${esc(D.myName||(mt&&mt.name)||'')} · `:mt?`내 이름: ${esc(mt.name)} <button class="lnk" data-act="reMe">바꾸기</button> · `:'<button class="lnk" data-act="reMe">내 이름 정하기</button> · '}<button class="lnk" data-act="stOpen">설정</button><div class="vv">Y-MATH 시간표 · v4.32.38</div></div>`};
 const foot=nd=>{const b=D&&B();if(nd)return '<div class="gpad" aria-hidden="true"></div>';return `${!b?'':dockHTML(b,false)}${footBody(b)}`};
 document.addEventListener('click',async e=>{if(DESK){const tl=e.target.closest&&e.target.closest('a.tel');if(tl){e.preventDefault();const n=tl.querySelector('b');const v=n?n.textContent:'';try{await navigator.clipboard.writeText(v)}catch(err){}fzToast('번호를 복사했어요 · '+v,1800);return}}if(memoClick(e))return;if(amClick(e))return;if(rqClick(e))return;const th=e.target.closest&&e.target.closest('th[data-dcol],th[data-tcol]');if(th&&pzV()&&pzV().contains(th)){pzZoomTh(th);return}const gc=e.target.closest('.gc');if(gc&&!ST.nm){gc.classList.toggle('op');if(pzV())setTimeout(()=>{pzMeasure();pzDock();pzApply()},340);return}
   const t=e.target.closest('button');if(!t)return;
@@ -2645,7 +2645,7 @@ document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D)load()});
 /* 새 버전(화면 파일) 불러오기 — 관리자 폰 [PC·업데이트]의 버튼으로만 (선생님 폰은 예전처럼 저절로): 올라가 있는 화면이 더 새 버전이면 바로 다시 열기, 창이 열려 있으면 아래 [지금 바꾸기] 띠
    주소 뒤에 ?v=버전을 붙여 다시 열어서 폰·GitHub에 남은 옛 화면을 건너뜀 */
-const MVER='4.32.37';const VC={last:0,nv:''};
+const MVER='4.32.38';const VC={last:0,nv:''};
 const vGt=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
 function verGo(v){try{sessionStorage.setItem('m_vgo',v)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(v)+'&t='+Date.now())}
 async function verChk(manual,resume){if(!manual&&Date.now()-VC.last<5*60000)return;VC.last=Date.now();if(manual)fzToast('새 버전 확인 중…',1200);
@@ -2806,7 +2806,7 @@ function exAsgSheet(b,i){const o=exAsgL(b)[+i];if(!o)return;ST.exo={lab:o.lab,id
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-exo]');if(!t||!ST.exo)return;e.stopPropagation();const on=t.getAttribute('aria-pressed')!=='true';t.setAttribute('aria-pressed',String(on));if(on)ST.exo.off.delete(t.dataset.exo);else ST.exo.off.add(t.dataset.exo);const n=ST.exo.ids.length-ST.exo.off.size;const g=$('exGo');if(g){g.textContent=`${n}명 지시`;g.disabled=!n}},true);
 /* 4.29.3 입학 예정 학생 카드 시트: 학생 정보(연락처는 받은 사람만) + [방문상담]·[청강 잡기] */
 function amPreSheet(b,sid){const s=S(b,sid);if(!s)return;const q=tgtM(b,'s:'+sid);const mine=b.sessions.filter(o=>{const c=C(b,o.cls);return c&&sMem(b,o,c).includes(sid)});
-  shOpen(`${stuInfo(b,sid,mine,sps(b).filter(x=>(x.members||[]).includes(sid)))}<div class="sbtn iqsch" style="margin-top:12px"><button class="${q&&q.vs?'on vs':''}" data-iqvs="s:${esc(sid)}">${esc(vsLbM(q||{}))}</button><button class="${q&&q.tr?'on tr':''}" data-iqtr="s:${esc(sid)}">${esc(trLbM(b,q||{}))}</button></div><div class="sbtn" style="margin-top:8px"><button class="pri" data-act="shClose" style="flex:1">닫기</button></div>`,{cls:'stsh amsh'})}
+  shOpen(`${stuInfo(b,sid,mine,sps(b).filter(x=>(x.members||[]).includes(sid)))}<div class="sbtn iqsch" style="margin-top:12px"><button class="${q&&q.vs?'on vs':''}" data-iqvs="s:${esc(sid)}">${esc(vsLbM(q||{}))}</button><button class="${q&&q.tr?'on tr':''}" data-iqtr="s:${esc(sid)}">${esc(trLbM(b,q||{}))}</button></div><div class="sbtn" style="margin-top:8px">${isRO()?'':`<button data-preback="${esc(sid)}" data-nm="${esc(s.name)}">입학 문의로 되돌리기</button>`}<button class="pri" data-act="shClose" style="flex:1">닫기</button></div>${isRO()?'':'<p class="ssub" style="margin-top:8px">예정일이 미정이 되면 되돌려요 · 반에서도 빠지고, 메모·청강·방문상담은 문의에 그대로</p>'}`,{cls:'stsh amsh'})}
 /* 3.78.2: 문의 카드는 .aiql 안에 — 넓은 화면은 여러 칸 */
 const iqNwN=b=>{try{return ((OX(b)||{}).inq||[]).filter(q=>q.st==='open'&&q.nw).length}catch(e){return 0}}; /* 4.24.0 새 온라인 상담 신청(아직 확인 안 한 것) */
 function amIq(b){const Q=OX(b).inq||[];const L=Q.filter(q=>q.st==='open').sort((a,z)=>(a.want||'9').localeCompare(z.want||'9'));const C0=Q.filter(q=>q.st==='cancel');
@@ -2931,6 +2931,7 @@ function amClick(e){let t=e.target.closest&&e.target.closest('button,select,a,in
   if(ds.act==='amIqPreGo'){const d=$('iqF').value;if(!d){const f=$('iqF');f.classList.add('bad');f.focus();try{f.showPicker&&f.showPicker()}catch(e){}fzToast('첫 수업일을 골라 주세요');return true} /* 3.75.3: 지난 날짜면 그날부터 재원 */const ops=[{op:'iqReg',a:{id:ds.qid,from:d}}];/* 3.75.2: 반 여러 개 */const pk=[...document.querySelectorAll('#iqC .pk[aria-pressed="true"]')].map(x=>x.dataset.pk);pk.forEach(cv=>{const [cid,tt]=cv.split('|');ops.push({op:'mAdd',a:{sid:'$new',cls:cid,t:tt}})});adSend(ops,`${ds.nm} ${d>tdStr()?'입학 예정 '+mdA(d):mdA(d)+'부터 재원'}${pk.length?` · 반 ${pk.length}개`:''}`,t);return true}
   if(ds.pk){const on=t.getAttribute('aria-pressed')!=='true';t.setAttribute('aria-pressed',String(on));return true}
   if(ds.pkmore){const r=t.nextElementSibling;if(r){r.hidden=false;r.style.display='contents'}t.remove();return true}
+  if(ds.preback){if(!amArm(t,'한 번 더 누르면 문의로'))return true;adSend([{op:'iqUnpre',a:{sid:ds.preback}}],`${ds.nm} 입학 예정 → 다시 문의`,t);return true} /* 4.32.38 */
   if(ds.iqnow){if(!amArm(t,'한 번 더'))return true;adSend([{op:'iqReg',a:{id:ds.iqnow,from:''}}],`${ds.nm} 바로 재원`,t);return true}
   if(ds.iqx){if(!amArm(t,'한 번 더'))return true;adSend([{op:'iqX',a:{id:ds.iqx}}],`${ds.nm} 입학취소`,t);return true}
   if(ds.iqback){adSend([{op:'iqX',a:{id:ds.iqback,back:1}}],`${ds.nm} 다시 문의 중으로`,t);return true}
