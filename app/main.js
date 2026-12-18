@@ -55,7 +55,7 @@ const LVTMP=path.join(require('os').tmpdir(),'ymt-lv');const lvTmpClean=()=>{try
 /* 4.16.0 열람 전용 PC(원장님용 · role 'viewer'): 전 지점 자료를 받아 보기만 — 올리기·잠금·요청 처리·Y-Note 내보내기·폰 화면 올리기를 여기서 통째로 막음 */
 const RO_MSG='열람 전용 PC라 저장할 수 없어요';
 function isRO(){try{const c=mob&&mob.sync;return !!(c&&c.on&&c.role==='viewer')}catch(e){return false}}
-const RO_BLOCK={obAck:()=>({ok:false}),obSet:()=>({err:RO_MSG}),obKeys:()=>({ok:false,err:RO_MSG}),obPull:()=>({ok:true,off:true,list:[]}),syncPush:()=>({ok:false,ro:1,err:RO_MSG,shas:{},conflicts:[]}),sharedPush:()=>({ok:false,ro:1,err:RO_MSG}),syncLock:()=>({ok:false,ro:1,err:RO_MSG}),syncDelete:()=>({ok:false,ro:1,err:RO_MSG}),saveDraft:()=>false,rqComment:()=>({ok:false,err:RO_MSG}),rqClose:()=>({ok:false,err:RO_MSG}),ynSetup:()=>({ok:false,ro:1,err:RO_MSG}),ywExport:()=>({ok:false,ro:1,err:RO_MSG})};
+const RO_BLOCK={obAck:()=>({ok:false}),obSet:()=>({err:RO_MSG}),obKeys:()=>({ok:false,err:RO_MSG}),obPull:()=>({ok:true,off:true,list:[]}),syncPush:()=>({ok:false,ro:1,err:RO_MSG,shas:{},conflicts:[]}),sharedPush:()=>({ok:false,ro:1,err:RO_MSG}),syncLock:()=>({ok:false,ro:1,err:RO_MSG}),syncDelete:()=>({ok:false,ro:1,err:RO_MSG}),saveDraft:()=>false,rqComment:()=>({ok:false,err:RO_MSG}),rqClose:()=>({ok:false,err:RO_MSG}),ynSetup:()=>({ok:false,ro:1,err:RO_MSG}),ywExport:()=>({ok:false,ro:1,err:RO_MSG}),ywImport:()=>({ok:false,ro:1,err:RO_MSG})};
 {const h0=ipcMain.handle.bind(ipcMain);ipcMain.handle=(ch,fn)=>h0(ch,(e,...a)=>(RO_BLOCK[ch]&&isRO())?RO_BLOCK[ch]():fn(e,...a))}
 ipcMain.handle('lvPdf',async(e,o)=>{try{const buf=Buffer.from(String((o&&o.b64)||''),'base64');if(buf.length<5||buf.slice(0,4).toString('latin1')!=='%PDF')return {ok:false,err:'PDF 파일이 아니에요'};if(buf.length>8*1024*1024)return {ok:false,err:'파일이 너무 커요'};
   const nm=(String((o&&o.name)||'결근서류.pdf').replace(/[\\/:*?"<>|]+/g,'_').slice(0,80).replace(/\.pdf$/i,'')||'결근서류')+'.pdf';
@@ -279,7 +279,7 @@ async function encV2(v,extra){let db;try{db=JSON.parse(fs.readFileSync(FILE,'utf
 /* 4.19.4 올라가 있는 view.json(j)에 이 PC(vj)보다 새로 적용된 지점이 하나라도 있으면 true → 안 올림 (켜자마자 아직 못 받은 PC·연동이 끊긴 PC가 옛 시간표로 덮던 것) */
 /* 4.30.4 폰 자료 모양 번호 · 4.30.5부터는 프로그램 버전 번호 그 자체(build.py가 ENG_VER를 채움) → 손으로 올릴 일 없이
    더 새 판이 올린 view.json은 옛 판 PC가 절대 덮지 않음 (4.30.4 PC는 fmt>1이면 안 덮으니 그대로 맞물림) */
-const ENG_VER='4.32.25';
+const ENG_VER='4.32.37';
 const VIEW_FMT=ENG_VER.split('.').map(Number).reduce((a,x,i)=>a+x*[10000,100,1][i],0);
 const viewOlder=(vj,j)=>{if(j&&(+j.fmt||0)>VIEW_FMT)return true;if(!j||!j.sa||!vj||!vj.sa)return false;return Object.keys(j.sa).some(id=>id in vj.sa&&(+j.sa[id]||0)>(+vj.sa[id]||0))};
 /* 4.31.7 올라가 있는 폰 시간표에 이 PC보다 새 지점이 있어도, 그게 나스(원본)에 없는 것(나스에 못 붙은 PC가 저 혼자 고친 것)이면 이 PC가 옛것이 아님 → 막지 않고 올림
@@ -1116,6 +1116,20 @@ ipcMain.handle('ywExport',async(e,j)=>{const d=ywDir();if(!d)return {ok:false,er
   await nsT(fs.promises.mkdir(d,{recursive:true}),5000);const sp=path.join(d,'시간표_내보내기.json');
   let so=null;try{so=JSON.parse(await nsT(fs.promises.readFile(sp,'utf8'),5000))}catch(err){}if(so&&JSON.stringify(so.branches)===JSON.stringify(o.branches)&&so.app===o.app)return {ok:true,same:1};
   o.at=Date.now();o.atText=new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul'});const tmp=sp+'.tmp';await nsT(fs.promises.writeFile(tmp,JSON.stringify(o,null,1),'utf8'),5000);await nsRen(tmp,sp);return {ok:true}}catch(err){try{logErr('ywExport',err)}catch(e2){}return {ok:false,err:String(err.message||err)}}});
+/* 4.32.37 [Y-Work로 전체 보내기] — 관리자 PC가 지점 · 공유 자료를 Y-Work 서버(/api/ymt/import/…)로 바로 보냄 (설계.md 9장 · 구름 18)
+   업로드 열쇠는 화면에서 부원장님이 넣은 것을 그때그때 머리글로만 실어 보냄 — 어디에도 저장 · 기록하지 않음 · 평문 파일도 만들지 않음 */
+const YWI_PATH={branch:1,shared:1,done:1};
+ipcMain.handle('ywImport',async(e,o)=>{try{const c=syCfg();if(c.on&&c.role!=='owner')return {ok:false,err:'프로그램 관리자 PC에서만 보낼 수 있어요'};
+  o=o||{};const base=String(o.base||'').trim().replace(/\/+$/,'');if(!/^https:\/\/[\w.-]+(:\d{2,5})?$/.test(base)&&!process.env.YMT_YWI_TEST)return {ok:false,err:'주소는 https:// 로 시작해야 해요 (예: https://ymath.familyds.com:8443)'};
+  const key=String(o.key||'').trim();if(!key||key.length>300)return {ok:false,err:'업로드 열쇠를 넣어 주세요'};if(!YWI_PATH[o.path])return {ok:false,err:'길이 달라요'};
+  const body=JSON.stringify(o.body||{});if(body.length>8*1024*1024)return {ok:false,err:`자료가 8MB를 넘어요 (${Math.round(body.length/1048576*10)/10}MB)`};
+  const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),90000);let r;
+  try{r=await fetch(base+'/api/ymt/import/'+o.path,{method:'POST',headers:{'Content-Type':'application/json','X-Ymt-Upload-Key':key,'User-Agent':'ymath-timetable'},body,signal:ac.signal})}
+  catch(err){return {ok:false,err:ac.signal.aborted?'서버가 90초 동안 답하지 않았어요':'Y-Work 서버에 연결하지 못했어요 · 주소와 인터넷을 확인해 주세요'}}finally{clearTimeout(tm)}
+  let j=null;try{j=await r.json()}catch(err){}
+  if(r.status>=200&&r.status<300)return Object.assign({ok:true,status:r.status},j&&typeof j==='object'?j:{});
+  return {ok:false,status:r.status,code:(j&&j.code)||'',err:(j&&(j.error||j.err))||(r.status===401||r.status===403?'열쇠가 맞지 않거나 시간이 지났어요':r.status===429?'여러 번 틀려서 잠시 막혔어요 · 10분 뒤 다시 해 주세요':`서버 오류 ${r.status}`)}}
+  catch(err){try{logErr('ywImport',err)}catch(e2){}return {ok:false,err:String(err.message||err)}}});
 const YNC={};/* 파일별 풀어 둔 것 (크기·시각 같으면 다시 안 풂) */
 function ynDec(priv,line){try{const o=JSON.parse(line);if(o.e!==1)return null;const key=crypto.privateDecrypt({key:priv,padding:crypto.constants.RSA_PKCS1_OAEP_PADDING,oaepHash:'sha256'},Buffer.from(o.k,'base64'));const dc=crypto.createDecipheriv('aes-256-gcm',key,Buffer.from(o.iv,'base64'));dc.setAuthTag(Buffer.from(o.tag,'base64'));const r=JSON.parse(Buffer.concat([dc.update(Buffer.from(o.ct,'base64')),dc.final()]).toString('utf8'));return r&&typeof r==='object'?r:null}catch(e){return null}}
 ipcMain.handle('ynLogs',async(e,o)=>{const d=ynDir();if(!d)return {ok:false,err:'나스 동기화가 꺼져 있어요'};let k;try{k=JSON.parse(fs.readFileSync(YNK,'utf8'))}catch(err){return {ok:false,err:'열쇠가 아직 없어요'}}
