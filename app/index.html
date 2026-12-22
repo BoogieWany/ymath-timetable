@@ -1724,6 +1724,21 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .dlg.ywi .ywit td,.dlg.ywi .ywit th{padding:6px 8px;white-space:nowrap}.dlg.ywi .ywit td.ywir{white-space:normal;min-width:150px}
 .dlg.ywi .ywir.bad{color:var(--err)}.dlg.ywi .ywiok{color:var(--ok)}.dlg.ywi .ywid{color:var(--warn)}
 .dlg.ywi .ywisum{margin-top:10px}
+/* 4.32.51 옛 PC 프로그램 잠그기 */
+.draftbar.mvbar{background:var(--info-bg);color:var(--info)}.draftbar.mvbar .hint{color:inherit;opacity:.86}
+.ownbox .mvrow{margin-top:10px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--navy) 8%,transparent)}
+.ownbox .mvon{display:inline-flex;align-items:center;gap:6px;color:var(--navy)}.ownbox .mvon::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--navy)}
+.dlg.mvd .mvsteps{margin:12px 0 12px 20px;padding:0;font-size:13.5px;line-height:1.9;color:var(--fg)}
+.dlg.mvd .box.warn{margin-top:8px}
+
+/* 4.32.39 Y-Work · 이어진 지점 없음 안내 */
+.nobr{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:var(--bg);padding:24px}
+.nobrc{max-width:420px;text-align:center;background:var(--panel);border-radius:20px;padding:32px 28px;box-shadow:0 1px 2px rgba(20,30,60,.06),0 8px 24px rgba(20,30,60,.06);animation:nobrIn .25s cubic-bezier(.23,1,.32,1)}
+.nobrc h2{margin:8px 0 8px;font-size:20px;letter-spacing:-.2px}
+.nobrc p{margin:0 0 20px;line-height:1.6;color:var(--muted);word-break:keep-all}
+.nobri{width:48px;height:48px;margin:0 auto;border-radius:14px;display:grid;place-items:center;font-size:22px;color:#1F2F5C;background:rgba(31,47,92,.08)}
+@keyframes nobrIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.nobrc{animation:none}}
 </style>
 </head>
 <body>
@@ -4088,7 +4103,7 @@ var qrcode = function() {
 /* 4.01.0 펼침 메뉴(details.impm·.thm): 바깥을 누르거나 항목을 고르면 닫힘 */
 document.addEventListener('click',e=>{document.querySelectorAll('details.impm[open],details.thm[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.impm-l button'))d.open=false})},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details.impm[open],details.thm[open]').forEach(d=>d.open=false)});
-const APPVER='4.32.38', APPDATE='2026-12-03';
+const APPVER='4.32.51', APPDATE='2026-12-03';
 const DAYS=['월','화','수','목','금','토','일'];
 // 파스텔 추천 색 52가지 (밝은 24 + 조금 진한 24 + 무채색 4)
 const PALETTE=['#F1C9C5','#F1D4C5','#F1DFC5','#F1EAC5','#EEF1C5','#E3F1C5','#D8F1C5','#CDF1C5','#C5F1C9','#C5F1D4','#C5F1DF','#C5F1EA','#C5EEF1','#C5E3F1','#C5D8F1','#C5CDF1','#C9C5F1','#D4C5F1','#DFC5F1','#EAC5F1','#F1C5EE','#F1C5E3','#F1C5D8','#F1C5CD','#E3A6A0','#E3B7A0','#E3C7A0','#E3D8A0','#DEE3A0','#CDE3A0','#BCE3A0','#ABE3A0','#A0E3A6','#A0E3B7','#A0E3C7','#A0E3D8','#A0DEE3','#A0CDE3','#A0BCE3','#A0ABE3','#A6A0E3','#B7A0E3','#C7A0E3','#D8A0E3','#E3A0DE','#E3A0CD','#E3A0BC','#E3A0AB','#E5E1D8','#D8DEE6','#E8D9CF','#D9E4D7'];
@@ -4297,7 +4312,7 @@ async function holdEdit(){await saveNow();UI._draft=JSON.stringify(DB);if(ORIG)D
   hist.u=[];hist.r=[];UI.picked=null;UI.sel=null;render();toast('초안을 보관했어요 · 지금은 원본 시간표예요. 스위치를 켜면 이어서 고칠 수 있어요')}
 function draftAge(){try{const d=JSON.parse(UI._draft||'null');if(!d||!d.updated)return '';const t=new Date(d.updated);return `${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`}catch(e){return ''}}
 async function applyEdit(){if(UI.applying)return;UI.applying=true;renderMode();try{await applyEditGo();if(!UI.edit&&typeof ynTTPush==='function')ynTTPush();if(!UI.edit&&typeof ywTick==='function')setTimeout(ywTick,1500)}finally{UI.applying=false;renderMode()}}
-async function applyEditGo(){if(typeof isStaff==='function'&&isStaff()){toast(STF_NO('시간표 수정'));await discardEdit();render();return}if(UI.stale||await staleCheck()){staleDlg();return}{const nb=DB.branches.find(b=>fmtNew(b)&&canEditB(b.id));if(nb){fmtBlock(nb);return}}if(typeof syOn==='function'&&syOn()){const pre=await syncPreApply();if(pre.conflicts.length){const ch=await syConflictDlg(pre.conflicts);if(ch==='cancel'){render();return}
+async function applyEditGo(){if(typeof isMoved==='function'&&isMoved()){toast(RO_MSG,6000);try{mvSettle()}catch(e){}return}if(typeof isStaff==='function'&&isStaff()){toast(STF_NO('시간표 수정'));await discardEdit();render();return}if(UI.stale||await staleCheck()){staleDlg();return}{const nb=DB.branches.find(b=>fmtNew(b)&&canEditB(b.id));if(nb){fmtBlock(nb);return}}if(typeof syOn==='function'&&syOn()){const pre=await syncPreApply();if(pre.conflicts.length){const ch=await syConflictDlg(pre.conflicts);if(ch==='cancel'){render();return}
     if(ch==='theirs'){try{if(bridge)await bridge.backupNamed(JSON.stringify(DB),'내수정_버림')}catch(e){}await discardEdit();await syncPull({full:true});toast('상대 것을 받고 내 수정은 버렸어요 · 버린 것은 백업 폴더에 있어요',5000);return}
     SYNC.force=new Set(pre.conflicts.map(c=>c.id))}}
   delete DB._baseHash;
@@ -4309,6 +4324,7 @@ async function applyEditGo(){if(typeof isStaff==='function'&&isStaff()){toast(ST
 async function discardEdit(){if(ORIG)DB=JSON.parse(ORIG);UI.edit=false;document.body.classList.remove('editing');try{if(bridge)await bridge.clearDraft();else localStorage.removeItem('ymt_draft')}catch(e){}
   ORIG=null;hist.u=[];hist.r=[];UI.picked=null;UI.sel=null;render();toast('초안을 버리고 원래 시간표로 돌아왔어요');if(typeof syOn==='function'&&syOn())await syncAfterDiscard()}
 function renderMode(){const m=$('modeBox');if(!m)return;
+  if(typeof isMoved==='function'&&isMoved()){m.innerHTML='<span class="robadge" title="시간표는 Y-Work로 옮겼어요 · 이 프로그램은 보기만 돼요">Y-Work로 옮김 · 보기만</span>';$('undoRow').hidden=true;return}
   if(typeof isViewer==='function'&&isViewer()){m.innerHTML='<span class="robadge" title="전 지점을 볼 수 있지만 고칠 수는 없어요">열람 전용</span>';return}
   if(typeof isStaff==='function'&&isStaff()&&!UI.edit){m.innerHTML='<span class="robadge" title="학생 정보·상태·연락처, 입학 문의, 업무, 자체시험 점수, 학교 정보는 바로 고칠 수 있어요 · 시간표(반·수업·반 배정·보관함)는 지점장·관리자 PC에서">행정 · 시간표는 보기만</span>';return}
   // 보기 ↔ 수정 토글. 수정 중에 끄면 [적용] / [버리기] 중 고르기
@@ -4812,7 +4828,7 @@ function viewAdmin(){const b=B();
   <div class="sec" id="mobBox"><h3>폰으로 보기</h3><div class="hint">불러오는 중…</div></div>
   <div class="sec" id="rqBox"><h3>선생님 보강 등록</h3><div class="hint">불러오는 중…</div></div>
   <div class="sec"><h3>데이터 관리</h3><div class="row"><button class="btn" data-act="importBackup">백업 파일 불러오기</button><button class="btn danger" data-act="resetAllDlg" style="margin-left:auto">전체 초기화</button></div><div class="hint">백업 저장·폴더 열기는 [설정 → 데이터]에 있어요.</div></div>`}
-const ADMV=()=>UI.view==='admin'&&isOwner()&&!isViewer();
+const ADMV=()=>UI.view==='admin'&&isOwner()&&!isViewerRole();
 const admGoTab='<button class="tlink" data-act="admTabGo">[프로그램 관리] 탭</button>';
 
 /* ================= 버전 패널 ================= */
@@ -4858,7 +4874,7 @@ function render(){
   {const VO=typeof pcViewOnly==='function'&&pcViewOnly(b);const HID=['students','teacher','grades','export'];if(VO&&HID.includes(UI.view))UI.view='grid';document.querySelectorAll('.tab').forEach(t=>{if(HID.includes(t.dataset.v))t.hidden=VO});UI._vo=VO} /* 지점장 PC가 다른 지점을 볼 때: 시간표만 */
   document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===(UI.view==='student'?'students':UI.view)));
   ISS=analyze();
-  if(UI.view==='admin'&&!(SYNC.ready&&isOwner()&&!isViewer()))UI.view='settings';{const at=$('admTab');if(at)at.hidden=!(SYNC.ready&&isOwner()&&!isViewer())} /* 연동 정보를 읽기 전엔 숨김 — 처음 켤 때 잠깐 보이지 않게 */
+  if(UI.view==='admin'&&!(SYNC.ready&&isOwner()&&!isViewerRole()))UI.view='settings';{const at=$('admTab');if(at)at.hidden=!(SYNC.ready&&isOwner()&&!isViewerRole())} /* 연동 정보를 읽기 전엔 숨김 — 처음 켤 때 잠깐 보이지 않게 */
   const wide=['classes','students','settings','help','teacher','admin','stats','school','grades','tasks','export'].includes(UI.view);
   $('side').hidden=wide;
   const sc=$('view').querySelector('.scroll');const keep=sc?[sc.scrollLeft,sc.scrollTop]:null;
@@ -5540,7 +5556,7 @@ document.addEventListener('click',async e=>{
     case 'rqRotate':rqRotate(el);break;
     case 'keyLater':$('keyBar').hidden=true;fitGrid();break;
     case 'rqKeyGo':{const st=JSON.parse(localStorage.getItem('ymt_acc')||'{}');st.rqBox=true;localStorage.setItem('ymt_acc',JSON.stringify(st));UI.view='settings';render();setTimeout(()=>{const t=$('rqTok');if(t){t.scrollIntoView({block:'center'});t.focus()}},400);break}
-    case 'keyGo':$('modal').hidden=true;UI.view=(isOwner()&&!isViewer())?'admin':'settings';render();setTimeout(()=>{const t=$('ghTok');if(t){for(let d=t.closest('details');d;d=d.parentElement&&d.parentElement.closest('details'))d.open=true;t.scrollIntoView({block:'center'});t.focus()}},600);break;
+    case 'keyGo':$('modal').hidden=true;UI.view=(isOwner()&&!isViewerRole())?'admin':'settings';render();setTimeout(()=>{const t=$('ghTok');if(t){for(let d=t.closest('details');d;d=d.parentElement&&d.parentElement.closest('details'))d.open=true;t.scrollIntoView({block:'center'});t.focus()}},600);break;
     case 'spNew':spOpen(null);break;
     case 'spSave':spSave();break;
     case 'spCancel':UI.spd=null;$('modal').hidden=true;break;
@@ -5874,12 +5890,22 @@ function loadBadAsk(pre){return new Promise(async ok=>{let inf=pre||{ok:false};i
     const r=await bridge.loadBadFix(a==='bak'?{f:inf.f}:{fresh:true});if(!r||!r.ok){toast((r&&r.err)||'되살리지 못했어요',4000);return}
     m.removeEventListener('click',on);m.hidden=true;m.innerHTML='';if(a==='bak')setTimeout(()=>toast('백업으로 되살렸어요 · 깨진 파일은 백업 폴더에 있어요',5000),600);ok(a==='bak'?r.txt:null)};
   m.addEventListener('click',on)})}
+function noBranchShow(){document.title=`Y-MATH 시간표 ${APPVER}`;const d=document.createElement('div');d.className='nobr';d.setAttribute('role','status');
+  d.innerHTML=`<div class="nobrc"><div class="nobri" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></div><h2>볼 수 있는 지점이 없어요</h2><p>이 계정에 아직 시간표 지점이 이어지지 않았어요.<br>원장님께 <b>지점 연결</b>을 부탁해 주세요 · 연결되면 다시 열면 바로 보여요.</p><button class="btn" type="button" onclick="location.reload()">다시 열기</button></div>`;document.body.appendChild(d)}
 (async function init(){
   if(document.readyState==='loading')await new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true})); /* 4.32.31 뒤쪽 스크립트(auto.js·special.js …)가 다 읽힌 뒤 시작 — Y-Work(브라우저)에선 자료가 바로 올 수 있음 */
   let txt=null;
   try{txt=bridge?await bridge.load():localStorage.getItem('ymt_db')}catch(e){}
   if(txt&&typeof txt==='object'&&txt.bad)txt=await loadBadAsk();
   try{DB=txt?JSON.parse(txt):null}catch(e){DB=null;toast('저장 파일을 읽지 못해 처음 데이터로 시작해요 (백업 폴더 확인)')}
+  /* 4.32.39 Y-Work: 이 계정에 이어진 지점이 0개면(서버 지점 짝 빈칸 등 · 구름 20) 처음 자료로 바꾸지도, 저장하지도 않고 안내만 */
+  /* 4.32.40 구름 21: 이 사람 서버 사본(local/main)이 지점 0개면 먼저 서버 지점 자료를 받아 채움(빈 자료는 저장하지 않음) · 그래도 0개면 안내만 */
+  if(DB&&Array.isArray(DB.branches)&&!DB.branches.length&&bridge&&bridge.__ymt){
+    try{const r=await bridge.syncPull({});const L=(r&&r.ok&&Array.isArray(r.changed))?r.changed.filter(c=>c&&!c.err&&c.data&&c.data.id):[];
+      if(L.length){DB.branches=L.map(c=>c.data);DB.syncKnown=Object.assign({},DB.syncKnown||{});L.forEach(c=>{if(c.sha)DB.syncKnown[c.id]=c.sha});
+        let home='';try{const inf=bridge.syncInfo?await bridge.syncInfo():null;home=(inf&&(inf.home||inf.branch))||''}catch(e){}
+        DB.currentBranch=DB.branches.some(b=>b.id===home)?home:DB.branches[0].id;markDirty()}}catch(e){}
+    if(!DB.branches.length){window.__lgo=true;noBranchShow();return}}
   if(!DB||!Array.isArray(DB.branches)){DB=JSON.parse(JSON.stringify(SEED));UI.firstRun=!txt;markDirty()}
   DB.branches.forEach(migB);
   try{HIST=bridge&&bridge.histLoad?(await bridge.histLoad())||[]:JSON.parse(localStorage.getItem('ymt_hist')||'[]')}catch(e){HIST=[]}histAdopt(DB);try{if(histTrim())histSave()}catch(e){}
@@ -6227,8 +6253,36 @@ const syOn=()=>!!(SYNC.info&&SYNC.info.on);
 /* 관리자 잠금: 프로그램 관리자 PC라도 비밀번호를 정해 두면 평소엔 '내 지점 모드'(지점 관리자와 같은 권한). [관리자 열기] + 비밀번호로만 전체 권한 */
 const ADM={open:false};
 /* 4.16.0 열람 전용 PC(원장님용): 보는 건 프로그램 관리자와 같고(전 지점·전부), 고치는 건 전부 막음 */
-const isViewer=()=>syOn()&&SYNC.info.role==='viewer';
-const RO_MSG='열람 전용 PC예요 · 볼 수만 있고 고칠 수는 없어요';
+const isViewerRole=()=>syOn()&&SYNC.info.role==='viewer';
+/* 4.32.51 Y-Work로 옮긴 뒤 잠근 PC(부원장님 12-22): 프로그램 관리자 PC가 [옛 PC 프로그램 잠그기]를 누르면 모든 PC가 '보기만' — 고치는 길은 열람 전용과 똑같이 전부 막고(isViewer),
+   보이는 범위는 원래 역할 그대로(지점장은 자기 지점 · 행정은 자기 지점 · 관리자는 전부). Y-Work 안(bridge.__ymt)에서는 절대 걸리지 않음 */
+const isMoved=()=>syOn()&&!!(SYNC.info.moved&&SYNC.info.moved.on)&&!(bridge&&bridge.__ymt);
+const isViewer=()=>isViewerRole()||isMoved();
+const RO_MSG_V='열람 전용 PC예요 · 볼 수만 있고 고칠 수는 없어요',RO_MSG_M='시간표를 Y-Work로 옮겨서 이 프로그램은 보기만 돼요 · 고치는 일은 Y-Work에서 해 주세요';
+Object.defineProperty(window,'RO_MSG',{configurable:true,get(){return isMoved()?RO_MSG_M:RO_MSG_V}});
+/* 잠금 상태가 바뀜(main 이 알림 · 켤 때): 잠기는 순간 이 PC에만 있던 것(못 올린 수정 · 고치던 초안)은 백업 폴더에 남기고 알려 줌 — Y-Work에는 안 들어간 것이라서 */
+const MVS={busy:false,held:false,lost:null,told:false};
+function mvApply(m,first){if(!SYNC.info)return;const was=isMoved();SYNC.info.moved=m||null;const now=isMoved();if(was===now&&!(first&&now))return;
+  if(now)mvOn();else{RO.snap=null;MVS.held=false;MVS.lost=null;MVS.told=false;toast('잠금이 풀렸어요 · 이 프로그램에서 다시 고칠 수 있어요',5000)}
+  try{render()}catch(e){}try{renderSyncState()}catch(e){}}
+function mvOn(){const pend=(DB.syncPending||[]).filter(id=>DB.branches.some(b=>b.id===id));const ed=!!UI.edit;
+  if(pend.length||ed){try{bridge.backupNamed(JSON.stringify(DB),ed?'옮기기전_수정중':'옮기기전_못올린수정')}catch(e){}}
+  if(pend.length){const k=DB.syncKnown=DB.syncKnown||{};pend.forEach(id=>delete k[id]);MVS.lost=pend.map(syBName);setTimeout(()=>{try{syncPull({silent:true})}catch(e){}},400)} /* 못 올린 지점은 나스 것(Y-Work로 간 것)으로 다시 받음 */
+  if(!ed)try{RO.snap=JSON.stringify(DB.branches)}catch(e){}
+  mvSettle()}
+/* 수정 모드였으면 초안을 보관하고 보기 화면으로(자동 배치 미리보기 · 적용 중이면 끝난 뒤 — 4초마다 다시 봄) · 알림 창은 한 번만 */
+async function mvSettle(){if(!isMoved()||MVS.busy)return;
+  if(UI.edit){if(UI.applying||UI.entering||UI.peek||(typeof AUTO!=='undefined'&&AUTO.prev))return;MVS.busy=true;
+    try{await holdEdit();try{await bridge.syncUnlock([...SYNC.mine])}catch(e){}SYNC.mine.clear();SYNC.offline.clear();SYNC.held.clear();SYNC.lost={};MVS.held=true;try{RO.snap=JSON.stringify(DB.branches)}catch(e){}renderSyncState()}catch(e){}finally{MVS.busy=false}}
+  if((MVS.held||MVS.lost)&&!MVS.told&&$('modal').hidden){MVS.told=true;$('modal').hidden=false;$('modal').innerHTML=`<div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="mvlT" style="width:min(520px,100%)"><h2 id="mvlT">시간표를 Y-Work로 옮겼어요</h2>
+    <div class="box warn"><span>${MVS.held?'이 PC에서 <b>고치던 초안</b>은 적용되지 않았어요.':''}${MVS.lost?` 이 PC에서 고치고 <b>나스에 아직 못 올린 수정</b>(${esc(MVS.lost.join(', '))})이 있었어요.`:''} 이 내용은 <b>Y-Work에 들어가지 않았어요</b>.</span></div>
+    <div class="hint" style="line-height:1.7">그때 자료는 이 PC의 백업 폴더에 「옮기기전_${MVS.held?'수정중':'못올린수정'}」 이름으로 남겨 뒀어요. 필요한 내용은 Y-Work에서 다시 고쳐 주세요 · 잘 모르겠으면 부원장님께 알려 주세요.</div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-act="mvBak">백업 폴더 열기</button><button class="btn pri" data-act="closeModal">확인</button></div></div>`}}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-act="mvBak"]');if(!t)return;try{bridge.bakOpen&&bridge.bakOpen()}catch(_){}});
+function mvBar(){let el=$('mvBar');const m=isMoved()?SYNC.info.moved:null;if(!m){if(el&&!el.hidden){el.hidden=true;try{fitGrid&&fitGrid()}catch(e){}}return}
+  if(!el){el=document.createElement('div');el.id='mvBar';el.className='draftbar mvbar';const t=document.querySelector('.top');if(!t)return;t.appendChild(el)}
+  const h=`<b>시간표는 Y-Work로 옮겼어요</b><span class="hint">이 프로그램은 ${fmtT(m.at)}에 잠겨서 그때 자료를 <b>보기만</b> 할 수 있어요 · 고치는 일은 Y-Work [시간표] · [업무]에서 해 주세요</span>`;
+  if(el.hidden||el.innerHTML!==h){el.hidden=false;el.innerHTML=h;try{fitGrid&&fitGrid()}catch(e){}}}
 const realOwner=()=>!syOn()||SYNC.info.role==='owner'||SYNC.info.role==='viewer';
 const admLocked=()=>syOn()&&SYNC.info.role==='owner'&&!!SYNC.info.pw&&!ADM.open;
 const isOwner=()=>realOwner()&&!admLocked();
@@ -6339,6 +6393,7 @@ async function syncLockCur(){if(!syOn())return true;const id=B().id;
   if(!canEditB(id)){toast(`${B().name}은(는) 보기만 할 수 있어요 · 내 지점(${syBName(myBr())})으로 바꿔 주세요${admLocked()?' · 다른 지점은 설정 맨 위 [관리자 모드]':''}`);return false}
   if(SYNC.mine.has(id)||SYNC.offline.has(id))return true;
   const r=await bridge.syncLock(id);if(r.ok){SYNC.mine.add(id);renderSyncState();return true}
+  if(r.moved){toast(RO_MSG_M,6000);try{SYNC.info=await bridge.syncInfo();mvApply(SYNC.info.moved,true)}catch(e){}return false}
   if(r.offline){SYNC.offline.add(id);toast(syNet()+'에 연결되지 않아 잠그지 못했어요 · 이 PC에서 고치고, [적용]하면 연결될 때 올라가요',5000);return true}
   if(canForceUnlock(id)){lockForceDlg(id,r);return false}
   toast(`${r.by||'다른 관리자'} 님이 ${fmtT(r.at)}부터 ${B().name}을(를) 고치고 있어요 · 끝나면 고칠 수 있어요`,5000);return false}
@@ -6364,17 +6419,17 @@ async function syncAfterApply(){if(!syOn())return;const ids=[...new Set([...SYNC
     try{r=await bridge.syncPush(items)}catch(e){r={ok:false,err:e.message,shas:{}}}finally{SYNC.pushing=false;try{if(bridge.pushBusy)bridge.pushBusy(false)}catch(e){}}Object.assign(known,r.shas||{});syRevDone(r,known)}
   const done=Object.keys(r.shas||{});const left=ids.filter(id=>!done.includes(id));if(done.length)DB.syncPending=syPend().filter(id=>!done.includes(id));
   if(left.length){DB.syncPending=[...new Set([...syPend(),...left])];
-    toast((r.conflicts&&r.conflicts.length?'다른 PC가 먼저 고쳐서 아직 올리지 못했어요 · 잠시 뒤 어느 쪽을 남길지 물어볼게요':syNet()+'에 연결되면 자동으로 올릴게요')+` (${left.map(syBName).join(', ')})`,6000)}
+    toast((r.moved?'시간표를 Y-Work로 옮겨서 올리지 못했어요 · 이 수정은 Y-Work에 들어가지 않았어요':r.conflicts&&r.conflicts.length?'다른 PC가 먼저 고쳐서 아직 올리지 못했어요 · 잠시 뒤 어느 쪽을 남길지 물어볼게요':syNet()+'에 연결되면 자동으로 올릴게요')+` (${left.map(syBName).join(', ')})`,6000)}
   await saveNow();if(done.length){await bridge.syncUnlock(done);done.forEach(id=>{SYNC.mine.delete(id);SYNC.offline.delete(id);SYNC.held.delete(id);delete SYNC.lost[id]})}
   if(!UI.edit){SYNC.held.clear();SYNC.lost={}}
   if(done.length)toast(`적용하고 다른 PC에도 올렸어요: ${done.map(syBName).join(', ')}`);renderSyncState()}
 async function syncAfterDiscard(){if(!syOn())return;await bridge.syncUnlock([...SYNC.mine]);SYNC.mine.clear();SYNC.offline.clear();SYNC.deleted.clear();SYNC.held.clear();SYNC.lost={};renderSyncState()}
-function renderSyncState(){try{pendBar()}catch(e){}const el=$('syncBadge');if(!el)return;if(!syOn()){el.hidden=true;return}el.hidden=false;
+function renderSyncState(){try{pendBar()}catch(e){}try{mvBar()}catch(e){}const el=$('syncBadge');if(!el)return;if(!syOn()){el.hidden=true;return}el.hidden=false;
   const b=B();const l=SYNC.locks[b.id];const mine=SYNC.mine.has(b.id);
   el.className='syncb'+(SYNC.err?' err':'')+(l&&!mine?' lock':'');
   if(syPend().length)el.className='syncb lock';
   let rqb=false;try{rqb=RQS.busy||(RQS.going&&RQS.going.size)}catch(e){}if(rqb){el.className='syncb busy';el.innerHTML=`<i class="sbspin" aria-hidden="true"></i>보강 반영 중${RQS.going&&RQS.going.size>1?` ${RQS.going.size}건`:''}`;el.title='선생님 보강 승인·거절을 시간표에 넣고 올리는 중이에요';return}
-  el.textContent=SYNC.err?'연동 오류':syPend().length?'⏳ 올리기 대기':isStaff()?'행정 선생님 PC':isViewer()?'연동됨':(!canEditB(b.id)?'보기 전용 지점':l&&!mine?`🔒 ${l.by} 수정 중`:mine?'🔒 내가 수정 중':'연동됨');
+  el.textContent=SYNC.err?'연동 오류':syPend().length?'⏳ 올리기 대기':isMoved()?'Y-Work로 옮김':isStaff()?'행정 선생님 PC':isViewer()?'연동됨':(!canEditB(b.id)?'보기 전용 지점':l&&!mine?`🔒 ${l.by} 수정 중`:mine?'🔒 내가 수정 중':'연동됨');
   admRender();el.title=SYNC.err||(isOwner()?'프로그램 관리자':`${admLocked()?'내 지점 모드':'지점 관리자'} · ${syBName(myBr())}`)+(SYNC.info.name?` · ${SYNC.info.name}`:'');
   if(UI.view==='settings'||UI.view==='admin')syncRender()}
 /* ---- 설정 화면 ---- */
@@ -6430,11 +6485,11 @@ async function syEnable(){const name=($('syName')&&$('syName').value.trim())||'�
   if(items.length){const r2=await bridge.syncPush(items);Object.assign(known,r2.shas||{});if(!r2.ok){toast(r2.err,5000)}}
   await bridge.save(JSON.stringify(DB),{quiet:true});syncStartTimer();render();toast('지점 연동을 켰어요 · 지점 코드를 만들 수 있어요')}
 function syncStartTimer(){clearInterval(SYNC.timer);if(syOn())SYNC.timer=setInterval(()=>{const al=()=>{try{if(typeof ckAlign==='function')ckAlign()}catch(e){}};if(!document.hidden)syncPull({silent:false}).then(al);else if(realOwner())syncPull({silent:true}).then(al) /* 3.78.4: 부원장님 PC는 최소화돼 있어도 받아서 코드 맞추기 */;updTick()},120000)}
-async function syncInit(){if(!bridge||!bridge.syncInfo){SYNC.ready=true;render();return}try{SYNC.info=await bridge.syncInfo()}catch(e){SYNC.ready=true;render();return}SYNC.ready=true;if(isStaff()&&UI.edit){try{await bridge.backupNamed(JSON.stringify(DB),'행정_초안')}catch(e){}try{await discardEdit()}catch(e){}setTimeout(()=>toast('행정 PC는 이제 시간표를 보기만 해요 · 켜 두었던 수정 초안은 백업 폴더(행정_초안)에 남겼어요',8000),800)} /* 4.32.1 행정 PC: 업데이트 전에 켜 둔 수정 모드는 버림(초안은 백업에 있음) */if(!syOn()){render();return}render();if(admLocked()||isStaff()||SYNC.info.role==='branch'){const mb=myBr();if(mb&&DB.branches.some(b=>b.id===mb)&&DB.currentBranch!==mb&&!UI.edit){DB.currentBranch=mb;render()}} /* 켜면 내 지점부터 (지점장·행정·잠근 관리자 PC) */
+async function syncInit(){if(!bridge||!bridge.syncInfo){SYNC.ready=true;render();return}try{SYNC.info=await bridge.syncInfo()}catch(e){SYNC.ready=true;render();return}SYNC.ready=true;try{if(bridge.onMoved)bridge.onMoved(m=>mvApply(m))}catch(e){}if(isMoved())try{mvApply(SYNC.info.moved,true)}catch(e){}if(isStaff()&&UI.edit){try{await bridge.backupNamed(JSON.stringify(DB),'행정_초안')}catch(e){}try{await discardEdit()}catch(e){}setTimeout(()=>toast('행정 PC는 이제 시간표를 보기만 해요 · 켜 두었던 수정 초안은 백업 폴더(행정_초안)에 남겼어요',8000),800)} /* 4.32.1 행정 PC: 업데이트 전에 켜 둔 수정 모드는 버림(초안은 백업에 있음) */if(!syOn()){render();return}render();if(admLocked()||isStaff()||SYNC.info.role==='branch'){const mb=myBr();if(mb&&DB.branches.some(b=>b.id===mb)&&DB.currentBranch!==mb&&!UI.edit){DB.currentBranch=mb;render()}} /* 켜면 내 지점부터 (지점장·행정·잠근 관리자 PC) */
   await syncPull({silent:true});try{if(bridge.ghLater)bridge.ghLater()}catch(e){} // 받은 뒤에 올림 — 옛 시간표가 먼저 올라가지 않게
   syncStartTimer();window.addEventListener('focus',()=>{syncPull().then(()=>{try{if(typeof ckAlign==='function')ckAlign()}catch(e){}})});renderSyncState();setTimeout(updTick,3000);setTimeout(()=>{try{if(typeof ckAlign==='function')ckAlign()}catch(e){}},6000) /* 3.78.4 지점장이 바꾼 자기 코드 맞추기 */}
 /* 3.87.0 나스 동기화: 4초마다 나스 파일 판 번호만 훑어서(가벼움) 바뀐 게 있으면 그때 받기 · 나스가 안 열리면 아무것도 안 함(2분 GitHub 받기 그대로) */
-setInterval(async()=>{if(!bridge||!bridge.syncPeek||typeof syOn!=='function'||!syOn()||SYNC.pk||SYNC.busy)return;SYNC.pk=1;
+setInterval(async()=>{try{if(typeof syOn==='function'&&syOn()&&isMoved())mvSettle()}catch(e){}if(!bridge||!bridge.syncPeek||typeof syOn!=='function'||!syOn()||SYNC.pk||SYNC.busy)return;SYNC.pk=1;
   try{const p=await bridge.syncPeek();SYNC.nas=!!p;if(!p)return;const bs=JSON.stringify(p.b)+'|'+p.l;const first=SYNC.pkB===undefined;
     const need=first?(Object.entries(p.b).some(([id,sh])=>(DB.syncKnown||{})[id]!==sh)||p.l!==Object.entries(SYNC.locks||{}).map(([id,l])=>id+':'+l.sha).join(',')):bs!==SYNC.pkB;
     if(need&&(!document.hidden||(typeof realOwner==='function'&&realOwner()))){const ok=await syncPull({silent:document.hidden});if(ok===false&&SYNC.busy)return}SYNC.pkB=bs;
@@ -7148,7 +7203,7 @@ async function ckNew(tid){const t0=B().teachers.find(x=>x.id===tid);if(!t0)retur
 /* 3.78.4: 지점장 PC는 다른 지점에도 등록된 '자기' 코드를 바꿀 수 있음(연결할 때 넣은 이름 = 그 지점 지점장 선생님) · 다른 지점은 부원장님 PC가 받아 같은 코드로 맞춤(ckAlign) */
 function ckSelfMgr(t){if(typeof syOn!=='function'||!syOn()||SYNC.info.role!=='branch')return false;const b=B();return b.id===myBr()&&(b.mgr||[]).includes(t.id)&&!!tnm(SYNC.info.name)&&tnm(SYNC.info.name)===tnm(t.name)}
 /* 부원장님 PC: 같은 이름 선생님 코드가 지점마다 다르고 한쪽이 더 나중에 바뀌었으면(ckAt) 나머지 지점도 그 코드로 — 받을 때마다 확인 · 잠긴 지점은 다음에 */
-async function ckAlign(){if(typeof syOn!=='function'||!syOn()||!realOwner()||UI.edit||UI.peek||UI.stale||SYNC.ckBusy)return;
+async function ckAlign(){if(typeof syOn!=='function'||!syOn()||!realOwner()||isViewer()||UI.edit||UI.peek||UI.stale||SYNC.ckBusy)return;
   const G={};DB.branches.forEach(b=>{(b.teachers||[]).forEach(t=>{const k=tnm(t.name);if(k)(G['T'+k]=G['T'+k]||[]).push({b,t})});(b.staff||[]).forEach(t=>{const k=tnm(t.name);if(k)(G['S'+k]=G['S'+k]||[]).push({b,t})})});const todo=[]; /* 강사·행정 따로 */
   Object.values(G).forEach(L=>{if(L.length<2)return;const tg=L.filter(x=>x.t.ck&&x.t.ckAt).sort((a,z)=>z.t.ckAt-a.t.ckAt)[0];if(!tg)return;L.forEach(x=>{if(x.t.ck!==tg.t.ck&&(x.t.ckAt||0)<tg.t.ckAt)todo.push({b:x.b,t:x.t,ck:tg.t.ck,at:tg.t.ckAt,by:tg.t.ckBy||'',nm:tg.t.name})})});
   if(!todo.length)return;SYNC.ckBusy=true;
@@ -8695,13 +8750,13 @@ function viewGrades(){const b=B();const td=todayStr();UI.gr=UI.gr||{ek:ekNow(td)
   const v=(b.versions||[]).find(x=>x.id===b.current)||{classes:[]};const clsOpts=v.classes.slice().sort((a,z)=>sortKo(a.name,z.name));
   let L=b.students.filter(s=>(G.out?true:!isOut(s))&&!isPre(s)&&(!G.g||s.grade===G.g)&&(!G.q||s.name.includes(G.q.trim())||(s.school||'').includes(G.q.trim())));
   if(G.cls){const c=v.classes.find(x=>x.id===G.cls);const ids=new Set(c?Object.values(c.members||{}).flat():[]);L=L.filter(s=>ids.has(s.id))}
-  if(mine)L=L.filter(s=>grMineS(s.id)); /* 4.32.35 강사 : 내신은 내 반 학생만 (서버도 내 반 것만 줌) */
+  /* 4.32.47 강사 : 내신은 지점 학생 전체를 봄 · 적기는 내 반 학생만(grRowTable 에서 칸 잠금) — 부원장님 12-22 (4.32.35 땐 내 반만 보였음) */
   const skipN=L.filter(s=>exSkipEk(gAt(s,G.ek),G.ek)).length;L=L.filter(s=>!exSkipEk(gAt(s,G.ek),G.ek)); /* 3.78.3: 중3 2학기 기말 · 고3 2학기 시험은 없어 명단에서 뺌 */
   L.sort((a,z)=>GRADE_ORDER(a.grade)-GRADE_ORDER(z.grade)||sortKo(a.name,z.name));
   const nIn=L.filter(s=>grSubjects(s,G.ek).some(sj=>{const r=grRec(s,G.ek,sj);return r&&(r.fin!=null||r.exp!=null)})).length;
   const modeSeg=`<span class="seg grmode"><button data-gro="mode" data-v="" aria-pressed="${!G.mode}">내신</button><button data-gro="mode" data-v="t" aria-pressed="${G.mode==='t'}">자체시험</button></span>`;
   const shared=typeof syOn==='function'&&syOn()?(SH.grades.st.err?` · <span class="bad">공유 실패: ${esc(SH.grades.st.err)}</span>`:' · 잠금 없이 바로 저장'):'';
-  const ttl=mine?'내 반 성적':'성적 관리';const mineH=mine?grMineHint():'';
+  const ttl=mine?'성적':'성적 관리';const mineH=mine?grMineHint():'';
   if(G.mode==='t')return `<div class="card-h"><h2>${ttl} · ${esc(b.name)}</h2>${modeSeg}<span class="hint">학원 자체시험(단원테스트·내신대비 회차) 점수 · 재시험 · 면제${mine?' · 같은 지점 시험은 다 보이고, 점수는 내 반 학생 칸만 적을 수 있어요':shared}</span></div>`+mineH+viewTests(b,G,ed&&!mine);
   let h=`<div class="card-h"><h2>${ttl} · ${esc(b.name)}</h2>${modeSeg}<span class="hint">${esc(ekShort(G.ek))} · ${L.length}명 중 입력 ${nIn}명 · 등락은 같은 과목 바로 전 시험과 비교${skipN?` · <b>${ekMk(G.ek)==='f2'?'중3·고3':'고3'} ${skipN}명</b>은 이 시험이 없어 뺐어요`:''}${shared}</span><span class="sp"></span>${ed&&!mine?'<button class="btn" data-act="grImport" title="구글 시트 중등부·고등부 시험결과 시트(.xlsx)를 그대로 넣으면 이름+학교로 맞춰 들어와요">시트 불러오기</button>':''}</div>
   <div class="tools grtools"><label class="chk" style="gap:6px">연도 <select data-gro="y">${[y-2,y-1,y,y+1].map(yy=>`<option value="${yy}" ${yy===y?'selected':''}>${yy}</option>`).join('')}</select></label><span class="seg">${ekAll(y).map(ek=>`<button data-grek="${esc(ek)}" aria-pressed="${ek===G.ek}">${ek.split('|')[1]}학기 ${ek.split('|')[2]}</button>`).join('')}</span>
@@ -8714,13 +8769,13 @@ function viewGrades(){const b=B();const td=todayStr();UI.gr=UI.gr||{ek:ekNow(td)
   h+=grStatsHTML(b,L,G);
   return h}
 function grInput(s,sj,f,ed,ek){const r=grRec(s,ek,sj)||{};const v=r[f];const fin=f==='gr';return `<input class="gri${fin?' g':''}" type="number" ${fin?'min="1" max="9" step="1"':'min="0" max="100" step="0.1"'} data-gi="${esc(s.id)}|${esc(sj)}|${f}" value="${v==null?'':v}" ${ed?'':'disabled'} placeholder="${fin?'등급':f==='exp'?'예상':'확정'}">`}
-function grRowTable(b,L,G,ed){const ek=G.ek;const isFin=ek.split('|')[2]==='기말';const td=todayStr();
-  const rows=L.flatMap(s=>{const sjs=grSubjects(s,ek);const cl=grCls(b,s.id);return sjs.map((sj,i)=>{const p=grPrev(s,ek,sj);const d=grDelta(s,ek,sj);const r=grRec(s,ek,sj);
+function grRowTable(b,L,G,ed0){const ek=G.ek;const mine=grMine();const isFin=ek.split('|')[2]==='기말';const td=todayStr();
+  const rows=L.flatMap(s=>{const ed=ed0&&(!mine||grMineS(s.id));const sjs=grSubjects(s,ek);const cl=grCls(b,s.id);return sjs.map((sj,i)=>{const p=grPrev(s,ek,sj);const d=grDelta(s,ek,sj);const r=grRec(s,ek,sj);
     return `<tr data-gsid="${esc(s.id)}" class="${i?'cont':'first'}${isOut(s)?' out':''}">${i?'':`<td class="l nm" rowspan="${sjs.length}"><button class="lnk" data-act="stCard" data-sid="${esc(s.id)}"><b>${esc(s.name)}</b></button>${s.re?'<i class="reb" title="재입학">재</i>':''}${isOut(s)?'<small class="hint">퇴원</small>':''}</td><td class="l" rowspan="${sjs.length}"><small>${gWasHTML(s,ek)}</small></td><td class="l" rowspan="${sjs.length}"><small>${esc([...new Set(cl.map(x=>x.c.name))].join(', '))}</small></td>`}
       ${!sj&&/^고/.test(gAt(s,ek))?`<td class="l sj"><span class="hint">과목 미정</span></td><td class="l nosj" colspan="5"><span class="hint">학교 정보 → 선택과목을 정한 뒤 적을 수 있어요</span></td>`:`<td class="l sj">${sj?esc(subjShort(sj)):'수학'}</td><td class="num prev">${p?`${p.fin}<small>${esc(ekShort(p.ek).replace(/^\d+년 /,''))}</small>`:'<span class="hint">–</span>'}</td><td class="num">${grInput(s,sj,'exp',ed,ek)}</td><td class="num">${grInput(s,sj,'fin',ed,ek)}</td><td class="num">${grDeltaHTML(d)}</td><td class="num">${isFin?grInput(s,sj,'gr',ed,ek):(r&&r.gr?`<small>${r.gr}등급</small>`:'')}</td>`}<td class="l note">${s.note?`<button class="lnk hint" data-act="stCard" data-sid="${esc(s.id)}" title="${esc(s.note)}">${esc(s.note.slice(0,24))}${s.note.length>24?'…':''}</button>`:''}</td></tr>`})});
   return `<table class="tbl grt"><thead><tr><th class="l">학생</th><th class="l">학교·학년</th><th class="l">반</th><th class="l">과목</th><th>지난</th><th>예상</th><th>확정</th><th>등락</th><th>등급</th><th class="l">특이사항</th></tr></thead><tbody>${rows.join('')||'<tr><td colspan="10" class="hint">학생이 없어요</td></tr>'}</tbody></table>`}
-function grOneTable(b,L,G,ed){const ek=G.ek;const isFin=ek.split('|')[2]==='기말';
-  const rows=L.map(s=>{const sjs=grSubjects(s,ek);const cl=grCls(b,s.id);
+function grOneTable(b,L,G,ed0){const ek=G.ek;const isFin=ek.split('|')[2]==='기말';const mine=grMine();
+  const rows=L.map(s=>{const ed=ed0&&(!mine||grMineS(s.id));const sjs=grSubjects(s,ek);const cl=grCls(b,s.id);
     return `<tr data-gsid="${esc(s.id)}"${isOut(s)?' class="out"':''}><td class="l nm"><button class="lnk" data-act="stCard" data-sid="${esc(s.id)}"><b>${esc(s.name)}</b></button>${s.re?'<i class="reb" title="재입학">재</i>':''}</td><td class="l"><small>${gWasHTML(s,ek)}</small></td><td class="l"><small>${esc([...new Set(cl.map(x=>x.c.name))].join(', '))}</small></td>
       <td class="l"><div class="grone">${sjs.map(sj=>{const p=grPrev(s,ek,sj);const d=grDelta(s,ek,sj);const r=grRec(s,ek,sj);if(!sj&&/^고/.test(gAt(s,ek)))return `<span class="grs nosj"><b>과목 미정</b><small class="hint">학교 정보 → 선택과목부터</small></span>`;return `<span class="grs"><b>${sj?esc(subjShort(sj)):'수학'}</b>${p?`<small title="지난 ${esc(ekShort(p.ek))}">${p.fin}</small>`:''}${grInput(s,sj,'exp',ed,ek)}${grInput(s,sj,'fin',ed,ek)}${grDeltaHTML(d)}${isFin?grInput(s,sj,'gr',ed,ek):(r&&r.gr?`<small>${r.gr}등급</small>`:'')}</span>`}).join('')}</div></td></tr>`});
   return `<table class="tbl grt one"><thead><tr><th class="l">학생</th><th class="l">학교·학년</th><th class="l">반</th><th class="l">과목 · 지난 · 예상 · 확정 · 등락${isFin?' · 등급':''}</th></tr></thead><tbody>${rows.join('')||'<tr><td colspan="4" class="hint">학생이 없어요</td></tr>'}</tbody></table>`}
@@ -8733,7 +8788,7 @@ function grStatsHTML(b,L,G){const ek=G.ek;const st=G.stat||'cls';const v=(b.vers
     <div class="scroll"><table class="tbl grst"><thead><tr><th class="l">${st==='cls'?'반':st==='sch'?'학교':'선생님'}</th><th>인원</th><th>확정 입력</th><th>예상 평균</th><th>확정 평균</th><th>평균 등락</th><th>상승 / 하락</th></tr></thead><tbody>${rows.join('')||'<tr><td colspan="7" class="hint">아직 점수가 없어요</td></tr>'}</tbody></table></div></div>`}
 /* 4.32.35 강사 「내 반 성적」 안내 띠 */
 function grMineHint(){if(!GRM.stu)return '<div class="grmine"><span>내 반 학생을 불러오는 중이에요…</span></div>';const n=GRM.stu.size;
-  return `<div class="grmine">${n?`<span><b>내 반 학생 ${n}명</b>의 내신 · 자체시험 점수를 적을 수 있어요 · 바로 저장돼요</span><span class="hint">시험 만들기 · 기준 점수 · 시트 불러오기는 지점장 · 원장님이 해요</span>`:`<span>${esc(GRM.err||'지금 시간표에 내가 선생님으로 들어간 반이 없어요')}</span>`}</div>`}
+  return `<div class="grmine">${n?`<span><b>내 반 학생 ${n}명</b>의 내신 · 자체시험 점수를 적을 수 있어요 · 바로 저장돼요 · 내신은 지점 학생 전체를 볼 수 있어요(다른 반 학생 칸은 잠겨 있어요)</span><span class="hint">시험 만들기 · 기준 점수 · 시트 불러오기는 지점장 · 원장님이 해요</span>`:`<span>${esc(GRM.err||'지금 시간표에 내가 선생님으로 들어간 반이 없어요')}</span>`}</div>`}
 /* ===== 입력 저장: 바뀐 칸을 모아 한 번에 (0.9초 뒤 또는 칸 떠날 때) · 잠금 없이 공유 자료로 ===== */
 const GRQ={pend:{},timer:0};
 /* 3.79.7: 찾기 칸 — 돋보기·지우기(×)·Ctrl+F · Enter면 첫 학생 첫 칸으로 · Esc 지움 */
@@ -9642,7 +9697,11 @@ function lvBar(){let el=$('lvBar');const n=LVS.list.length;
   if(!el){el=document.createElement('div');el.id='lvBar';el.className='draftbar rqbar lvbar';document.querySelector('.top').appendChild(el)}const was=el.hidden!==false||!el.innerHTML;
   el.hidden=false;el.innerHTML=`<b>결근 신청 ${n}건</b><span class="hint">선생님이 폰으로 보낸 결근·서류예요 · 확인하면 선생님 폰에 '확인됨'으로 보여요</span><button class="btn pri" data-lvact="open">확인하기</button>`;if(was&&typeof fitGrid==='function')fitGrid()}
 /* 암호 풀기: 지점 개인키 + 보낸 폰의 임시 공개키 → AES-GCM */
-async function lvOpen(b,x){if(!b||!b.lvk||!b.lvk.prv)throw new Error('이 PC에 지점 서류 키가 없어요');
+/* 4.32.45 Y-Work: 서류 키(prv)가 이 창에 아직 없으면 서버에서 한 번 새로 받아 옴 (서버는 원장·그 지점 부원장에게만 prv 를 줌 · 지점 자료가 바뀌지 않아 아직 못 받은 경우) */
+async function lvKeyFetch(b){if(!b||!(typeof bridge!=='undefined'&&bridge&&bridge.__ymt&&bridge.syncPull))return false;
+  try{const r=await bridge.syncPull({});const c=r&&r.ok&&(r.changed||[]).find(q=>q&&q.id===b.id&&q.data&&q.data.lvk&&q.data.lvk.prv);if(!c)return false;
+    b.lvk=Object.assign({},b.lvk||{},c.data.lvk);return true}catch(e){return false}}
+async function lvOpen(b,x){if(b&&!(b.lvk&&b.lvk.prv))await lvKeyFetch(b);if(!b||!b.lvk||!b.lvk.prv)throw new Error((typeof bridge!=='undefined'&&bridge&&bridge.__ymt)?'서류 키가 없어요 · 서류는 원장님과 이 지점 부원장님만 열 수 있어요':'이 PC에 지점 서류 키가 없어요');
   const prv=await crypto.subtle.importKey('jwk',b.lvk.prv,{name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);const epk=await crypto.subtle.importKey('jwk',x.epk,{name:'ECDH',namedCurve:'P-256'},false,[]);
   const k=await crypto.subtle.deriveKey({name:'ECDH',public:epk},prv,{name:'AES-GCM',length:256},false,['decrypt']);let ct=x.ct;
   if(!ct){const r=await bridge.rqCm(x.iss||x.num);if(!r||!r.ok)throw new Error((r&&r.err)||'서류를 받지 못했어요');const P=[];(r.list||[]).forEach(s=>{try{const j=JSON.parse(s);if(j&&j.lv===1&&Number.isInteger(j.i)&&j.i>=0&&j.i<(x.nc|0)&&P[j.i]==null&&typeof j.c==='string')P[j.i]=j.c}catch(e){}});
@@ -10199,7 +10258,7 @@ const XS_CSS=`.xs-top{display:flex;gap:8px;align-items:center;margin:2px 0 12px}
 const CP_KEYS=['m1','f1','m2','f2','camp','trip','sum','win','go','spr'];
 const CP_LAB=k=>k==='go'?'등교 (개학~종업식)':CAL_LAB[k];
 const CP_W='일월화수목금토';
-function cpBranches(){if(typeof isStaff==='function'&&isStaff())return DB.branches.filter(b=>b.id===myBr()); /* 4.21.0 행정 PC도 자기 지점 */if(typeof syOn!=='function'||!syOn()||isViewer()||isOwner())return DB.branches.slice();const m=myBr();return DB.branches.filter(b=>b.id===m)}
+function cpBranches(){if(typeof isStaff==='function'&&isStaff())return DB.branches.filter(b=>b.id===myBr()); /* 4.21.0 행정 PC도 자기 지점 */if(typeof syOn!=='function'||!syOn()||isViewerRole()||isOwner())return DB.branches.slice();const m=myBr();return DB.branches.filter(b=>b.id===m)}
 const cpCan=()=>cpBranches().length>0;
 function cpDefKeys(){const m=+todayStr().slice(5,7);return m>=3&&m<=7?['sum']:['win','go','spr']}
 function cpDefY(){const td=todayStr();const y=+td.slice(0,4),m=+td.slice(5,7);return m<=2?y-1:y}
@@ -11217,7 +11276,7 @@ async function kokMDo(el){const k=el.dataset.kokm;if(k==='open'){kokMatchDlg();r
    업로드 열쇠는 원장님이 Y-Work [관리]에서 만들어(24시간 · 한 번만 보임) 부원장님이 이 창에 직접 넣음 — 화면 · 파일 · 기록 어디에도 남기지 않음
    보낸 뒤 서버가 돌려준 숫자(학생 · 반 · 수업 · 판 · 선생님)를 이 PC 숫자와 나란히 보여 줌 · 끝나면 열쇠를 버리게(import/done finish) ===== */
 const YWI={busy:false,res:null,base:'https://ymath.familyds.com:8443'};
-const ywiOn=()=>!!(bridge&&bridge.ywImport)&&typeof isOwner==='function'&&isOwner()&&!(typeof isViewer==='function'&&isViewer());
+const ywiOn=()=>!!(bridge&&bridge.ywImport)&&typeof isOwner==='function'&&isOwner()&&!(typeof isViewerRole==='function'&&isViewerRole()); /* 4.32.51 잠근 뒤에도 관리자 PC는 보낼 수 있음(잠근 뒤 보내야 사이에 바뀌는 게 없음) */
 function ywiCur(b){return (b.versions||[]).find(v=>v.id===b.current)||{classes:[],sessions:[]}}
 function ywiCount(b){const v=ywiCur(b);const S=b.students||[];return {students:S.filter(s=>!isOut(s)).length,studentsAll:S.length,classes:(v.classes||[]).length,sessions:(v.sessions||[]).length,versions:(b.versions||[]).length,teachers:(b.teachers||[]).length}}
 const YWI_F=[['students','재원(퇴원 뺀)'],['studentsAll','학생 전체'],['classes','반'],['sessions','수업 칸'],['versions','시간표 판'],['teachers','선생님']];
@@ -11225,7 +11284,33 @@ function ywiShared(){const L=[];['schools','tasks','grades'].forEach(n=>{if(DB[n
   (DB.branches||[]).forEach(b=>{const d=DB['ms_'+b.id];if(d&&d.list&&Object.keys(d.list).length)L.push({name:'ms_'+b.id,lab:`메모 시트 · ${b.name}`,data:d})});
   if(DB.msheets&&DB.msheets.list&&Object.keys(DB.msheets.list).length)L.push({name:'msheets',lab:'메모 시트(예전 한 파일)',data:DB.msheets});return L}
 const ywiKB=o=>{const n=JSON.stringify(o).length;return n>1048576?`${Math.round(n/1048576*10)/10}MB`:`${Math.max(1,Math.round(n/1024))}KB`};
-function ywiHTML(){if(!ywiOn())return '';return `<div class="sec ownbox" id="ywiBox"><h3>Y-Work로 옮기기 <small class="hint">처음 한 번 · 바꾸는 날 한 번 더</small></h3><div class="row"><span class="hint">세 지점 시간표와 공유 자료(학교 · 업무 · 성적 · 메모 시트)를 Y-Work 서버로 바로 보내요 · 원장님이 Y-Work [관리]에서 만든 <b>업로드 열쇠</b>(24시간 · 한 번만 보임)가 있어야 해요 · 평문 파일은 남지 않아요</span><span class="sp"></span><button class="btn pri" data-ywi="open">Y-Work로 전체 보내기</button></div></div>`}
+function ywiHTML(){if(!ywiOn())return '';return `<div class="sec ownbox" id="ywiBox"><h3>Y-Work로 옮기기 <small class="hint">처음 한 번 · 바꾸는 날 한 번 더</small></h3><div class="row"><span class="hint">세 지점 시간표와 공유 자료(학교 · 업무 · 성적 · 메모 시트)를 Y-Work 서버로 바로 보내요 · 원장님이 Y-Work [관리]에서 만든 <b>업로드 열쇠</b>(24시간 · 한 번만 보임)가 있어야 해요 · 평문 파일은 남지 않아요</span><span class="sp"></span><button class="btn pri" data-ywi="open">Y-Work로 전체 보내기</button></div>${mvRowHTML()}</div>`}
+/* ===== 4.32.51 [옛 PC 프로그램 잠그기] (부원장님 12-22 · 바꾸는 날) — 잠그면 모든 PC의 이 프로그램이 보기만 · 잠금 기록은 나스 동기화\moved.json · 막는 일은 main.js(MV_BLOCK)와 isViewer() 길 ===== */
+const MV_MINVER='4.32.51';
+function mvRowHTML(){if(!(bridge&&bridge.mvSet)||!(typeof syOn==='function'&&syOn()))return '';const m=SYNC.info&&SYNC.info.moved;const on=!!(m&&m.on);
+  return `<div class="row mvrow"><span class="hint">${on?`<b class="mvon">옛 PC 프로그램 잠금 중</b> ${fmtT(m.at)}${m.by?' · '+esc(m.by):''} · 모든 PC에서 이 프로그램은 보기만 돼요 · 고치는 일은 Y-Work에서 해요`:'<b>바꾸는 날</b> 모든 PC의 이 프로그램을 <b>보기만</b> 되게 잠가요 · 잠근 다음 [Y-Work로 전체 보내기]를 누르면 그 사이에 바뀌는 것이 없어요'}</span><span class="sp"></span>${on?'<button class="btn" data-ywi="mvoff">잠금 풀기</button>':'<button class="btn" data-ywi="mv">옛 PC 프로그램 잠그기</button>'}</div>`}
+function mvWarnHTML(devs){const W=[];
+  if(UI.edit)W.push('<b>이 PC가 수정 모드예요</b> · 먼저 [적용]하거나 [버리기] 해 주세요');
+  const pend=(typeof syPend==='function'?syPend():[]).filter(id=>DB.branches.some(b=>b.id===id));if(pend.length)W.push(`<b>이 PC에 나스로 못 올린 수정이 있어요</b>(${esc(pend.map(syBName).join(', '))}) · 올라간 뒤에 잠가 주세요`);
+  const L=Object.entries(SYNC.locks||{}).filter(([id,l])=>l&&l.dev!==SYNC.info.dev&&DB.branches.some(b=>b.id===id));
+  if(L.length)W.push(`<b>지금 고치고 있는 PC가 있어요</b> · ${L.map(([id,l])=>`${esc(syBName(id))} ${esc(l.by||'')}(${fmtT(l.at)}부터)`).join(', ')} · 이대로 잠그면 그 초안은 그 PC에만 남고 Y-Work에는 안 들어가요`);
+  if(devs){const old=devs.filter(d=>!d.me&&(vcmpR(d.ver,MV_MINVER)<0||d.stale));
+    if(old.length)W.push(`<b>아직 새 버전이 아닌 PC ${old.length}대</b> · ${old.map(d=>`${esc(d.name||'(이름 없음)')}${d.ver?' '+esc(d.ver):''}${d.stale?' 다시 켜야 함':''}`).join(', ')} · 이 PC들은 업데이트를 받고 다시 켠 뒤부터 잠겨요(그 전에 고친 것은 Y-Work에 안 들어가요)`)}
+  return W.map(x=>`<div class="box warn"><span>${x}</span></div>`).join('')}
+async function mvDlg(){if(!ywiOn()||!bridge.mvSet)return;
+  $('modal').hidden=false;$('modal').innerHTML=`<div class="dlg mvd" role="dialog" aria-modal="true" aria-labelledby="mvT" style="width:min(600px,100%)"><h2 id="mvT">옛 PC 프로그램 잠그기</h2>
+  <div class="hint" style="line-height:1.7">잠그면 <b>모든 PC</b>에서 이 프로그램은 <b>보기만</b> 돼요. 시간표 · 학생 · 업무 · 성적 고치기와, 폰 요청 처리 · 온라인 상담 신청 받기가 여기서는 멈춰요. Y-Work는 그대로예요.</div>
+  <ol class="mvsteps"><li>모든 PC에서 수정을 끝내요(적용)</li><li><b>잠가요</b> — 다른 PC는 몇 초 안에 보기만으로 바뀌어요</li><li>[Y-Work로 전체 보내기]로 마지막 자료를 보내요</li><li>Y-Work에서 숫자를 확인하고 써요</li></ol>
+  <div id="mvWarn">${mvWarnHTML(null)}</div>
+  <div class="hint">풀고 싶으면 이 자리의 [잠금 풀기]로 언제든 풀 수 있어요.</div>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-act="closeModal">닫기</button><button class="btn pri" data-ywi="mvgo" ${UI.edit?'disabled':''}>잠그기</button></div></div>`;
+  try{const r=await bridge.syncDevices();const w=$('mvWarn');if(w&&r&&r.ok)w.innerHTML=mvWarnHTML(r.list||[])}catch(e){}}
+async function mvGo(btn,on){if(!bridge||!bridge.mvSet||MVS.setting)return;if(on&&UI.edit){toast('수정 모드를 먼저 끝내 주세요');return}
+  if(!armed(btn,on?'mvgo':'mvoff',on?'한 번 더 누르면 잠가요':'한 번 더 누르면 풀어요'))return;MVS.setting=true;btn.disabled=true;let r;
+  try{r=await bridge.mvSet({on})}catch(e){r={ok:false,err:e.message}}finally{MVS.setting=false}
+  if(!r||!r.ok){btn.disabled=false;toast((on?'잠그지':'풀지')+' 못했어요 · '+((r&&r.err)||''),6000);return}
+  if(on){$('modal').hidden=true;$('modal').innerHTML=''}
+  mvApply(r.moved,true);if(on)toast('잠갔어요 · 다른 PC는 몇 초 안에 보기만으로 바뀌어요 · 이제 [Y-Work로 전체 보내기]를 눌러 주세요',8000)}
 function ywiDlg(){if(!ywiOn())return;if(UI.edit){toast('수정 모드를 끝내고(적용 · 취소) 보내 주세요 — 적용한 시간표만 보내요',5000);return}YWI.res=null;
   const B=DB.branches||[],SHL=ywiShared();
   $('modal').hidden=false;$('modal').innerHTML=`<div class="dlg ywi" role="dialog" aria-modal="true" aria-labelledby="ywiT" style="width:min(760px,100%)"><h2 id="ywiT">Y-Work로 전체 보내기</h2>
@@ -11262,7 +11347,7 @@ async function ywiGo(btn){if(YWI.busy)return;const key=(($('ywiKey')||{}).value|
       :`<div class="box ok"><span><b>다 보냈어요</b> · ${fin&&fin.ok?'열쇠는 서버에서 버렸어요':'끝 알림을 못 보내서 열쇠가 24시간 뒤에 저절로 없어져요'}${miss?` · <b>숫자가 다른 지점 ${miss}곳</b>은 구름에게 알려 주세요`:' · 숫자가 모두 맞아요'}</span></div>`;
     if(!bad){const k=$('ywiKey');if(k)k.value=''}
   }finally{YWI.busy=false;btn.disabled=false}}
-document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-ywi]');if(!el)return;e.preventDefault();if(el.dataset.ywi==='open')ywiDlg();else if(el.dataset.ywi==='go')ywiGo(el)});
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-ywi]');if(!el)return;e.preventDefault();if(el.dataset.ywi==='open')ywiDlg();else if(el.dataset.ywi==='go')ywiGo(el);else if(el.dataset.ywi==='mv')mvDlg();else if(el.dataset.ywi==='mvgo')mvGo(el,true);else if(el.dataset.ywi==='mvoff')mvGo(el,false)});
 /* 창을 닫으면 열쇠 칸도 같이 사라짐(모달 내용이 바뀜) — 따로 들고 있는 변수 없음 */
 </script>
 <script>/* ================= 도움말 (사용 설명서 · 관리자 도움말) =================
@@ -11565,6 +11650,9 @@ const HELP=[
   <li><b>문자 2차 인증</b>(4.32.3): 에듀OK가 엑셀을 받을 때 문자 인증을 요구하면(2026-12부터), <b>에듀OK 창이 저절로 열려요</b>. 그 창에서 <b>[인증번호 발송]</b> → 문자로 온 6자리 입력 → <b>[인증 후 다운로드]</b>를 누르면 파일을 받아 여기서 이어가요(5분 안에). 인증번호는 프로그램이 다루지 않고 직접 넣어요 — 등록된 휴대전화를 가진 사람이 있어야 받을 수 있어요.</li>
   <li><b>에듀OK가 응답하지 않을 때</b>(4.32.15): 에듀OK 창이 40초 넘게 하얗게 멈춰 있으면 기다리지 않고 <b>"에듀OK가 응답하지 않아요"</b>로 끝내요. 프로그램 창은 크롬과 같은 엔진이라 크롬에서도 안 열리면 사이트·인터넷 쪽 문제예요 — 엣지에서는 열리면 그쪽에서 엑셀을 받아 [불러오기]로 넣어도 돼요. 어디서 막혔는지(오류 코드·응답 없음)는 이 PC <code>data\eok_log.txt</code>에 그때그때 남아요.</li>
   <li><b>처음 뜨는 안내 팝업</b>(4.32.26): 에듀OK 로그인 화면에 '휴대폰 2차 인증 시행' 같은 안내 팝업이 먼저 뜨면, 그 팝업이 화면을 덮어 인증번호 칸이 안 눌려요. 이제 프로그램이 아이디·비밀번호를 채운 뒤 <b>그 안내 팝업의 [확인]을 대신 눌러 닫아요</b>(직접 [확인]을 누른 것과 같아요 · 인증번호 발송·입력은 여전히 직접 해요). 그래도 칸이 안 눌리면 창을 10초쯤 그대로 두었다가 닫아 주세요 — 인증 칸 상태·보낸 요청·서버 응답이 <code>data\eok_log.txt</code>에 남아 원인을 찾을 수 있어요.</li>
+  <li><b>로그인이 기억돼 있을 때</b>(4.32.48 · 부원장님 12-22): 에듀OK가 로그인을 기억해 인증 창 없이 바로 재학생 화면이 열려도, 이제 프로그램이 그 화면 안쪽(틀 안)의 [엑셀]을 찾아 저절로 받아요. 입학희망생명부를 받을 때는 안내 팝업을 닫고 입학희망생 화면으로 옮겨 가서 받아요.</li>
+  <li><b>창만 열리고 멈출 때</b>(4.32.49 · 부원장님 12-22): 에듀OK 화면이 다 열리지 않은 채(그림·안내 팝업이 늦거나 화면이 다시 이동) 있어도, [엑셀]이 보이면 바로 이어서 받아요. 받는 중에 에듀OK 창을 닫으면 멈추지 않고 <b>"창을 닫아서 받지 않았어요"</b>라고 알려 줘요.</li>
+  <li><b>[엑셀]이 저절로 안 눌릴 때</b>(4.32.50 · 부원장님 12-22): 프로그램이 [엑셀]을 누른 뒤 정말 반응했는지 보고, 안 먹으면 다시 눌러요. 문자 인증 창이 뜨면 인증만 직접 해 주세요 — 그다음은 저절로 받아요.</li>
   ${HF('eok','에듀OK에서 받기')}</ul>`},
  {id:'special',t:'방학 특강',b:`
   ${HF('special','특강 관리 — 요일·시작 시간·길이·기간·강사·학생')}
@@ -11715,7 +11803,7 @@ const HELP=[
   <li><b>공지가 눈에 띄게</b>(4.32.29): 선생님이 시간표를 열면 <b>공지 창</b>이 떠요 — [확인]은 이번만 닫고(다시 열면 또 떠요), [오늘 그만 보기]는 그날은 안 띄워요. 공지는 <b>'오늘'·'전체' 맨 위 카드</b>로도 보이고, 확인 전엔 오늘 탭에 빨간 점이 붙어요. 카드의 <b>[확인했어요]</b>를 누르면 한 줄로 접히고 점이 사라지며 그 공지는 더 이상 창으로 뜨지 않아요(접힌 줄을 누르면 다시 펼쳐져요). 공지를 새로 쓰면 다시 떠요. 확인 여부는 각자 폰·PC에만 남아요.</li>
   ${HF('m-annpop','폰 — 열면 뜨는 공지 창')}</ul>`},
  {id:'sync',t:'지점 연동 (여러 PC)',b:`
-  <ul><li><b>Y-Work로 옮기는 중</b>(4.32.31 · 시험판): 원장님 결정으로 시간표가 Y-Work 안의 [시간표] · [업무] · [관리] 「시간표·업무」로 옮겨 가요. 지금은 원장님·부원장님만 시험판으로 보고, 다른 분들은 이 PC 프로그램을 그대로 써요. Y-Work 안에서는 위쪽이 흰 한 줄 머리이고, 창을 좁히면 오늘 시간표(공지 · 오늘 오는 학생 · 내 업무 · 내 오늘 수업)만 보여요. 바꾸는 날은 시험판 비교가 끝난 뒤 정해요.</li><li><b>[Y-Work로 전체 보내기]</b>(4.32.37 · 관리자 PC): [프로그램 관리] 맨 위 <b>Y-Work로 옮기기</b> 칸의 단추예요. 원장님이 Y-Work [관리]에서 만든 <b>업로드 열쇠</b>(24시간 · 한 번만 보임)를 창에 붙여 넣고 [보내기]를 두 번 누르면, 세 지점 시간표와 공유 자료(학교 · 업무 · 성적 · 메모 시트)가 평문 파일 없이 서버로 바로 가요. 지점마다 이 PC 숫자(재원 · 학생 전체 · 반 · 수업 칸 · 판 · 선생님)와 서버가 받은 숫자를 나란히 보여 주고, 다 보내면 서버가 열쇠를 버려요. 수정 모드 중에는 못 보내요(적용한 시간표만). 바꾸는 날에도 한 번 더 눌러 최신으로 보내요.${HF('ywi','Y-Work로 전체 보내기 창 · 지점마다 숫자 맞춰 보기')}</li><li><b>Y-Work 안에서 바뀐 것</b>(4.32.34~35): 판 안 탭 줄은 숨기고, 화면 고르기는 Y-Work 탭과 [관리] 차림표가 맡아요. <b>반 관리</b>는 [관리] 맨 앞으로 옮겼어요(행정은 보기만 · 넣기 · 빼기 단추가 안 보여요).</li><li><b>강사 「내 반 성적」</b>(4.32.35 · Y-Work 안에서만): 강사는 [시간표] 위쪽 <b>[내 반 성적]</b>에서 <b>내 반 학생</b>의 내신(예상 · 확정 · 등급)과 자체시험 점수를 적어요. 자체시험은 같은 지점 시험이 다 보이고 점수는 내 반 칸만 적혀요. 시험 만들기 · 기준 점수 · 시트 불러오기는 지점장 · 원장님 몫이고, 내 반이 아닌 칸은 서버가 받지 않아요(「일부 칸은 저장되지 않았어요」).</li><li><b>Y-콕 계정 칸</b>(4.32.35 · Y-Work 안에서만): 학생 창에 <b>Y-콕 계정</b> 칸이 생겨요 — 이어진 학생 앱 계정 보기 · [이 계정과 잇기] · [새 계정 만들기] · [비밀번호 초기화] · [잇기 끊기]. 새 비밀번호는 한 번만 보여 주고 어디에도 남기지 않아요. 학생 관리 위 <b>[Y-콕 계정 맞추기]</b>는 시간표 학생과 Y-콕 계정을 짝지어 보는 목록이에요(짝 후보 하나뿐인 학생은 원장님 · 부원장님이 한꺼번에 이어요). Y-콕 반은 아직 Y-콕 학생관리에서 넣어요. <b>강사</b>(4.32.36 · 원장님 결정)는 <b>내 반 학생</b>의 학생 창에서만 이 칸을 써요(맞추기 목록은 없어요 · 조교는 보기 · 잇기 · 끊기만).</li>
+  <ul><li><b>Y-Work로 옮기는 중</b>(4.32.31 · 시험판): 원장님 결정으로 시간표가 Y-Work 안의 [시간표] · [업무] · [관리] 「시간표·업무」로 옮겨 가요. 지금은 원장님·부원장님만 시험판으로 보고, 다른 분들은 이 PC 프로그램을 그대로 써요. Y-Work 안에서는 위쪽이 흰 한 줄 머리이고, 창을 좁히면 [시간표]는 <b>이번 주 내 시간표</b>(오늘 칸 강조 · 공지 · 오늘 오는 학생 · 내 업무 · 오늘 내 수업), [업무]는 <b>내 업무 목록</b>([완료] · [되돌리기])만 보여요(4.32.41 · 원장님 12-18). 둘 다 오른쪽 위 <b>[크게 보기]</b>를 누르면 창이 커지며 전체 화면으로 가요. 바꾸는 날은 시험판 비교가 끝난 뒤 정해요.</li><li><b>결근 신청은 [업무] 탭에서</b>(4.32.43 · Y-Work 안에서만 · 부원장님 12-19): Y-Work 폰 시간표 화면에는 이제 업무 칸이 없어요(업무는 [업무] 탭으로 나눴어요). 결근 신청은 [업무] 탭의 <b>[결근 신청 · 서류 제출]</b>(작은 창) 또는 머리 줄 <b>[결근 신청]</b>(큰 창)을 누르면 열려요. 날짜 · 사유 · 메모 · 서류(사진 · PDF 4개까지)를 적어 보내면, 서류는 그 지점 열쇠로 잠겨서 지점 관리 화면(지점장 · 부원장)에서만 열려요. 보낸 신청은 확인 · 반려되기 전까지 [취소]할 수 있어요. 선생님 폰의 상담 완료 · 업무 확인 같은 요청도 Y-Work 서버로 가요.</li><li><b>이번 주 내 시간표에서 수업 누르기</b>(4.32.44 · Y-Work 폰): 수업 칸을 톡 누르거나 꾹 누르면, 오늘 수업 카드처럼 그 수업 학생 목록 카드가 떠요. 이름을 누르면 학생 카드, 다른 곳을 누르면 닫혀요.</li><li><b>결근 서류 열기</b>(4.32.45 · Y-Work 큰 창): 서류 키가 아직 이 창에 없으면 [확인하기] 때 서버에서 한 번 새로 받아 와요. 서류는 원장님과 그 지점 부원장님만 열 수 있어요.</li><li><b>폰 학생 카드에 내신</b>(4.32.46 · Y-Work 폰 · 부원장님 12-22): 선생님 폰 학생 카드에 <b>내신</b> 칸이 생겨요 — 최근 6번의 학교 시험(연도·학기·중간/기말·과목) 확정 점수, 지난 시험 대비 ▲▼, 예상 점수, 등급. 선생님은 자기 지점 학생 전체를 볼 수 있어요. 예전 폰(내려받기 앱)에는 그대로 안 보내요.</li><li><b>큰 창 [성적] 내신도 지점 전체</b>(4.32.47 · Y-Work · 부원장님 12-22): 선생님도 큰 창 [성적] › 내신에서 지점 학생 전체 점수를 볼 수 있어요. 적기는 지금처럼 내 반 학생만 — 다른 반 학생 칸은 잠겨 있어요.</li><li><b>옮긴 뒤 이 PC 프로그램은 보기만</b>(4.32.51 · 부원장님 12-22): 시간표를 Y-Work로 옮기는 날 프로그램 관리자가 잠그면, 모든 PC에서 이 프로그램 위쪽에 <b>「시간표는 Y-Work로 옮겼어요」</b> 띠가 뜨고 보기만 돼요(보기·수정 스위치 자리는 「Y-Work로 옮김 · 보기만」). 화면에는 잠근 때의 자료가 그대로 남아요. 고치는 일(시간표 · 학생 · 업무 · 성적 · 폰 요청 · 온라인 상담 신청)은 Y-Work [시간표] · [업무] · [관리]에서 해요. 잠길 때 고치던 초안이나 나스에 못 올린 수정이 있던 PC에는 알림 창이 뜨고, 그 자료는 백업 폴더에 「옮기기전_…」 이름으로 남아요(Y-Work에는 안 들어간 것이에요).${HF('mvbar','잠근 뒤 모든 PC 위쪽에 뜨는 띠')}</li><li><b>[Y-Work로 전체 보내기]</b>(4.32.37 · 관리자 PC): [프로그램 관리] 맨 위 <b>Y-Work로 옮기기</b> 칸의 단추예요. 원장님이 Y-Work [관리]에서 만든 <b>업로드 열쇠</b>(24시간 · 한 번만 보임)를 창에 붙여 넣고 [보내기]를 두 번 누르면, 세 지점 시간표와 공유 자료(학교 · 업무 · 성적 · 메모 시트)가 평문 파일 없이 서버로 바로 가요. 지점마다 이 PC 숫자(재원 · 학생 전체 · 반 · 수업 칸 · 판 · 선생님)와 서버가 받은 숫자를 나란히 보여 주고, 다 보내면 서버가 열쇠를 버려요. 수정 모드 중에는 못 보내요(적용한 시간표만). 바꾸는 날에도 한 번 더 눌러 최신으로 보내요.${HF('ywi','Y-Work로 전체 보내기 창 · 지점마다 숫자 맞춰 보기')}</li><li><b>[옛 PC 프로그램 잠그기]</b>(4.32.51 · 관리자 PC · 바꾸는 날): <b>Y-Work로 옮기기</b> 칸의 둘째 줄이에요. 순서는 ① 모든 PC에서 수정을 끝내고(적용) ② <b>잠그고</b>(두 번 눌러요 · 다른 PC는 몇 초 안에 보기만으로 바뀌어요) ③ [Y-Work로 전체 보내기] ④ Y-Work에서 숫자 확인이에요 — 잠근 다음에 보내야 그 사이에 바뀌는 것이 없어요. 잠그는 창이 <b>지금 고치고 있는 PC</b>와 <b>아직 새 버전이 아닌 PC</b>(업데이트를 받고 다시 켠 뒤부터 잠겨요)를 미리 알려 줘요. 한 번 잠긴 PC는 나스가 끊겨도 풀리지 않고, 같은 자리의 <b>[잠금 풀기]</b>(두 번)로만 풀려요.${HF('mv','옛 PC 프로그램 잠그기 창')}</li><li><b>Y-Work 안에서 바뀐 것</b>(4.32.34~35): 판 안 탭 줄은 숨기고, 화면 고르기는 Y-Work 탭과 [관리] 차림표가 맡아요. <b>반 관리</b>는 [관리] 맨 앞으로 옮겼어요(행정은 보기만 · 넣기 · 빼기 단추가 안 보여요).</li><li><b>강사 「내 반 성적」</b>(4.32.35 · Y-Work 안에서만): 강사는 [시간표] 위쪽 <b>[내 반 성적]</b>에서 <b>내 반 학생</b>의 내신(예상 · 확정 · 등급)과 자체시험 점수를 적어요. 자체시험은 같은 지점 시험이 다 보이고 점수는 내 반 칸만 적혀요. 시험 만들기 · 기준 점수 · 시트 불러오기는 지점장 · 원장님 몫이고, 내 반이 아닌 칸은 서버가 받지 않아요(「일부 칸은 저장되지 않았어요」).</li><li><b>Y-콕 계정 칸</b>(4.32.35 · Y-Work 안에서만): 학생 창에 <b>Y-콕 계정</b> 칸이 생겨요 — 이어진 학생 앱 계정 보기 · [이 계정과 잇기] · [새 계정 만들기] · [비밀번호 초기화] · [잇기 끊기]. 새 비밀번호는 한 번만 보여 주고 어디에도 남기지 않아요. 학생 관리 위 <b>[Y-콕 계정 맞추기]</b>는 시간표 학생과 Y-콕 계정을 짝지어 보는 목록이에요(짝 후보 하나뿐인 학생은 원장님 · 부원장님이 한꺼번에 이어요). Y-콕 반은 아직 Y-콕 학생관리에서 넣어요. <b>강사</b>(4.32.36 · 원장님 결정)는 <b>내 반 학생</b>의 학생 창에서만 이 칸을 써요(맞추기 목록은 없어요 · 조교는 보기 · 잇기 · 끊기만).</li>
   <li>지점장 PC·행정 PC는 부원장님께 받은 <b>연결 코드</b>로 연결해요. 자기 지점은 고치고, 다른 지점은 시간표만 봐요.</li>
   <li><b>먼저 수정 모드를 켠 PC만</b> 그 지점을 고쳐요(위쪽 "🔒 ○○ 수정 중"). [적용]하면 다른 PC로 올라가고 잠금이 풀려요.</li>
   <li><b>나스 빠른 동기화</b>: PC끼리는 학원 나스(<code>서성완T › 1. 프로그램 › Y-MATH시간표</code>) <b>하나로만</b> 주고받아요. 저장은 바로, 다른 PC엔 <b>몇 초 안에</b> 보여요(4초마다 확인). 원본이 하나라 어느 쪽이 최신인지 헷갈릴 일이 없어요.</li>
