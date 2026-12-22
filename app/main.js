@@ -56,7 +56,17 @@ const LVTMP=path.join(require('os').tmpdir(),'ymt-lv');const lvTmpClean=()=>{try
 const RO_MSG='열람 전용 PC라 저장할 수 없어요';
 function isRO(){try{const c=mob&&mob.sync;return !!(c&&c.on&&c.role==='viewer')}catch(e){return false}}
 const RO_BLOCK={obAck:()=>({ok:false}),obSet:()=>({err:RO_MSG}),obKeys:()=>({ok:false,err:RO_MSG}),obPull:()=>({ok:true,off:true,list:[]}),syncPush:()=>({ok:false,ro:1,err:RO_MSG,shas:{},conflicts:[]}),sharedPush:()=>({ok:false,ro:1,err:RO_MSG}),syncLock:()=>({ok:false,ro:1,err:RO_MSG}),syncDelete:()=>({ok:false,ro:1,err:RO_MSG}),saveDraft:()=>false,rqComment:()=>({ok:false,err:RO_MSG}),rqClose:()=>({ok:false,err:RO_MSG}),ynSetup:()=>({ok:false,ro:1,err:RO_MSG}),ywExport:()=>({ok:false,ro:1,err:RO_MSG}),ywImport:()=>({ok:false,ro:1,err:RO_MSG})};
-{const h0=ipcMain.handle.bind(ipcMain);ipcMain.handle=(ch,fn)=>h0(ch,(e,...a)=>(RO_BLOCK[ch]&&isRO())?RO_BLOCK[ch]():fn(e,...a))}
+/* 4.32.51 Y-Work로 옮긴 뒤 옛 PC 프로그램 잠그기(부원장님 12-22 「오늘 합칠 거」): 프로그램 관리자 PC가 나스 동기화\moved.json(관리자 키로 암호화)에 '잠금'을 적으면 모든 PC가 보기만
+   올리기 · 공유 자료 쓰기 · 수정 잠금 · 지점 지우기 · 폰 요청 처리 · 온라인 상담 받기 · 내보내기 파일을 여기서 통째로 막음(화면이 놓쳐도 여기서 걸림 · 쓰기 직전에 나스를 다시 읽음)
+   한 번 본 잠금은 이 PC에 기억(mob.sync.moved) → 나스가 안 열리거나 파일이 없어져도 풀리지 않음 · 풀기는 관리자 PC의 [잠금 풀기](더 새 시각의 '풀림' 기록)로만
+   [Y-Work로 전체 보내기](ywImport) · 받기 · 잠금 풀어 주기 · 업데이트 올리기 · 설정은 그대로 됨 */
+const MV_MSG='시간표를 Y-Work로 옮겨서 이 프로그램에서는 저장할 수 없어요 · Y-Work에서 고쳐 주세요';
+function isMV(){try{const c=mob&&mob.sync;return !!(c&&c.on&&c.moved&&c.moved.on)}catch(e){return false}}
+const MV_BLOCK={syncPush:()=>({ok:false,ro:1,moved:1,err:MV_MSG,shas:{},conflicts:[]}),sharedPush:()=>({ok:false,ro:1,moved:1,err:MV_MSG}),syncLock:()=>({ok:false,ro:1,moved:1,err:MV_MSG}),syncDelete:()=>({ok:false,ro:1,moved:1,err:MV_MSG}),
+  rqComment:()=>({ok:false,moved:1,err:MV_MSG}),rqClose:()=>({ok:false,moved:1,err:MV_MSG}),obAck:()=>({ok:false,moved:1}),obPull:()=>({ok:true,off:true,list:[]}),ywExport:()=>({ok:false,ro:1,moved:1,err:MV_MSG})};
+const MV_FRESH={syncPush:1,sharedPush:1,syncLock:1,syncDelete:1}; /* 이 넷은 하기 직전에 나스의 잠금 기록을 꼭 다시 읽음(방금 잠근 것을 아직 모르는 PC가 올리지 못하게) */
+{const h0=ipcMain.handle.bind(ipcMain);ipcMain.handle=(ch,fn)=>h0(ch,async(e,...a)=>{if(RO_BLOCK[ch]&&isRO())return RO_BLOCK[ch]();
+  if(MV_BLOCK[ch]){if(MV_FRESH[ch])try{await mvRefresh(true)}catch(err){}if(isMV())return MV_BLOCK[ch]()}return fn(e,...a)})}
 ipcMain.handle('lvPdf',async(e,o)=>{try{const buf=Buffer.from(String((o&&o.b64)||''),'base64');if(buf.length<5||buf.slice(0,4).toString('latin1')!=='%PDF')return {ok:false,err:'PDF 파일이 아니에요'};if(buf.length>8*1024*1024)return {ok:false,err:'파일이 너무 커요'};
   const nm=(String((o&&o.name)||'결근서류.pdf').replace(/[\\/:*?"<>|]+/g,'_').slice(0,80).replace(/\.pdf$/i,'')||'결근서류')+'.pdf';
   if(o&&o.save){const r=await dialog.showSaveDialog(BrowserWindow.fromWebContents(e.sender),{defaultPath:nm,filters:[{name:'PDF',extensions:['pdf']}]});if(r.canceled||!r.filePath)return {ok:false,cancel:true};fs.writeFileSync(r.filePath,buf);return {ok:true,path:r.filePath}}
@@ -279,7 +289,7 @@ async function encV2(v,extra){let db;try{db=JSON.parse(fs.readFileSync(FILE,'utf
 /* 4.19.4 올라가 있는 view.json(j)에 이 PC(vj)보다 새로 적용된 지점이 하나라도 있으면 true → 안 올림 (켜자마자 아직 못 받은 PC·연동이 끊긴 PC가 옛 시간표로 덮던 것) */
 /* 4.30.4 폰 자료 모양 번호 · 4.30.5부터는 프로그램 버전 번호 그 자체(build.py가 ENG_VER를 채움) → 손으로 올릴 일 없이
    더 새 판이 올린 view.json은 옛 판 PC가 절대 덮지 않음 (4.30.4 PC는 fmt>1이면 안 덮으니 그대로 맞물림) */
-const ENG_VER='4.32.48';
+const ENG_VER='4.32.51';
 const VIEW_FMT=ENG_VER.split('.').map(Number).reduce((a,x,i)=>a+x*[10000,100,1][i],0);
 const viewOlder=(vj,j)=>{if(j&&(+j.fmt||0)>VIEW_FMT)return true;if(!j||!j.sa||!vj||!vj.sa)return false;return Object.keys(j.sa).some(id=>id in vj.sa&&(+j.sa[id]||0)>(+vj.sa[id]||0))};
 /* 4.31.7 올라가 있는 폰 시간표에 이 PC보다 새 지점이 있어도, 그게 나스(원본)에 없는 것(나스에 못 붙은 PC가 저 혼자 고친 것)이면 이 PC가 옛것이 아님 → 막지 않고 올림
@@ -516,7 +526,7 @@ async function syRaw(pathU,_re){const r=await fetch((process.env.YMT_GH_API||'ht
   if(r.status===401&&!_re&&await tokenRefresh())return syRaw(pathU,true);if(!r.ok)throw new Error(ghErr({status:r.status,j:null}));return Buffer.from(await r.arrayBuffer())}
 async function syDir(sub){const r=await gh('GET',`${syBase()}/${sub}`);if(r.status===404)return [];if(r.status!==200)throw new Error(ghErr(r));return (r.j||[]).filter(x=>x.type==='file'&&x.name.endsWith('.json')).map(x=>({id:x.name.replace(/\.json$/,''),sha:x.sha,path:x.path}))}
 function syReady(){const c=syCfg();return !!(c.on&&syKey()&&ghToken()&&mob.ghOwner&&mob.ghRepo)}
-function syInfo(){const c=syCfg();return {nas:nsInfo(),on:!!c.on,role:c.role||'owner',branch:c.branch||'',home:c.home||'',pw:!!(c.admPw&&c.admPw.h),name:c.name||'',dev:c.dev||'',last:SY.last,err:SY.err,ready:syReady(),ghReady:!!(ghToken()&&mob.ghRepo)}}
+function syInfo(){const c=syCfg();return {moved:mvInfo(),nas:nsInfo(),on:!!c.on,role:c.role||'owner',branch:c.branch||'',home:c.home||'',pw:!!(c.admPw&&c.admPw.h),name:c.name||'',dev:c.dev||'',last:SY.last,err:SY.err,ready:syReady(),ghReady:!!(ghToken()&&mob.ghRepo)}}
 function sySave(){fs.writeFileSync(MOB,JSON.stringify(mob),'utf8')}
 /* ================= 3.87.0 나스 우선 동기화 =================
    <나스 폴더>\Y-MATH시간표\동기화\{branches,locks,shared}\*.json — GitHub에 올리는 것과 '똑같은 암호문 바이트'
@@ -627,12 +637,27 @@ ipcMain.handle('nsSet',async(e,o)=>{const c=syCfg();if(c.role!=='owner')return {
 ipcMain.handle('nsPick',async()=>{const r=await dialog.showOpenDialog(win,{title:'시간표 동기화에 쓸 나스 폴더 고르기 (그 안에 Y-MATH시간표 폴더를 만들어요)',properties:['openDirectory']});return r.canceled?null:r.filePaths[0]});
 /* 3.87.2 길 고르기: 'nas'(나스) · 'gh'(아직 나스 안 씀 → 예전처럼 GitHub) · 'down'(나스가 원본인데 지금 안 열림 → GitHub로 가지 않음) */
 async function nsGate(){if(await nsUp())return 'nas';return nsMode()?'down':'gh'}
+const MV={at:0,st:'',busy:null};
+const mvFile=()=>path.join(nsRoot(),'동기화','moved.json');
+const mvInfo=()=>{const m=syCfg().moved;return m&&m.at?{on:!!m.on,at:+m.at,by:String(m.by||'')}:null};
+function mvTell(){try{if(win&&!win.isDestroyed())win.webContents.send('mvState',mvInfo())}catch(e){}}
+/* 나스의 잠금 기록 읽기: 파일이 바뀌었을 때만(시각 · 크기) 풀어 봄 · 이 PC가 아는 것보다 새 기록만 받아들임 · 못 읽으면(나스 끊김 · 파일 없음 · 쓰는 중) 지금 아는 대로 둠 */
+function mvRefresh(force){const c=syCfg();if(!c.on||!syKey()||!nsRoot())return Promise.resolve();if(!force&&Date.now()-MV.at<3000)return Promise.resolve();if(MV.busy)return MV.busy;MV.at=Date.now();
+  MV.busy=(async()=>{try{if(!(await nsUp()))return;let st;try{st=await nsT(fs.promises.stat(mvFile()),3000)}catch(e){return}
+      const k=st.mtimeMs+':'+st.size;if(k===MV.st)return;let d;try{d=syDec(await nsT(fs.promises.readFile(mvFile()),3000))}catch(e){return}
+      MV.st=k;if(!d||d.k!=='moved'||!(+d.at>0))return;const cur=c.moved||{};if(+d.at<=(+cur.at||0))return;
+      c.moved={on:!!d.on,at:+d.at,by:String(d.by||'').slice(0,20)};sySave();syLog('Y-Work 옮김 잠금',d.on?'걸림':'풀림',c.moved.by,'v'+ENG_VER);mvTell()}catch(e){}finally{MV.busy=null}})();return MV.busy}
+ipcMain.handle('mvSet',async(e,o)=>{const c=syCfg();if(!syReady()||c.role!=='owner')return {ok:false,err:'프로그램 관리자 PC에서만 할 수 있어요'};
+  try{if(!nsRoot()||!(await nsUp()))return {ok:false,err:'나스에 연결되지 않아 다른 PC에 알릴 수 없어요 · 나스 폴더가 열리는지 봐 주세요'};
+    await mvRefresh(true);const d={k:'moved',on:!!(o&&o.on),at:Math.max(Date.now(),(+(c.moved&&c.moved.at)||0)+1),by:String(c.name||'프로그램 관리자').slice(0,20)};
+    await nsWrite(mvFile(),syEnc(d));c.moved={on:d.on,at:d.at,by:d.by};sySave();MV.st='';
+    syLog('Y-Work 옮김 잠금',d.on?'걸었어요':'풀었어요',d.by,'v'+ENG_VER);nsLogPush(`Y-Work 옮김 잠금 ${d.on?'걸림':'풀림'} v${ENG_VER}`);mvTell();return {ok:true,moved:mvInfo()}}catch(err){return {ok:false,err:(err&&err.message)||String(err)}}});
 const NSDOWN=()=>'나스에 연결되지 않아요'+(NS.err?' ('+NS.err+')':'')+' · 고친 건 이 PC에 두었다가 연결되면 올려요';
-ipcMain.handle('syncPeek',async()=>{if(!syReady()||!(await nsUp()))return null;try{const b=await nsList('branches');if(!b.length)return null;const l=await nsList('locks'),s=await nsList('shared');
+ipcMain.handle('syncPeek',async()=>{if(!syReady()||!(await nsUp()))return null;try{await mvRefresh()}catch(e){}try{const b=await nsList('branches');if(!b.length)return null;const l=await nsList('locks'),s=await nsList('shared');
   return {b:Object.fromEntries(b.map(x=>[x.id,x.sha])),l:l.map(x=>x.id+':'+x.sha).join(','),s:Object.fromEntries(s.map(x=>[x.id,x.sha]))}}catch(e){nsDown(e);return null}});
 // 받기: 바뀐 지점만 내용까지
 const LOCKC={}; // 잠금 파일 내용은 판 번호(sha)가 같으면 다시 받지 않음
-ipcMain.handle('syncPull',async(e,known,opt)=>{const r=await syncPullRaw(known,opt);try{((r&&r.changed)||[]).forEach(c=>{if(c&&c.data&&c.data._sync)delete c.data._sync.base})}catch(_){}return r}); /* 4.32.0 받은 자료엔 base(못 올린 표시)가 없어야 함 */
+ipcMain.handle('syncPull',async(e,known,opt)=>{try{await mvRefresh()}catch(_){}const r=await syncPullRaw(known,opt);try{((r&&r.changed)||[]).forEach(c=>{if(c&&c.data&&c.data._sync)delete c.data._sync.base})}catch(_){}return r}); /* 4.32.0 받은 자료엔 base(못 올린 표시)가 없어야 함 */
 async function syncPullRaw(known,opt){if(!syReady())return {ok:false,err:'연동이 꺼져 있어요'};
   {const g=await nsGate();if(g==='nas'){try{if(!mob.ghOwner)ghConnect().catch(()=>{});if(nsRevokedSoon()){syWipe();return {ok:false,revoked:true,err:'프로그램 관리자가 이 PC의 연결을 끊었어요'}}nsCfgFetch();const r=await nsPull(known,opt);SY.last=Date.now();SY.err='';return r}catch(err){nsDown(err);if(nsMode()){SY.err=NSDOWN();return {ok:false,err:SY.err}}}}
     else if(g==='down'){nsCfgFetch();SY.err=NSDOWN();return {ok:false,err:SY.err}}}
@@ -695,7 +720,7 @@ ipcMain.handle('syncCode',(e,branchId,opt)=>{const c=syCfg();if(c.role!=='owner'
   if(opt&&opt.staff){if(!branchId||branchId==='*')return null;o.st={n:String(opt.staff).slice(0,20)}} // 행정 선생님 PC: 소속 지점만 · 학생 관리 위주
   if(!vw&&(!branchId||branchId==='*')){try{const pk=updPriv();if(pk)o.s=pk.export({type:'pkcs8',format:'pem'})}catch(err){}}return 'YMT1.'+Buffer.from(JSON.stringify(o)).toString('base64url')});
 ipcMain.handle('syncJoin',async(e,code,name)=>{let o;try{o=JSON.parse(Buffer.from(String(code).trim().replace(/^YMT1\./,''),'base64url').toString('utf8'));if(!o.t||!o.k||!o.r)throw 0}catch(err){return {ok:false,err:'코드가 올바르지 않아요 · 프로그램 관리자에게 받은 코드를 통째로 붙여넣어 주세요'}}
-  const c=syCfg();ghSetToken(o.t);mob.ghRepo=o.r;mob.ghOwner=o.o;if(o.p)mob.pin=o.p;mob.ghOn=true;sySetKey(o.k);c.on=true;if(o.u)c.pub=o.u;if(o.s&&o.b==='*'&&!o.vw){try{if(safeStorage.isEncryptionAvailable()){c.signEnc=safeStorage.encryptString(o.s).toString('base64');delete c.signPlain}else c.signPlain=o.s}catch(err){}}c.role=o.vw?'viewer':o.b==='*'?'owner':o.st?'staff':'branch';if(o.vw){delete c.signEnc;delete c.signPlain}c.branch=o.b==='*'?'':o.b;c.name=String(name||'').slice(0,20)||(o.st&&o.st.n?o.st.n+' 행정':'')||(c.role==='owner'||c.role==='viewer'?'원장님':'지점 관리자');c.dev=crypto.randomBytes(6).toString('hex');delete c.beat;sySave();
+  const c=syCfg();ghSetToken(o.t);mob.ghRepo=o.r;mob.ghOwner=o.o;if(o.p)mob.pin=o.p;mob.ghOn=true;sySetKey(o.k);c.on=true;if(o.u)c.pub=o.u;if(o.s&&o.b==='*'&&!o.vw){try{if(safeStorage.isEncryptionAvailable()){c.signEnc=safeStorage.encryptString(o.s).toString('base64');delete c.signPlain}else c.signPlain=o.s}catch(err){}}c.role=o.vw?'viewer':o.b==='*'?'owner':o.st?'staff':'branch';if(o.vw){delete c.signEnc;delete c.signPlain}c.branch=o.b==='*'?'':o.b;c.name=String(name||'').slice(0,20)||(o.st&&o.st.n?o.st.n+' 행정':'')||(c.role==='owner'||c.role==='viewer'?'원장님':'지점 관리자');c.dev=crypto.randomBytes(6).toString('hex');delete c.beat;delete c.moved;MV.st='';MV.at=0;sySave();
   try{await ghConnect()}catch(err){return {ok:false,err:err.message}}try{await nsCfgFetch(true)}catch(e){} /* 4.31.1 연결하자마자 나스 위치부터 받아서 처음 받기도 나스에서 */return {ok:true,info:syInfo()}});
 /* 이 PC에서 로그아웃(지점·행정 PC): 내 잠금 풀고 연결된 PC 목록에서 빠진 뒤 열쇠·키·에듀OK 계정을 지움 · data면 시간표·기록·백업까지 → 다시 시작하면 처음 화면 */
 ipcMain.handle('syncLogout',async(e,o)=>{const c=syCfg();if(c.on&&c.role==='owner')return {ok:false,err:'관리자 PC는 여기서 로그아웃할 수 없어요'};
@@ -1020,29 +1045,36 @@ ipcMain.handle('eokFetch',async(e,o)=>{if(EOKBUSY)return {ok:false,err:'이미 �
   let n2Seen=0;wc.on('did-finish-load',()=>{if(!/login|logon/i.test(wc.getURL().replace(/[?#].*/,'')))return;setTimeout(()=>{wc.executeJavaScript(N2JS).then(t=>{t=String(t);if(n2Seen++>0)t=t.replace(/ · validate=.*$/,'');lg(t);if(human&&/떠 있는 창/.test(t))wc.executeJavaScript(NOTICE_CLOSE).then(r=>lg('안내 팝업: '+r)).catch(()=>{})}).catch(()=>{})},600)});
   wc.on('did-fail-load',(ev,code,desc,url)=>{if(code!==-3)lg('못 엶 '+code+' '+desc+' '+String(url).replace(/[?#].*/,''))});
   const dom=async()=>{try{return await wc.executeJavaScript(`(function(){const q=s=>[...document.querySelectorAll(s)];return 'URL '+location.href.replace(/[?#].*/,'')+'\\n폼 '+q('form').map(f=>(f.name||f.id||'?')+'→'+(f.getAttribute('action')||'')+' '+(f.method||'')).join(' | ')+'\\n입력 '+q('input').filter(i=>i.type!=='hidden'||i.name).map(i=>i.type+':'+(i.name||i.id||'')+(i.offsetParent===null?'(숨김)':'')).join(', ')+'\\n버튼 '+q('button,input[type=submit],input[type=button],input[type=image],a[onclick],img[onclick]').map(b=>((b.innerText||b.value||b.alt||'').trim().slice(0,12)||b.tagName)+'{'+String(b.getAttribute('onclick')||'').slice(0,60)+'}').slice(0,25).join(', ')+'\\n프레임 '+q('iframe,frame').map(f=>f.src.replace(/[?#].*/,'')).join(', ')})()`)}catch(e){return 'DOM 못 읽음 '+e.message}};
-  wc.setWindowOpenHandler(d=>{lg('새 창 '+String(d&&d.url||'').replace(/[?#].*/,''));return {action:'allow',overrideBrowserWindowOptions:{show:false,webPreferences:{session:ses}}}});
+  wc.setWindowOpenHandler(d=>{nwOn=true;lg('새 창 '+String(d&&d.url||'').replace(/[?#].*/,''));return {action:'allow',overrideBrowserWindowOptions:{show:false,webPreferences:{session:ses}}}});
   wc.on('did-navigate',(ev,u)=>lg('이동 '+String(u).replace(/[?#].*/,'')));
   let dlRes=null;const dlP=new Promise(res=>{dlRes=res});
-  const onDl=(ev,item)=>{lg('내려받기 시작 '+item.getFilename()+' '+String(item.getURL()).replace(/[?#].*/,''));const fp=path.join(app.getPath('temp'),'ymt_eok_'+Date.now()+'_'+item.getFilename().replace(/[^\w.\-가-힣]/g,'_'));item.setSavePath(fp);
+  let dlOn=false,nwOn=false;const onDl=(ev,item)=>{dlOn=true;lg('내려받기 시작 '+item.getFilename()+' '+String(item.getURL()).replace(/[?#].*/,''));const fp=path.join(app.getPath('temp'),'ymt_eok_'+Date.now()+'_'+item.getFilename().replace(/[^\w.\-가-힣]/g,'_'));item.setSavePath(fp);
     item.once('done',(ev2,st)=>{lg('내려받기 '+st);if(st==='completed'){try{const buf=fs.readFileSync(fp);fs.unlinkSync(fp);dlRes({buf,name:item.getFilename()})}catch(err){dlRes(null)}}else dlRes(null)})};
   ses.on('will-download',onDl);
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  /* 4.32.49 화면이 '열리는 중'이면 wc.executeJavaScript 가 다 열릴 때까지 끝없이 기다려 아무 말 없이 멈추던 것 → 바로 실행하고 4초 안에 답이 없으면 그 번은 넘어감 */
+  const lim=(p,ms)=>{let t;return Promise.race([p,new Promise((_,no)=>{t=setTimeout(()=>no(new Error('화면이 대답하지 않음')),ms)})]).finally(()=>clearTimeout(t))};
+  wc.executeJavaScript=js=>lim(Promise.resolve().then(()=>{if(w.isDestroyed())throw new Error('창이 닫힘');return wc.mainFrame.executeJavaScript(js)}),4000);
+  let gone=false;w.once('closed',()=>{gone=true;lg('에듀OK 창이 닫힘')});const alive=()=>{if(gone)throw new Error('에듀OK 창을 닫아서 받지 않았어요')};
   /* 4.32.15 페이지가 40초 넘게 안 열리면 멈춰 있지 않고 '응답 없음'으로 끝냄 */
   const EOK_TO=+process.env.YMT_EOK_TO||40000;
-  const load=async u=>{const t0=Date.now();let to=false;await Promise.race([wc.loadURL(u).catch(()=>{/* 이동 중 다시 이동하면 ERR_ABORTED — 무시 */}),wait(EOK_TO).then(()=>{to=true})]);
+  /* 4.32.49 그림·안내 팝업 하나가 끝까지 안 와도 쓸 수 있는 화면([엑셀]이나 로그인 칸이 보임)이면 3초 뒤 이어감 */
+  const usable=async t0=>{const ends=t0+EOK_TO+2000;await wait(3000);while(!gone&&Date.now()<ends){if(await inFrames(HASX)||await wc.executeJavaScript(hasPw).catch(()=>false))return;await wait(500)}};
+  const load=async u=>{const t0=Date.now();let to=false;await Promise.race([wc.loadURL(u).catch(()=>{/* 이동 중 다시 이동하면 ERR_ABORTED — 무시 */}),wait(EOK_TO).then(()=>{to=true}),usable(t0)]);alive();
     if(to){lg('응답 없음 '+Math.round((Date.now()-t0)/1000)+'초 · '+String(u).replace(/[?#].*/,'')+(netErr.size?'':' · 연결 오류 기록 없음(서버가 대답을 안 함)'));
       const er=new Error('에듀OK가 응답하지 않아요 ('+Math.round(EOK_TO/1000)+'초) · 사이트나 인터넷 쪽 문제일 수 있어요. 엣지·크롬에서 에듀OK가 열리는지 확인하고, 잠시 뒤 다시 해 주세요');er.to=true;throw er}
     await wait(600)};
-  const until=async(js,ms)=>{const t0=Date.now();while(Date.now()-t0<ms){try{if(await wc.executeJavaScript(js))return true}catch(err){}await wait(300)}return false};
+  const until=async(js,ms)=>{const t0=Date.now();while(Date.now()-t0<ms){alive();try{if(await wc.executeJavaScript(js))return true}catch(err){}await wait(300)}return false};
   // 로그인 화면 = 보이는 비밀번호 칸이 있고 '로그아웃'이 없음 (로그인된 화면에도 숨은 비밀번호 바꾸기 칸이 있어서)
   const HASX="[...document.querySelectorAll('a,button,input,span')].some(b=>(b.innerText||b.value||'').replace(/\\s/g,'')==='엑셀')";
   const frames=()=>{try{return wc.mainFrame.framesInSubtree}catch(e){return [wc.mainFrame]}};
-  const inFrames=async js=>{for(const f of frames()){try{const r=await f.executeJavaScript(js);if(r)return r}catch(e){}}return false};
-  const frameDump=async()=>{const out=[];for(const f of frames()){try{out.push(f.url.replace(/[?#].*/,'')+' : '+await f.executeJavaScript("[...document.querySelectorAll('a,button,input[type=button]')].map(b=>(b.innerText||b.value||'').trim()).filter(Boolean).slice(0,30).join(', ')"))}catch(e){out.push(f.url+' : 못 읽음')}}return out.join('\n')};
+  const inFrames=async js=>{const L=frames();const R=await Promise.all(L.map(f=>{try{return lim(f.executeJavaScript(js),2500).catch(()=>false)}catch(e){return false}}));return R.find(Boolean)||false};
+  const frameDump=async()=>{const out=[];for(const f of frames()){try{out.push(f.url.replace(/[?#].*/,'')+' : '+await lim(f.executeJavaScript("[...document.querySelectorAll('a,button,input[type=button]')].map(b=>(b.innerText||b.value||'').trim()).filter(Boolean).slice(0,30).join(', ')"),2500))}catch(e){out.push(String(f.url).replace(/[?#].*/,'')+' : 못 읽음')}}return out.join('\n')};
   const hasPw="(function(){const v=[...document.querySelectorAll('input[type=password]')].some(i=>i.offsetParent!==null);const out=[...document.querySelectorAll('a,button,input')].some(b=>/로그아웃/.test(b.innerText||b.value||''));return v&&!out})()";
   try{
     const either=hasPw+"||[...document.querySelectorAll('a,button,input')].some(b=>/엑셀/.test(b.innerText||b.value||''))";
-    await load(EOK_BASE+EOK_HOPE);await until(either,10000); // 스크립트로 로그인 화면에 보내는 경우까지 기다림
+    const ready=async ms=>{const t0=Date.now();while(Date.now()-t0<ms){alive();if(await wc.executeJavaScript(either).catch(()=>false)||await inFrames(HASX))return true;await wait(300)}return false};
+    await load(EOK_BASE+EOK_HOPE);lg('화면 준비 '+(await ready(10000)?'됨':'안 됨')); // 스크립트로 로그인 화면에 보내는 경우까지 기다림
     if(await wc.executeJavaScript(hasPw).catch(()=>false)){
       /* 4.32.6 에듀OK 로그인에도 문자 2차 인증이 생김(2026-12-11): 로그인 화면에 '2차 인증·인증번호'가 있으면 저장된 아이디·비밀번호만 채워 두고 창을 보여 줌 → 사람이 [인증번호발송]·번호 입력·[인증 후 로그인] → 로그인되면 이어감 (발송 단추·인증번호는 프로그램이 건드리지 않음) */
       const OTPL="(function(){const t=(document.body&&document.body.innerText)||'';return /2차\\s*인증/.test(t)&&/인증번호/.test(t)})()";
@@ -1058,7 +1090,7 @@ ipcMain.handle('eokFetch',async(e,o)=>{if(EOKBUSY)return {ok:false,err:'이미 �
         while(!closed&&Date.now()-t1<5*60e3){await wait(700);try{if(closed)break;const u=wc.getURL();if(!(await wc.executeJavaScript(hasPw))&&!(await wc.executeJavaScript(OTPL))&&/^https?:/.test(u)){inOK=true;break}}catch(err){}}
         if(!inOK){lg(closed?'로그인 창을 닫음':'5분 안에 로그인하지 않음');const e3=new Error(closed?'에듀OK 창을 닫아서 받지 않았어요':'5분 안에 로그인하지 않아서 그만뒀어요 · 다시 [받기]를 눌러 주세요');throw e3}
         human=false;focusWatch(false);lg('사람이 로그인함');try{w.setTitle('에듀OK에서 받는 중…')}catch(err){}try{e.sender.send('eokStage','in')}catch(err){}
-        await load(EOK_BASE+EOK_HOPE);await until(either,10000);
+        await load(EOK_BASE+EOK_HOPE);await ready(10000);
         if(await wc.executeJavaScript(hasPw).catch(()=>false)){lg('로그인 뒤에도 로그인 화면\n'+await dom());const e2=new Error('에듀OK 로그인이 안 됐어요 · 다시 [받기]를 눌러 주세요');e2.login=true;throw e2}}
       else{
       if(!hasC){const e0=new Error('에듀OK 아이디·비밀번호를 먼저 넣어 주세요');e0.login=true;throw e0}
@@ -1067,11 +1099,11 @@ ipcMain.handle('eokFetch',async(e,o)=>{if(EOKBUSY)return {ok:false,err:'이미 �
         const btn=[...document.querySelectorAll('button,input[type=submit],input[type=button],input[type=image],a,img')].find(b=>/로그인/.test((b.innerText||b.value||b.alt||'').trim())&&!/자동/.test(b.innerText||b.value||''));
         if(btn){btn.click();return 'click'}if(p.form&&!/pass|pwd/i.test(p.form.getAttribute('action')||'')){p.form.submit();return 'submit'}p.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',keyCode:13,bubbles:true}));return 'enter'})(${JSON.stringify(c.id)},${JSON.stringify(eokPw(c))})`;
       lg('로그인 화면\n'+await dom());const r=await wc.executeJavaScript(js).catch(err=>'err');lg('로그인 시도: '+r);if(r==='noid')throw new Error('로그인 칸을 찾지 못했어요 · 에듀OK 화면이 바뀌었을 수 있어요');
-      await wait(2500);await load(EOK_BASE+EOK_HOPE);await until(either,10000);
+      await wait(2500);await load(EOK_BASE+EOK_HOPE);await ready(10000);
       if(await wc.executeJavaScript(hasPw).catch(()=>false)){lg('로그인 뒤에도 로그인 화면\n'+await dom());const e2=new Error('에듀OK 로그인이 안 됐어요 · 아이디·비밀번호를 확인해 주세요');e2.login=true;throw e2}}}
     /* 4.32.48 에듀OK가 로그인을 기억해 인증 창 없이 바로 열리는 날(2026-12-22): 입학희망생 주소를 열어도 재학생 화면(in.asp · 명단은 안쪽 작은 창)으로 가 있어서
        바깥 화면에서만 [엑셀]을 찾다가 '화면을 열지 못했어요'로 멈춤 → (1) 안내 팝업 닫기 (2) 입학희망생이 아니면 메뉴를 눌러 다시 엶 (3) [엑셀]은 안쪽 창까지 찾음 */
-    const okX=async ms=>{const t0=Date.now();while(Date.now()-t0<ms){if(await inFrames(HASX))return true;await wait(300)}return false};
+    const okX=async ms=>{const t0=Date.now();while(Date.now()-t0<ms){alive();if(await inFrames(HASX))return true;await wait(300)}return false};
     const path0=()=>String(wc.getURL()).replace(/[?#].*/,'').replace(/^https?:\/\/[^/]+/,'');
     if(kind==='hope'&&!/hope_list/.test(wc.getURL())){lg('입학희망생 화면이 아님('+path0()+') → 안내 팝업 닫고 입학희망생 메뉴로');
       try{lg('안내 팝업: '+await wc.executeJavaScript(NOTICE_CLOSE))}catch(err){}
@@ -1079,18 +1111,31 @@ ipcMain.handle('eokFetch',async(e,o)=>{if(EOKBUSY)return {ok:false,err:'이미 �
       if(ok)await until("/hope_list/.test(location.href)",8000);if(!/hope_list/.test(wc.getURL()))await load(EOK_BASE+EOK_HOPE);
       if(!/hope_list/.test(wc.getURL())){lg('입학희망생 화면으로 못 감('+path0()+')\n'+await dom());throw new Error('입학희망생 화면으로 가지 못했어요 · 에듀OK 화면이 바뀌었을 수 있어요')}}
     if(!await okX(8000)){lg('[엑셀] 못 찾음('+path0()+')\n'+await frameDump());throw new Error((kind==='hope'?'입학희망생':'에듀OK')+' 화면을 열지 못했어요 · 에듀OK 화면이 바뀌었을 수 있어요')}
-    if(kind==='roster'){
+    if(kind==='roster'&&/\/in\.asp/.test(path0()))lg('이미 재학생 화면 → 바로 [엑셀]');
+    else if(kind==='roster'){
       const ok=await wc.executeJavaScript("(function(){const a=[...document.querySelectorAll('a')].find(x=>(x.innerText||'').replace(/\\s/g,'')==='재학생');if(!a)return false;a.click();return true})()").catch(()=>false);
       if(!ok)throw new Error("'재학생' 메뉴를 찾지 못했어요 · 에듀OK 화면이 바뀌었을 수 있어요");
       await wait(1500);
       // 재학생 화면은 명단이 페이지 안 작은 창(iframe)에 들어 있음 → 모든 창에서 [엑셀]을 찾음
-      const t0=Date.now();let okR=false;while(Date.now()-t0<15000){if(!/hope_list/.test(wc.getURL())&&await inFrames(HASX)){okR=true;break}await wait(400)}
+      const t0=Date.now();let okR=false;while(Date.now()-t0<15000){alive();if(!/hope_list/.test(wc.getURL())&&await inFrames(HASX)){okR=true;break}await wait(400)}
       if(!okR){lg('재학생 화면 창들:\n'+await frameDump());throw new Error('재학생 화면을 열지 못했어요')}}
-    const clicked=await inFrames("(function(){const b=[...document.querySelectorAll('a,button,input[type=button],input[type=submit],span,div')].filter(x=>(x.innerText||x.value||'').replace(/\\s/g,'')==='엑셀').pop();if(!b)return false;b.click();return true})()");
-    if(!clicked)throw new Error('[엑셀] 버튼을 찾지 못했어요 · 에듀OK 화면이 바뀌었을 수 있어요');lg('[엑셀] 누름');
-    /* 4.32.3 에듀OK가 엑셀 받기에 문자 2차 인증을 넣음(2026-12): 인증 창이 뜨면 에듀OK 창을 보여 주고, 사람이 직접 인증번호를 넣고 [인증 후 다운로드]를 누르면 내려오는 파일을 받아 이어감 — 인증번호는 프로그램이 다루지 않음(보내기 단추도 사람이 누름) */
     const OTP="(function(){const t=(document.body&&document.body.innerText)||'';if(!/2차\\s*인증|인증번호/.test(t))return false;return [...document.querySelectorAll('input')].some(i=>i.offsetParent!==null&&/인증번호/.test((i.placeholder||'')+(i.title||'')+(i.name||'')))||/엑셀 다운로드 2차 인증/.test(t)})()";
-    let got=null;{const t0=Date.now();let otp=false;while(Date.now()-t0<12000&&!got){got=await Promise.race([dlP,wait(500).then(()=>null)]);if(!got&&await inFrames(OTP)){otp=true;break}}
+    /* 4.32.50 [엑셀]을 눌렀다고 적혔는데 실제로는 안 먹던 것(부원장님이 손으로 눌러야 인증 창이 떴음) → 안쪽 창이 다 열린 뒤 · 눈에 보이는 단추만 · 누른 뒤 정말 반응(인증 창·내려받기·새 창)이 왔는지 보고, 없으면 진짜 마우스 누르기로 다시 */
+    const XB="const T=x=>(x.innerText||x.value||'').replace(/\\s/g,'');const V=x=>{const r=x.getBoundingClientRect();const c=getComputedStyle(x);return r.width>0&&r.height>0&&c.visibility!=='hidden'&&c.display!=='none'};const A=[...document.querySelectorAll('a,button,input[type=button],input[type=submit],span,div')].filter(x=>T(x)==='엑셀');const S=A.filter(V);const I=S.filter(x=>/^(A|BUTTON|INPUT)$/.test(x.tagName)||x.hasAttribute('onclick'));const b=I[I.length-1]||S[S.length-1];const info=b?(b.tagName+(b.id?'#'+b.id:'')+' 누를때='+String(b.getAttribute('onclick')||b.getAttribute('href')||'-').slice(0,100)+' 후보 '+A.length+'·보임 '+S.length):('후보 '+A.length+'·보임 0');";
+    const settle=async f=>{const t0=Date.now();while(Date.now()-t0<8000){alive();if(await lim(f.executeJavaScript("document.readyState==='complete'"),2500).catch(()=>false))break;await wait(300)}await wait(800)};
+    const LAY="[...document.querySelectorAll('iframe,div')].some(e=>/^exa_layer/.test(e.name||e.id||'')&&e.getBoundingClientRect().height>40)";
+    const reacted=async ms=>{const t0=Date.now();while(Date.now()-t0<ms){alive();if(dlOn||nwOn||await inFrames(OTP)||await inFrames(LAY))return true;await wait(300)}return false};
+    let hit=null;for(let k=0;k<2&&!hit;k++){for(const f of frames()){try{if(await lim(f.executeJavaScript("(function(){"+XB+"return !!b})()"),2500)){hit=f;break}}catch(err){}}if(!hit)await wait(1500)}
+    if(!hit){lg('[엑셀] 보이는 단추 없음\n'+await frameDump());throw new Error('[엑셀] 버튼을 찾지 못했어요 · 에듀OK 화면이 바뀌었을 수 있어요')}
+    await settle(hit);let went=false;
+    for(let n=1;n<=3&&!went;n++){alive();let r='';
+      if(n!==2)r=await lim(hit.executeJavaScript("(function(){"+XB+"if(!b)return '없음';b.click();return info})()",true),4000).catch(err=>'대답 없음');
+      else{const q=await lim(hit.executeJavaScript("(function(){"+XB+"if(!b)return null;b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();let x=r.left+r.width/2,y=r.top+r.height/2,w=window;try{while(w!==w.top){const e=w.frameElement;if(!e)return null;const q=e.getBoundingClientRect();x+=q.left+e.clientLeft;y+=q.top+e.clientTop;w=w.parent}}catch(e){return null}return {x:Math.round(x),y:Math.round(y),info:info}})()"),4000).catch(()=>null);
+        if(!q){lg('[엑셀] 자리 못 찾음');continue}r='마우스 '+q.x+','+q.y+' '+q.info;giveFocus();await wait(150);const M=(type,o)=>wc.sendInputEvent(Object.assign({type,x:q.x,y:q.y},o||{}));M('mouseMove');await wait(60);M('mouseDown',{button:'left',clickCount:1});await wait(60);M('mouseUp',{button:'left',clickCount:1})}
+      went=await reacted(4000);lg('[엑셀] 누름 '+n+'번째 · '+r+' → '+(went?'반응 있음':'반응 없음'))}
+    if(!went)lg('[엑셀] 세 번 눌러도 반응 없음 · 사람이 직접 누르면 이어감\n'+await frameDump());
+    /* 4.32.3 에듀OK가 엑셀 받기에 문자 2차 인증을 넣음(2026-12): 인증 창이 뜨면 에듀OK 창을 보여 주고, 사람이 직접 인증번호를 넣고 [인증 후 다운로드]를 누르면 내려오는 파일을 받아 이어감 — 인증번호는 프로그램이 다루지 않음(보내기 단추도 사람이 누름) */
+    let got=null;{const t0=Date.now();let otp=false;while(Date.now()-t0<12000&&!got){alive();got=await Promise.race([dlP,wait(500).then(()=>null)]);if(!got&&!dlOn&&(!went||await inFrames(OTP)||await inFrames(LAY))){otp=true;break}}
       if(!got&&otp){lg('2차 인증 창이 뜸 → 에듀OK 창을 보여 주고 기다림');try{e.sender.send('eokStage','otp')}catch(err){}
         softAll(); /* 사람이 쓰는 동안은 에듀OK 알림(인증번호 틀림 등)이 화면 위쪽 띠로 보이게 */
         human=true;try{w.setTitle('에듀OK · 문자 인증번호를 넣고 [인증 후 다운로드]를 눌러 주세요');w.setMenuBarVisibility(false)}catch(err){}giveFocus();setTimeout(giveFocus,400);focusWatch(true);
