@@ -1739,6 +1739,16 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .nobri{width:48px;height:48px;margin:0 auto;border-radius:14px;display:grid;place-items:center;font-size:22px;color:#1F2F5C;background:rgba(31,47,92,.08)}
 @keyframes nobrIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.nobrc{animation:none}}
+
+/* 4.32.57 학년 올리기 — 자체시험도 같이 */
+.gtbar{flex-direction:row;align-items:center;justify-content:space-between;gap:16px;margin:12px 16px}
+.gtbar .btn{flex:none}
+.gtin{margin:4px 0 12px}
+.gtl{max-height:46vh;margin:12px 0;border-top:1px solid var(--line)}
+.gtr{display:flex;align-items:center;gap:12px;padding:8px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.gtr .gtn{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.gtr .gtn b{font-size:13.5px}.gtr small{color:var(--muted);font-size:12px}
+.gtr .gtg{flex:none;font-size:13px;color:var(--muted)}.gtr .gtg b{color:var(--fg)}.gtr .gtg i{font-style:normal;margin:0 4px}
 </style>
 </head>
 <body>
@@ -4103,7 +4113,7 @@ var qrcode = function() {
 /* 4.01.0 펼침 메뉴(details.impm·.thm): 바깥을 누르거나 항목을 고르면 닫힘 */
 document.addEventListener('click',e=>{document.querySelectorAll('details.impm[open],details.thm[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.impm-l button'))d.open=false})},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details.impm[open],details.thm[open]').forEach(d=>d.open=false)});
-const APPVER='4.32.56', APPDATE='2026-12-03';
+const APPVER='4.32.58', APPDATE='2026-12-28';
 const DAYS=['월','화','수','목','금','토','일'];
 // 파스텔 추천 색 52가지 (밝은 24 + 조금 진한 24 + 무채색 4)
 const PALETTE=['#F1C9C5','#F1D4C5','#F1DFC5','#F1EAC5','#EEF1C5','#E3F1C5','#D8F1C5','#CDF1C5','#C5F1C9','#C5F1D4','#C5F1DF','#C5F1EA','#C5EEF1','#C5E3F1','#C5D8F1','#C5CDF1','#C9C5F1','#D4C5F1','#DFC5F1','#EAC5F1','#F1C5EE','#F1C5E3','#F1C5D8','#F1C5CD','#E3A6A0','#E3B7A0','#E3C7A0','#E3D8A0','#DEE3A0','#CDE3A0','#BCE3A0','#ABE3A0','#A0E3A6','#A0E3B7','#A0E3C7','#A0E3D8','#A0DEE3','#A0CDE3','#A0BCE3','#A0ABE3','#A6A0E3','#B7A0E3','#C7A0E3','#D8A0E3','#E3A0DE','#E3A0CD','#E3A0BC','#E3A0AB','#E5E1D8','#D8DEE6','#E8D9CF','#D9E4D7'];
@@ -5416,6 +5426,9 @@ document.addEventListener('click',async e=>{
     case 'stSave':stSave();break;
     case 'examSave':examSave();break;
     case 'gradeUpGo':gradeUpGo();break;
+    case 'gtDlg':gtDlg();break;
+    case 'gtGo':gtGo();break;
+    case 'gtSkip':if(!armed(el,'gtSkip','한 번 더 누르면 그대로 둬요'))return;gtGo(true);break;
     case 'gradeUndo':if(!armed(el,'gradeUndo','한 번 더 누르면 되돌려요'))return;gradeUndoGo();break;
     case 'exSave':exSave();break;
     case 'annAdd':annAdd();break;
@@ -7134,7 +7147,41 @@ function gradePlan(b,opt){const rows={},keep={};let n=0;
   b.students.forEach(s=>{if(!opt.away&&s.status==='휴원'){keep['휴원']=(keep['휴원']||0)+1;return}const g=String(s.grade||'').trim();let to=gradeNext(g);
     if(to==='졸업'&&!opt.grad)to=null;if(!to){const k=g||'(비어 있음)';keep[k]=(keep[k]||0)+1;return}const k=g+'→'+to;rows[k]=rows[k]||{from:g,to,n:0};rows[k].n++;n++});
   return {rows:Object.values(rows).sort((a,z)=>GRADE_ORDER(a.from)-GRADE_ORDER(z.from)),keep,n}}
-function gradeUpDlg(){const b=B();const opt=UI.gu||(UI.gu={grad:true,away:true});const P=gradePlan(b,opt);const last=b.gradeUpAt||'';const recent=last&&(Date.now()-new Date(last).getTime())<300*86400e3;
+/* ----- 4.32.57 자체시험이 학생을 따라가게(부원장님 12-28): 학년을 올리면 시험(묶음·단독)의 학년도 같이 한 학년 — 점수·회차·목표는 그대로, 같이 치던 학생이 그대로 대상
+   · 선행 학생의 '같이 치는 학년'(s.tg)도 같이 · 반을 고른 시험은 그 반(친 학생)이 대부분 그 학년일 때만(중3 반이 치는 고1 시험 같은 선행 시험은 그대로)
+   · 학교를 정한 시험이 초6→중1 · 중3→고1로 넘어가면 치던 학생을 '따로 넣은 학생'(xi)으로 적어 둠 → 나중에 학교 이름을 바꿔도 안 빠짐
+   · 되돌리기: 시험마다 t.gu={k:올린 표시, f:전 학년, xa:따로 넣은 학생} · 4.32.56까지로 이미 올린 지점은 자체시험 화면 위에 안내 띠 → gtDlg ----- */
+function gradeTstPlan(b,opt,u){if(typeof tstList!=='function')return [];
+  const old=(b.students||[]).map(s=>u&&u.g&&u.g[s.id]!==undefined?Object.assign({},s,{grade:u.g[s.id]}):s);const OM=new Map(old.map(s=>[s.id,s])),NM=new Map((b.students||[]).map(s=>[s.id,s]));
+  const has=(s,g)=>!!s&&exPairs(s).some(p=>p[0]===g);const U={};tstList(b).forEach(t=>{const k=t.ser||'1:'+t.id;const x=U[k]=U[k]||{k,name:t.ser?(t.sn||'정기시험'):t.name,from:t.grade||'',L:[]};x.L.push(t);if(t.ser&&t.sn)x.name=t.sn;['cls','sch','xo','xi'].forEach(f=>{if(t[f]&&t[f].length)x[f]=t[f]})});
+  const out=[];Object.values(U).forEach(x=>{const to=gradeNext(x.from);if(!to||(to==='졸업'&&!opt.grad))return;if(x.L.some(t=>(t.grade||'')!==x.from))return;const cls=!!(x.cls&&x.cls.length);
+    const did=new Set();let nsc=0;x.L.forEach(t=>Object.entries(GR().tres[t.id]||{}).forEach(([sid,r])=>{if(r&&r.sc!=null){did.add(sid);nsc++}}));const V=[...new Set([...(cls?clsIds(x.cls,b):[]),...did])].filter(id=>OM.has(id));
+    const nOld=V.filter(id=>has(OM.get(id),x.from)).length;if(cls&&V.length&&nOld*2<V.length)return;
+    if(u){const nNew=V.filter(id=>has(NM.get(id),x.from)).length;if(V.length&&nNew>nOld)return; /* 올린 뒤에 새 학년으로 만든 시험 */
+      const d0=new Date(Math.min(...x.L.map(t=>t.at||0)));if(!nsc&&u.at&&`${d0.getFullYear()}-${String(d0.getMonth()+1).padStart(2,'0')}-${String(d0.getDate()).padStart(2,'0')}`>u.at)return}
+    const who=old.filter(s=>!isOut(s)&&!isPre(s)&&(opt.away||s.status!=='휴원')&&(cls||exInG(s,x.from)||(x.xi||[]).includes(s.id))&&tstFor(x,s));
+    out.push({k:x.k,name:x.name,from:x.from,to,ids:x.L.map(t=>t.id),n:x.L.length,ser:!x.k.startsWith('1:'),nsc,who:who.length,sch:x.sch,cls:x.cls,xa:x.sch&&!cls&&x.from[0]!==to[0]?who.map(s=>s.id):[]})});
+  return out.sort((a,z)=>GRADE_ORDER(a.from)-GRADE_ORDER(z.from)||sortKo(a.name,z.name))}
+/* 선행 학생: 같이 치는 학년도 한 학년(u.tg에 전 값) */
+function gradeTgUp(s,opt,u){if(!s.tg)return;const n=gradeNext(s.tg);if(!n||(n==='졸업'&&!opt.grad))return;u.tg=u.tg||{};u.tg[s.id]={tg:s.tg,...(s.tsc!=null?{tsc:s.tsc}:{}),...(s.tgb?{tgb:s.tgb}:{})};if(n==='졸업'){delete s.tg;delete s.tsc;delete s.tgb}else s.tg=n}
+async function gradeTstApply(L,k,msg){const G0=UI.gr||{};const m=L.find(x=>x.k===G0.ts)||L.find(x=>x.from===G0.tg);if(m)G0.tg=m.to;
+  await grSave((G,at)=>{L.forEach(x=>x.ids.forEach(id=>{const t=G.tests[id];if(!t||t.del||t.grade!==x.from)return;const xa=x.xa.filter(i=>!(t.xi||[]).includes(i));t.gu={k,f:t.grade,...(xa.length?{xa}:{})};t.grade=x.to;if(xa.length)t.xi=(t.xi||[]).concat(xa);t.at=at}))},msg)}
+const gtUnitTxt=L=>{const a=L.filter(x=>x.ser).length,c=L.length-a;return [a?`정기시험 묶음 ${a}개`:'',c?`단독 시험 ${c}개`:''].filter(Boolean).join(' · ')};
+/* 이미 올린 지점(시험은 옛 학년 그대로): 안내 띠 + 고르는 창 */
+const gtNeed=b=>!!(b&&b.gradeUpAt&&b.gradeUndo&&!b.gradeUpT);
+const gtOpt=b=>Object.assign({grad:true,away:true},(b.gradeUndo||{}).opt||{});
+function gtBanner(b,ed){if(!ed||UI.edit||!gtNeed(b))return '';const L=gradeTstPlan(b,gtOpt(b),b.gradeUndo);if(!L.length)return '';
+  return `<div class="box warn gtbar"><span><b>${esc(mdS(b.gradeUpAt))}에 학년을 올렸는데 자체시험은 옛 학년 그대로예요.</b> ${gtUnitTxt(L)}를 치던 학생을 따라 올릴 수 있어요 · 점수는 그대로예요</span><button class="btn sm pri" data-act="gtDlg">시험도 올리기</button></div>`}
+function gtDlg(){const b=B();if(!gtNeed(b))return;const L=gradeTstPlan(b,gtOpt(b),b.gradeUndo);const nt=(b.students||[]).filter(s=>s.tg&&(b.gradeUndo.g||{})[s.id]!==undefined).length;
+  $('modal').hidden=false;$('modal').innerHTML=`<div class="dlg gtd" role="dialog" aria-modal="true" aria-labelledby="gtT" style="width:min(600px,100%)"><h2 id="gtT">자체시험도 학년 올리기 · ${esc(b.name)}</h2>
+  <div class="hint">치던 학생이 그대로 이어서 치게 시험의 학년만 바꿔요. 점수 · 회차 · 목표는 그대로예요. 올리지 않을 시험은 체크를 빼 주세요.</div>
+  <div class="scroll gtl">${L.map((x,i)=>`<label class="gtr"><input type="checkbox" data-gt="${i}" checked><span class="gtn"><b>${esc(x.name)}</b><small>${x.ser?`${x.n}회`:'단독'} · 점수 ${x.nsc}개${x.sch?' · '+esc(x.sch.join('·')):''}${x.cls?' · '+esc(x.cls.join('·'))+' 반':''}</small></span><span class="gtg">${esc(x.from)} <i>→</i> <b>${esc(x.to)}</b></span></label>`).join('')}</div>
+  ${nt?`<div class="hint">윗학년 시험을 같이 치는 선행 학생 ${nt}명도 같이 따라가요.</div>`:''}
+  <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-act="gtSkip">시험은 그대로 두기</button><span class="sp"></span><button class="btn" data-act="closeModal">취소</button><button class="btn pri" data-act="gtGo">올리기</button></div></div>`;UI.gtL=L}
+async function gtGo(skip){const b0=B();if(!gtNeed(b0)||UI.edit)return;if(!skip&&!grCanEdit())return;const L=skip?[]:(UI.gtL||[]).filter((x,i)=>{const c=document.querySelector(`#modal [data-gt="${i}"]`);return c&&c.checked});if(!skip&&!L.length){toast('올릴 시험을 골라 주세요');return}
+  $('modal').hidden=true;let k='';const ok=await quickChange(()=>{const b=B();const u=b.gradeUndo;if(!u)return;u.k=u.k||uid('gu');k=u.k;b.gradeUpT=1;if(!skip)b.students.forEach(s=>{if(u.g[s.id]!==undefined&&!(u.tg&&u.tg[s.id]))gradeTgUp(s,gtOpt(b),u)})},skip?'시험은 그대로 뒀어요':'자체시험 학년을 맞추는 중이에요');
+  if(ok===false||skip||!k){render();return}await gradeTstApply(L,k,`자체시험도 학년을 올렸어요 · ${gtUnitTxt(L)}`);render()}
+function gradeUpDlg(){const b=B();const opt=UI.gu||(UI.gu={grad:true,away:true});const P=gradePlan(b,opt);const TL=grCanEdit()?gradeTstPlan(b,opt):[];const last=b.gradeUpAt||'';const recent=last&&(Date.now()-new Date(last).getTime())<300*86400e3;
   $('modal').hidden=false;$('modal').innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="guT" style="width:min(560px,100%)"><h2 id="guT">새 학년으로 올리기 · ${esc(b.name)}</h2>
   <div class="hint" style="line-height:1.6">이 지점 학생 전체의 학년을 한 단계 올려요 — 초6은 중1, 중3은 고1로. 원하는 때(보통 2월 말~3월 초)에 <b>한 번만</b> 누르면 돼요. 올린 뒤에도 [되돌리기]로 바로 전으로 돌릴 수 있어요.${last?`<br>마지막으로 올린 날: <b>${esc(last)}</b>`:''}</div>
   ${recent?'<div class="box warn"><span><b>올해 이미 올렸어요.</b> 한 번 더 올리면 두 학년이 올라가요. 실수가 아니면 계속하세요.</span></div>':''}
@@ -7142,12 +7189,14 @@ function gradeUpDlg(){const b=B();const opt=UI.gu||(UI.gu={grad:true,away:true})
   ${P.rows.map(r=>`<tr><td><b>${esc(r.from)}</b></td><td style="color:var(--muted)">→</td><td><b>${esc(r.to)}</b></td><td class="num">${r.n}명</td></tr>`).join('')||'<tr><td colspan="4" class="empty">올릴 학생이 없어요</td></tr>'}
   ${Object.entries(P.keep).map(([k,v])=>`<tr style="color:var(--muted)"><td>${esc(k)}</td><td>·</td><td>그대로</td><td class="num">${v}명</td></tr>`).join('')}</tbody></table>
   <div class="row" style="gap:18px"><label class="chk" style="width:auto;white-space:nowrap;font-size:13px;color:var(--fg)"><input type="checkbox" data-gu="grad" ${opt.grad?'checked':''}> 고3은 <b>졸업</b>으로 표시</label><label class="chk" style="width:auto;white-space:nowrap;font-size:13px;color:var(--fg)"><input type="checkbox" data-gu="away" ${opt.away?'checked':''}> 휴원생도 함께 올리기</label></div>
+  ${TL.length?`<div class="box gtin"><span><b>자체시험도 학생을 따라 같이 올라가요</b> · ${gtUnitTxt(TL)}<br>${TL.slice(0,6).map(x=>`${esc(x.name)} ${esc(x.from)}→${esc(x.to)}`).join(' · ')}${TL.length>6?` 외 ${TL.length-6}개`:''}<br>점수와 회차는 그대로예요.${UI.edit?' 수정 모드라서 [적용]한 뒤 자체시험 화면에서 한 번 더 눌러 주세요.':''}</span></div>`:''}
   <div class="row" style="justify-content:flex-end"><span class="hint" style="flex:1">${P.n}명이 바뀌어요 · 수정 모드가 아니어도 바로 저장돼요${typeof syOn==='function'&&syOn()?' · 다른 PC와 폰에도 전달돼요':''}</span><button class="btn" data-act="closeModal">취소</button><button class="btn pri" data-act="gradeUpGo" ${P.n?'':'disabled'}>${P.n}명 올리기</button></div></div>`}
-async function gradeUpGo(){const b=B();const opt=UI.gu||{grad:true,away:true};const P=gradePlan(b,opt);if(!P.n)return;$('modal').hidden=true;
-  await quickChange(()=>{const b=B();const undo={at:new Date().toISOString().slice(0,10),g:{},gy:{},y:gyYear()};
+async function gradeUpGo(){const b=B();const opt=UI.gu||{grad:true,away:true};const P=gradePlan(b,opt);if(!P.n)return;$('modal').hidden=true;const ed0=!!UI.edit,TL=!ed0&&grCanEdit()?gradeTstPlan(b,opt):[],k=uid('gu');
+  const ok=await quickChange(()=>{const b=B();const undo={at:todayStr(),g:{},gy:{},y:gyYear(),k,opt:{grad:!!opt.grad,away:!!opt.away}};
     b.students.forEach(s=>{if(!opt.away&&s.status==='휴원')return;let to=gradeNext(s.grade);if(to==='졸업'&&!opt.grad)to=null;if(!to)return;undo.g[s.id]=s.grade||'';
-      /* 4.07.0 H9 그해 학년·학교를 적어 둠(이미 적혀 있으면 그대로 · 한 해에 두 번 올려도 처음 학년이 남음) */s.gy=s.gy||{};s.gs=s.gs||{};const y=undo.y;if(s.gy[y]==null){undo.gy[s.id]=1;s.gy[y]=s.grade||'';s.gs[y]=s.school||''}s.grade=to});
-    b.gradeUndo=undo;b.gradeUpAt=undo.at},`학년을 올렸어요 (${P.n}명)`);render()}
+      /* 4.07.0 H9 그해 학년·학교를 적어 둠(이미 적혀 있으면 그대로 · 한 해에 두 번 올려도 처음 학년이 남음) */s.gy=s.gy||{};s.gs=s.gs||{};const y=undo.y;if(s.gy[y]==null){undo.gy[s.id]=1;s.gy[y]=s.grade||'';s.gs[y]=s.school||''}s.grade=to;if(TL.length)gradeTgUp(s,opt,undo)});
+    b.gradeUndo=undo;b.gradeUpAt=undo.at;if(TL.length)b.gradeUpT=1;else delete b.gradeUpT},`학년을 올렸어요 (${P.n}명)`);
+  if(ok!==false&&TL.length)await gradeTstApply(TL,k,`학년을 올렸어요 (${P.n}명) · 자체시험도 같이 (${gtUnitTxt(TL)})`);render()}
 /* ===== 4.12.0 고3 졸업: 지금 학년이 고3인 학생(휴원 포함)을 퇴원으로 · 학생이 전부 고3인 반은 휴지통으로 · 섞인 반은 고3만 빠짐 ===== */
 function g3Plan(b){const ss=b.students.filter(s=>String(s.grade||'').replace(/\s/g,'')==='고3'&&!isOut(s)).sort((a,z)=>sortKo(a.name,z.name));const ids=new Set(ss.map(s=>s.id));const live=id=>{const x=b.students.find(i=>i.id===id);return x&&!isOut(x)};
   const del=[],part=[];stOutVers(b).forEach((v,vi)=>v.classes.forEach(c=>{const mem=[...new Set(Object.values(c.members||{}).flat())].filter(live);const n3=mem.filter(id=>ids.has(id)).length;if(!n3)return;(n3===mem.length?del:part).push({v,vi,c,n3,n:mem.length})}));
@@ -7167,8 +7216,10 @@ async function g3Go(){const P0=g3Plan(B());if(!P0.ss.length)return;$('modal').hi
     P.del.forEach(({v,c})=>{if(!v.trash)v.trash=[];v.trash.push({id:uid('r'),kind:'cls',cls:c.id,name:c.name,color:c.color,clsSnap:JSON.parse(JSON.stringify(c)),sessions:v.sessions.filter(o=>o.cls===c.id)});v.classes=v.classes.filter(x=>x.id!==c.id);v.sessions=v.sessions.filter(o=>o.cls!==c.id)});
     P.ss.forEach(s0=>{const s=b.students.find(x=>x.id===s0.id);if(!s)return;s.status='퇴원';s.out=td;s.grad=1;stOutApply(b,s.id)})},`고3 ${P0.ss.length}명을 졸업(퇴원) 처리했어요`);
   if(ok&&nc)setTimeout(()=>toast(`고3 반 ${nc}개는 휴지통에 있어요 (되살리기 가능)`,5000),4200);render()}
-async function gradeUndoGo(){const b=B();const u=b.gradeUndo;if(!u)return;const n=Object.keys(u.g).length;
-  await quickChange(()=>{const b=B();const u=b.gradeUndo;if(!u)return;b.students.forEach(s=>{if(u.g[s.id]!==undefined)s.grade=u.g[s.id];if(u.gy&&u.gy[s.id]&&s.gy){delete s.gy[u.y];if(s.gs)delete s.gs[u.y];if(!Object.keys(s.gy).length){delete s.gy;delete s.gs}}});delete b.gradeUndo;delete b.gradeUpAt},`학년을 올리기 전으로 되돌렸어요 (${n}명)`);render()}
+async function gradeUndoGo(){const b=B();const u=b.gradeUndo;if(!u)return;const n=Object.keys(u.g).length;const k=u.k,mv=k?Object.values(GR().tests).filter(t=>t&&!t.del&&t.br===b.id&&t.gu&&t.gu.k===k).length:0;
+  if(mv&&UI.edit){toast('자체시험도 같이 되돌려야 해서 수정 모드를 끝낸 뒤에 눌러 주세요',4500);return}
+  const ok=await quickChange(()=>{const b=B();const u=b.gradeUndo;if(!u)return;b.students.forEach(s=>{if(u.g[s.id]!==undefined)s.grade=u.g[s.id];if(u.tg&&u.tg[s.id]){delete s.tg;delete s.tsc;delete s.tgb;Object.assign(s,u.tg[s.id])}if(u.gy&&u.gy[s.id]&&s.gy){delete s.gy[u.y];if(s.gs)delete s.gs[u.y];if(!Object.keys(s.gy).length){delete s.gy;delete s.gs}}});delete b.gradeUndo;delete b.gradeUpAt;delete b.gradeUpT},`학년을 올리기 전으로 되돌렸어요 (${n}명)`);
+  if(ok!==false&&mv)await grSave((G,at)=>{Object.values(G.tests).forEach(t=>{if(!t||t.br!==b.id||!t.gu||t.gu.k!==k)return;t.grade=t.gu.f;if(t.gu.xa){const X=new Set(t.gu.xa);t.xi=(t.xi||[]).filter(i=>!X.has(i));if(!t.xi.length)delete t.xi}delete t.gu;t.at=at})},`학년을 올리기 전으로 되돌렸어요 (${n}명) · 자체시험도 같이`);render()}
 
 /* ===== 학생·학부모 연락처 (폰 시간표에선 담당 선생님만 '연락처 코드'로 봄) ===== */
 const phFmt=n=>{const d=String(n||'').replace(/\D/g,'');return d.length===11?`${d.slice(0,3)}-${d.slice(3,7)}-${d.slice(7)}`:d.length===10?(d.startsWith('02')?`${d.slice(0,2)}-${d.slice(2,6)}-${d.slice(6)}`:`${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}`):d.length===9?`${d.slice(0,2)}-${d.slice(2,5)}-${d.slice(5)}`:d};
@@ -8807,7 +8858,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||UI.vie
 document.addEventListener('focusout',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.gi&&Object.keys(GRQ.pend).length){const n=e.relatedTarget&&e.relatedTarget.dataset&&e.relatedTarget.dataset.gi;grFlush(n||'')}});
 document.addEventListener('keydown',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.gi)return;if(e.key==='Enter'||e.key==='ArrowDown'||e.key==='ArrowUp'){const all=[...document.querySelectorAll(`[data-gi$="|${t.dataset.gi.split('|')[2]}"]`)];const i=all.indexOf(t);const n=all[i+(e.key==='ArrowUp'?-1:1)];if(n){e.preventDefault();n.focus();n.select()}}});
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||UI.view!=='grades')return;const o=t.dataset.gro;if(!o)return;const G=UI.gr;if(o==='y'){const p=G.ek.split('|');G.ek=`${t.value}|${p[1]}|${p[2]}`}else if(o==='cls')G.cls=t.value;else if(o==='who'){G.who=t.value;if(!G.whoM){try{G.whoM=localStorage.getItem('ymt_whom')||'mine'}catch(e){G.whoM='mine'}}}else if(o==='ts')G.ts=t.value;else if(o==='out')G.out=t.checked;else if(o==='tso'){tsoSet(t.checked);return}render()});
-document.addEventListener('click',e=>{if(UI.view!=='grades')return;const a=e.target.closest&&e.target.closest('[data-grek],[data-grg],[data-gro]');if(!a||a.tagName!=='BUTTON')return;const G=UI.gr;if(a.dataset.grek)G.ek=a.dataset.grek;else if(a.dataset.grg!=null)G.g=a.dataset.grg;else if(a.dataset.gro==='one')G.one=a.dataset.v==='1';else if(a.dataset.gro==='stat')G.stat=a.dataset.v;else if(a.dataset.gro==='mode')G.mode=a.dataset.v;else if(a.dataset.gro==='tg')G.tg=a.dataset.v;else if(a.dataset.gro==='tv')G.tv=a.dataset.v;else if(a.dataset.gro==='whoM'){G.whoM=a.dataset.v;try{localStorage.setItem('ymt_whom',G.whoM)}catch(e){}}else return;render()});
+document.addEventListener('click',e=>{if(UI.view!=='grades')return;const a=e.target.closest&&e.target.closest('[data-grek],[data-grg],[data-gro]');if(!a||a.tagName!=='BUTTON')return;const G=UI.gr;if(a.dataset.grek)G.ek=a.dataset.grek;else if(a.dataset.grg!=null)G.g=a.dataset.grg;else if(a.dataset.gro==='one')G.one=a.dataset.v==='1';else if(a.dataset.gro==='stat')G.stat=a.dataset.v;else if(a.dataset.gro==='mode')G.mode=a.dataset.v;else if(a.dataset.gro==='tg'){if(G.tg!==a.dataset.v){G.tg=a.dataset.v;delete G.ts}}else if(a.dataset.gro==='tv')G.tv=a.dataset.v;else if(a.dataset.gro==='whoM'){G.whoM=a.dataset.v;try{localStorage.setItem('ymt_whom',G.whoM)}catch(e){}}else return;render()});
 /* ===== 학생 카드(학생 관리 상태 창)에 보이는 성적 흐름 · 특이사항 ===== */
 function grHistHTML(s){const L=grRecs(s.id).sort((a,z)=>ekCmp(a.ek,z.ek)||sortKo(a.subj||'',z.subj||''));if(!L.length)return '<div class="hint">아직 성적 기록이 없어요 · [성적 관리]에서 적어요</div>';
   return `<div class="scroll" style="max-height:200px"><table class="tbl grh"><thead><tr><th class="l">시험</th><th class="l">과목</th><th>예상</th><th>확정</th><th>등락</th><th>등급</th></tr></thead><tbody>${L.map(r=>`<tr><td class="l">${esc(ekShort(r.ek))}</td><td class="l">${r.subj?esc(subjShort(r.subj)):'수학'}</td><td class="num">${r.exp??''}</td><td class="num"><b>${r.fin??''}</b></td><td class="num">${grDeltaHTML(grDelta(s,r.ek,r.subj||''))}</td><td class="num">${r.gr?r.gr+'등급':''}</td></tr>`).join('')}</tbody></table></div>`}
@@ -8869,6 +8920,11 @@ const tstList=(b,g)=>Object.values(GR().tests).filter(t=>t&&!t.del&&t.br===b.id&
 /* 3.79.9 정기시험(묶음): 회차마다 시험 하나 — 묶음 정보는 시험 안에(ser 묶음 id · sn 묶음 이름 · no 회차 · iv 간격 일수) → 옛 버전 PC가 저장해도 안 사라짐 */
 const tstSeries=(b,g)=>{const m={};tstList(b,g).forEach(t=>{if(!t.ser)return;const x=m[t.ser]=m[t.ser]||{id:t.ser,name:t.sn||'정기시험',grade:t.grade,iv:t.iv||0,L:[]};x.L.push(t);if(t.sn)x.name=t.sn;if(t.iv!=null)x.iv=t.iv;if(t.s0)x.s0=t.s0;if(t.sk)x.sk=t.sk;if(t.sch&&t.sch.length)x.sch=t.sch;if(t.cls&&t.cls.length)x.cls=t.cls;if(t.pw&&t.pw.length)x.pw=t.pw;if(t.skc&&Object.keys(t.skc).length)x.skc=t.skc;if(t.xo&&t.xo.length)x.xo=t.xo;if(t.xi&&t.xi.length)x.xi=t.xi});Object.values(m).forEach(x=>{if(!x.s0)x.s0=(x.L.find(t=>t.date)||{}).date||''});return Object.values(m).sort((a,z)=>sortKo(a.name,z.name))};
 const tstSerAll=(b,id)=>Object.values(GR().tests).filter(t=>t&&!t.del&&t.br===b.id&&t.ser===id).sort((a,z)=>(a.no||0)-(z.no||0)||(a.date||'').localeCompare(z.date||''));
+/* 4.32.58 처음 보여 줄 시험(부원장님 12-28): [모든 시험] 대신 마무리된 묶음 중 가장 최근 것 — 마무리 = 대상 학생이 끝 회까지 다 침 · 목표 기간이 끝남 · 대상 학생 절반 이상이 마지막 회를 침 중 하나 · 최근 = 마지막으로 점수를 적은 때
+   마무리된 게 없으면 최근에 점수를 적은 묶음 · G.ts가 undefined일 때만 정함(직접 고른 것은 그 학년 탭에 있는 동안 그대로 · ''=모든 시험을 직접 고름) */
+function tstRank(b,SER){const TR=GR().tres;const live=b.students.filter(s=>!isOut(s)&&!isPre(s));return SER.map(x=>{let at=0,n=0;const has=t=>Object.values(TR[t.id]||{}).some(r=>r&&r.sc!=null);x.L.forEach(t=>Object.values(TR[t.id]||{}).forEach(r=>{if(r&&r.sc!=null){n++;if((r.at||0)>at)at=r.at||0}}));
+  const l=x.L[x.L.length-1];const who=live.filter(s=>(x.cls||exInG(s,x.grade)||(x.xi||[]).includes(s.id))&&tstFor(x,s));const P=who.map(s=>tserPace(x,s.id));
+  const lr=TR[l.id]||{};const fin=n>0&&((who.length?who.filter(s=>lr[s.id]&&lr[s.id].sc!=null).length*2>=who.length:has(l))||(P.length>0&&P.every(q=>q.done+(q.na||0)>=x.L.length))||(P.length>0&&P.every(q=>q.due!=null&&q.due>=x.L.length)));return {x,fin,at,n}}).sort((a,z)=>(z.fin-a.fin)||z.at-a.at||sortKo(a.x.name,z.x.name))}
 /* 등락: 같은 묶음의 바로 전 회(단독 시험끼리는 바로 전 단독 시험) 중 그 학생이 본 시험과 비교 · 만점이 다르면 100점으로 환산 */
 function tstDeltas(b,g){const last={},D={},C={};tstList(b,g).forEach(t=>{const k=t.ser||'';const lk=last[k]=last[k]||{};const d=D[t.id]={};const R=GR().tres[t.id]||{};const mx=t.max||100;
   Object.entries(R).forEach(([sid,r])=>{if(!r||r.sc==null)return;const v=scE(r);const p=lk[sid];if(!p)return;if(p.mx===mx)d[sid]=Math.round((v-p.sc)*10)/10;else{d[sid]=Math.round((v/mx-p.sc/p.mx)*1000)/10;C[t.id+'|'+sid]=1}});
@@ -8904,24 +8960,24 @@ const clsIds=(names,b)=>{b=b||B();const v=(b.versions||[]).find(x=>x.id===b.curr
 const tstFor=(t,s)=>{if(s&&t.xo&&t.xo.includes(s.id))return false; /* 4.32.16 이 시험에서 뺀 학생(xo) */if(s&&t.xi&&t.xi.includes(s.id))return true; /* 4.32.19 따로 넣은 학생(xi) */if(t.cls&&t.cls.length)return !!s&&clsIds(t.cls).has(s.id);const P=exPairs(s);const Q=t.grade?P.filter(p=>p[0]===t.grade):P;return (Q.length?Q:P).some(([g,sc])=>!(t.sch&&t.sch.length)||t.sch.includes(schNorm(sc)))};
 const tstSchTxt=sch=>sch&&sch.length?sch.join('·'):'';
 const tstGoalTxt=x=>x.pw?`주별 ${x.pw.join('·')}회`:x.iv===7?'매주 1회':x.iv===14?'2주에 1회':x.iv?x.iv+'일에 1회':'';
-function viewTests(b,G,ed){const grades=[...new Set(b.students.filter(s=>!isOut(s)).flatMap(s=>exPairs(s).map(p=>p[0])).filter(Boolean).concat(tstList(b).map(t=>t.grade)))].sort((a,z)=>GRADE_ORDER(a)-GRADE_ORDER(z));if(!G.tg||!grades.includes(G.tg))G.tg=grades[0]||'';
+function viewTests(b,G,ed){const grades=[...new Set(b.students.filter(s=>!isOut(s)).flatMap(s=>exPairs(s).map(p=>p[0])).filter(Boolean).concat(tstList(b).map(t=>t.grade).filter(g=>g!=='졸업')))].sort((a,z)=>GRADE_ORDER(a)-GRADE_ORDER(z));if(!G.tg||!grades.includes(G.tg)){G.tg=grades[0]||'';delete G.ts}
   const v=(b.versions||[]).find(x=>x.id===b.current)||{classes:[]};const clsOpts=v.classes.slice().sort((a,z)=>sortKo(a.name,z.name));
   const clsT=new Set(tstList(b,G.tg).filter(t=>(t.cls&&t.cls.length)||(t.xi&&t.xi.length)).flatMap(t=>[...(t.cls&&t.cls.length?clsIds(t.cls,b):[]),...(t.xi||[])].filter(id=>t.grade===G.tg||exInG(b.students.find(x=>x.id===id),G.tg)))); /* 4.32.17 다른 학년 반 시험은 이 학년 학생만(중1 반에 초6 선행생이 있으면 초6 탭엔 그 학생만 · 반 전체 아님) */const onlyCls=tstList(b,G.tg).length&&tstList(b,G.tg).every(t=>t.cls&&t.cls.length);
   let L=b.students.filter(s=>(G.out?true:!isOut(s))&&!isPre(s)&&((exInG(s,G.tg)&&!onlyCls)||clsT.has(s.id))&&(!G.q||s.name.includes(G.q.trim())||(s.school||'').includes(G.q.trim())));
   if(G.cls){const c=v.classes.find(x=>x.id===G.cls);const ids=new Set(c?Object.values(c.members||{}).flat():[]);L=L.filter(s=>ids.has(s.id))}if(G.who&&b.teachers.some(t=>t.id===G.who)){const W=tchStu(b,G.who,G.whoM||'mine');L=L.filter(s=>W.has(s.id))}else G.who='';L.sort((a,z)=>sortKo(a.name,z.name));
-  const SER=tstSeries(b,G.tg);if(G.ts&&G.ts!=='one'&&!SER.some(x=>x.id===G.ts))G.ts='';const curS=G.ts&&G.ts!=='one'?SER.find(x=>x.id===G.ts):null;
+  const SER=tstSeries(b,G.tg);if(G.ts&&G.ts!=='one'&&!SER.some(x=>x.id===G.ts))delete G.ts;const RK=tstRank(b,SER);if(G.ts===undefined)G.ts=RK.length&&RK[0].n?RK[0].x.id:'';const curS=G.ts&&G.ts!=='one'?SER.find(x=>x.id===G.ts):null;
   const L0x=L.slice();  if(curS&&(curS.sch||curS.cls))L=L.filter(s=>tstFor(curS,s));
   const TS=tstList(b,G.tg).filter(t=>!G.ts?true:G.ts==='one'?!t.ser:t.ser===G.ts);const DL=tstDeltas(b,G.tg);
   const xoOut=TS.length?L0x.filter(s=>TS.every(t=>t.xo&&t.xo.includes(s.id))&&TS.some(t=>tstFor(Object.assign({},t,{xo:null}),s))):[];if(xoOut.length){const X=new Set(xoOut.map(s=>s.id));L=L.filter(s=>!X.has(s.id))} /* 4.32.16 보이는 시험 모두에서 뺀 학생은 표에서 숨김 */
   if(TS.length)L=L.filter(s=>TS.some(t=>tstFor(t,s)||tstRes(t,s.id).sc!=null)); /* 4.32.17 보이는 시험 어느 것도 대상이 아닌 학생(빗금 칸뿐)은 명단에서도 뺌 · 점수가 남아 있으면 그대로 */
   const noSch=tstList(b,G.tg).some(t=>t.sch&&t.sch.length)?b.students.filter(s=>!isOut(s)&&!isPre(s)&&exInG(s,G.tg)&&!schNorm(exSchG(s,G.tg))):[];
-  const serSel=SER.length?`<select data-gro="ts" title="정기시험 묶음만 보기"><option value="">모든 시험</option>${SER.map(x=>`<option value="${esc(x.id)}" ${G.ts===x.id?'selected':''}>${esc(x.name)} (${x.L.length}회${x.cls?' · '+esc(x.cls.join('·'))+' 반':x.sch?' · '+esc(tstSchTxt(x.sch)):''})</option>`).join('')}<option value="one" ${G.ts==='one'?'selected':''}>단독 시험만</option></select>`:'';
+  const serSel=SER.length?`<select data-gro="ts" title="볼 시험 고르기 · 최근에 마무리된 묶음부터">${RK.map(r=>r.x).map(x=>`<option value="${esc(x.id)}" ${G.ts===x.id?'selected':''}>${esc(x.name)} (${x.L.length}회${x.cls?' · '+esc(x.cls.join('·'))+' 반':x.sch?' · '+esc(tstSchTxt(x.sch)):''})</option>`).join('')}<option value="one" ${G.ts==='one'?'selected':''}>단독 시험만</option><option value="" ${!G.ts?'selected':''}>모든 시험</option></select>`:'';
 
   const ttL=G.cls?ttLineHTML(b,v.classes.find(c=>c.id===G.cls),ed):'';
-  if(G.tv==='wk')return `<div class="tools grtools"><span class="seg tvseg"><button data-gro="tv" data-v="" aria-pressed="false">점수 표</button><button data-gro="tv" data-v="wk" aria-pressed="true">이번 주 · 통계</button></span><select data-gro="cls"><option value="">모든 반</option>${clsOpts.map(c=>`<option value="${c.id}" ${G.cls===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>${whoSelHTML(b,G)}<span class="sp"></span>${tsoHTML()}</div>${grActHTML(b,G,ed,false)}`+ttL+exStatPC(b,G,v);
+  if(G.tv==='wk')return `<div class="tools grtools"><span class="seg tvseg"><button data-gro="tv" data-v="" aria-pressed="false">점수 표</button><button data-gro="tv" data-v="wk" aria-pressed="true">이번 주 · 통계</button></span><select data-gro="cls"><option value="">모든 반</option>${clsOpts.map(c=>`<option value="${c.id}" ${G.cls===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>${whoSelHTML(b,G)}<span class="sp"></span>${tsoHTML()}</div>${grActHTML(b,G,ed,false)}`+gtBanner(b,ed)+ttL+exStatPC(b,G,v);
   let h=`<div class="tools grtools"><span class="seg tvseg"><button data-gro="tv" data-v="" aria-pressed="true">점수 표</button><button data-gro="tv" data-v="wk" aria-pressed="false">이번 주 · 통계</button></span><span class="seg cgg">${grades.map(g=>`<button data-gro="tg" data-v="${esc(g)}" aria-pressed="${G.tg===g}">${esc(g)} <small>${tstList(b,g).length}</small></button>`).join('')||'<span class="hint">학생이 없어요</span>'}</span>
     <select data-gro="cls"><option value="">모든 반</option>${clsOpts.map(c=>`<option value="${c.id}" ${G.cls===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>${whoSelHTML(b,G)}${serSel}${grQHTML(G)}
-    <span class="sp"></span>${tsoHTML()}<label class="chk"><input type="checkbox" data-gro="out" ${G.out?'checked':''}> 퇴원 포함</label></div>${grActHTML(b,G,ed,true)}${ttL}`;
+    <span class="sp"></span>${tsoHTML()}<label class="chk"><input type="checkbox" data-gro="out" ${G.out?'checked':''}> 퇴원 포함</label></div>${grActHTML(b,G,ed,true)}${gtBanner(b,ed)}${ttL}`;
   const cell=(s,t)=>{if(!tstFor(t,s))return `<td class="tcell tna" title="${esc(t.cls&&t.cls.length?t.cls.join('·')+' 반':tstSchTxt(t.sch))} 학생만 치는 시험"><span>—</span></td>`;const r=tstRes(t,s.id);const na=tstIsNA(t,s);const dl=(DL.D[t.id]||{})[s.id];return `<td class="tcell"><span class="griw"><input class="gri${r.x?' gx':''}${na?' gna':''}${r.sc==null&&!r.x&&tstAutoX(t,s)?' gxa':''}" type="text" inputmode="decimal" autocomplete="off" data-ti="${esc(t.id)}|${esc(s.id)}|sc" value="${r.x?'-':na?'미응시':r.sc==null?'':r.re!=null?r.sc+'/'+r.re:r.sc}" ${ed||grMineT(t,s)?'':'disabled'} placeholder="${r.sc==null&&!r.x&&tstAutoX(t,s)?'면제':'점수'}" title="${na?'미응시(보류) — 밀림에서 빠져요 · 점수를 적으면 점수로 · 지우면 다시 밀림으로':r.sc==null&&!r.x&&tstAutoX(t,s)?'첫 수업일 전 회차라 저절로 면제 · 점수를 적으면 점수로':'점수 · - 를 넣으면 면제(안 친 걸로 안 셈) · 미 를 넣으면 미응시(보류)'}"${t.cut&&r.sc!=null&&scE(r)<t.cut?' data-low="1"':''}${r.re!=null?' data-re="1"':''}>${t.cut&&r.sc!=null&&(ed||grMineT(t,s))?`<button class="rebtn" data-act="reAdd" data-k="${esc(t.id)}|${esc(s.id)}" tabindex="-1" title="재시험 점수 넣기 (칸에 57/85처럼 적어도 돼요)">재</button>`:''}<span class="rev" aria-hidden="true">${r.re!=null&&r.sc!=null?revHTML(r):''}</span></span>${tstDlHTML(r.sc==null?null:dl,DL.C[t.id+'|'+s.id])}</td>`};
   const avg=t=>{const L0=L;{const L=L0.filter(s=>tstFor(t,s));const a=L.map(s=>scE(tstRes(t,s.id))).filter(x=>x!=null);const nre=TSO()?0:L.filter(s=>{const r=tstRes(t,s.id);return r.re!=null&&t.cut&&r.sc<t.cut&&r.re>=t.cut}).length;const dd=L.map(s=>tstRes(t,s.id).sc==null?null:(DL.D[t.id]||{})[s.id]).filter(x=>x!=null);return a.length?{dl:dd.length?Math.round(dd.reduce((x,y)=>x+y,0)/dd.length*10)/10:null,n:a.length,avg:Math.round(a.reduce((x,y)=>x+y,0)/a.length*10)/10,ok:t.cut?a.filter(x=>x>=t.cut).length:null,nre,d:L.filter(s=>tstRes(t,s.id).d).length,s:L.filter(s=>tstRes(t,s.id).s).length}:null}};
   const naAll=ed&&!curS&&!G.ts&&SER.some(x=>(x.iv||x.pw)&&x.s0&&L.some(st=>tstFor(x,st)&&(tserPace(x,st.id).behind||0)>0));
@@ -9007,7 +9063,7 @@ function tserDlg(sid){const b=B();const L=tstSerAll(b,sid);if(!L.length)return;c
 async function tserSave(sid){const b=B();const gv=$('tsIv').value;const pw=gv==='pw'?($('tsPw').value||'').split(/[,·\s]+/).filter(Boolean).map(n=>Math.max(0,Math.min(9,parseInt(n)||0))):null;if(gv==='pw'&&!(pw&&pw.length)){toast('주별 회 수를 3, 2, 2처럼 적어 주세요');return}const name=($('tsName').value||'').trim(),max=+$('tsMax').value||100,cutV=$('tsCut').value,cut=cutV===''?null:+cutV,iv=pw?7:+gv||0,s0=$('tsS0').value||'';if(!name){toast('이름을 적어 주세요');return}if(!grCanEdit())return;const tg=tgtRead();if(tg.mode==='cls'&&!tg.cls.length){toast('칠 반을 하나 이상 골라 주세요');return}$('modal').hidden=true;
   await grSave((G,at)=>{Object.values(G.tests).forEach(t=>{if(!t||t.del||t.br!==b.id||t.ser!==sid)return;if(t.sn&&t.name===`${t.sn} ${t.no}회`)t.name=`${name} ${t.no}회`;t.sn=name;t.max=max;t.iv=iv;if(pw)t.pw=pw;else delete t.pw;if(s0)t.s0=s0;else delete t.s0;if(cut==null)delete t.cut;else t.cut=cut;if(tg.cls.length)t.cls=tg.cls;else delete t.cls;t.at=at})},`'${name}' 묶음을 고쳤어요${tg.cls.length?' · '+tg.cls.join('·')+' 반만':''}`)}
 async function tserDel(sid,onlyEmpty){const b=B();if(!grCanEdit())return;$('modal').hidden=true;const has=t=>Object.values(GR().tres[t.id]||{}).some(r=>r&&(r.sc!=null||r.d||r.s));let n=0;
-  await grSave((G,at)=>{Object.values(G.tests).forEach(t=>{if(!t||t.del||t.br!==b.id||t.ser!==sid)return;if(onlyEmpty&&has(t))return;t.del=1;t.at=at;n++})},onlyEmpty?'점수 없는 회차를 지웠어요':'정기시험 묶음을 지웠어요');if(!onlyEmpty&&UI.gr)UI.gr.ts=''}
+  await grSave((G,at)=>{Object.values(G.tests).forEach(t=>{if(!t||t.del||t.br!==b.id||t.ser!==sid)return;if(onlyEmpty&&has(t))return;t.del=1;t.at=at;n++})},onlyEmpty?'점수 없는 회차를 지웠어요':'정기시험 묶음을 지웠어요');if(!onlyEmpty&&UI.gr){delete UI.gr.ts;render()}}
 /* 3.80.3 시험 목록 창: 이 학년 시험을 표로 — 이름·날짜·만점·기준 바로 고치기 · 여러 개 골라 지우기 */
 function tstMngDlg(){const b=B();const G=UI.gr||{};const L=tstList(b,G.tg).filter(t=>!G.ts?true:G.ts==='one'?!t.ser:t.ser===G.ts);const cnt=t=>Object.values(GR().tres[t.id]||{}).filter(r=>r&&(r.sc!=null||r.d||r.s)).length;
   $('modal').hidden=false;$('modal').innerHTML=`<div class="dlg tmng" role="dialog" aria-modal="true" aria-labelledby="tmT" style="width:min(780px,100%)"><h2 id="tmT">시험 목록 · ${esc(G.tg||'')}${G.ts&&G.ts!=='one'?` <span class="hint">${esc((L[0]||{}).sn||'')} 묶음</span>`:G.ts==='one'?' <span class="hint">단독 시험</span>':''}</h2>
@@ -11456,7 +11512,7 @@ const HELP=[
   <li><b>퇴원</b>하면 지금·예정 시간표의 모든 반과 특강 명단에서 빠지고, 학생은 '퇴원'으로 남아요(목록 필터 '퇴원'). 성적·상담 기록은 그대로 남아요.</li>
   <li><b>재입학</b>: 퇴원한 학생과 이름+학교(또는 보호자 번호)가 같은 학생을 넣으면 먼저 <b>'퇴원했던 학생과 같은 학생인가요?'</b>를 물어요. [같은 학생 · 기록 잇기]면 그 학생을 되살려 기록이 이어지고 '재' 표시가 붙어요. 명부 가져오기는 한 창에서 여러 명을 한 명씩 골라요.</li>
   ${HF('revive','재입학 확인 창 — 남은 성적·상담 기록 수가 보여요')}
-  <li><b>[학년 올리기]</b>: 새 학년 때 한 번 — 몇 명이 어떻게 바뀌는지 표로 먼저 보여 주고, 실수했으면 [학년 되돌리기](두 번). 올릴 때 학생마다 <b>그해 학년·학교를 적어 둬서</b>, 성적 화면에서 지난 시험을 고르면 그때 학년 기준으로 보여요(예: 작년 중3 2학기 중간은 '수학' 칸 · 중3은 2학기 기말 없음 · 학년 칸에 작게 '당시' 표시 · 4.07.0).</li>
+  <li><b>[학년 올리기]</b>: 새 학년 때 한 번 — 몇 명이 어떻게 바뀌는지 표로 먼저 보여 주고, 실수했으면 [학년 되돌리기](두 번). 올릴 때 학생마다 <b>그해 학년·학교를 적어 둬서</b>, 성적 화면에서 지난 시험을 고르면 그때 학년 기준으로 보여요(예: 작년 중3 2학기 중간은 '수학' 칸 · 중3은 2학기 기말 없음 · 학년 칸에 작게 '당시' 표시 · 4.07.0). <b>자체시험도 학생을 따라 같이 올라가요</b>(4.32.57) — 중2 묶음은 중3 묶음이 되고, 치던 학생 · 점수 · 회차 · 밀림은 그대로예요. 윗학년 시험을 같이 치는 선행 학생도 따라가고, [학년 되돌리기]를 누르면 시험도 같이 돌아와요. 중3 반이 치는 고1 시험처럼 <b>반을 골라 만든 선행 시험</b>은 학년이 그대로예요. 예전 버전에서 이미 올린 지점은 [성적 관리 → 자체시험] 위쪽 안내 띠의 <b>[시험도 올리기]</b>를 눌러 맞춰요. 학교 이름은 학년을 올린 <b>뒤에</b> 바꿔 주세요(지난 성적에 그때 학교가 남아요).${HF('gtdlg','자체시험도 학년 올리기 — 시험마다 어떻게 바뀌는지 보고 고를 수 있어요')}</li>
   <li><b>[고3 졸업]</b> (4.12.0): 수능이 끝나고 고3을 정리할 때 — 지금 학년이 <b>고3</b>인 학생(휴원 포함)을 모두 오늘 날짜로 <b>퇴원</b> 처리하고, <b>학생이 전부 고3인 반은 휴지통</b>으로 보내요. 다른 학년이 섞인 반은 고3만 빠지고 반은 남아요. 누르면 퇴원할 학생·휴지통으로 갈 반·고3만 빠지는 반을 먼저 보여 주고, [졸업 처리]를 두 번 눌러야 실행돼요. 성적·상담 기록은 남고 반은 휴지통에서 되살릴 수 있어요. <b>[학년 올리기]보다 먼저</b> 누르세요 — 학년을 올린 뒤엔 올라온 고3(옛 고2)이 대상이 돼요(창에서 경고해 줘요).${HF('g3','고3 졸업 — 퇴원할 학생과 휴지통으로 갈 반을 먼저 보여 줘요')}</li>
   <li><b>명부 입학일</b>: 재학생명부의 입학일이 첫 수업일로 들어가요(2주 신입·입학 예정 다시 계산).</li></ul>`},
  {id:'inq',t:'입학 문의',b:`
@@ -11604,7 +11660,8 @@ const HELP=[
   <div class="hrow">${HF('exstc','[반] — 반 평균 vs 학년 평균 · 순위')}${HF('exstg','[학년] — 분포 · 반끼리 · 챙길 학생')}</div>
   <li>학교가 정해진 묶음은 <b>그 학교 학생만</b> 표에 나오고 '몇 회 밀림'·평균도 그 학생들로만 세요(폰도 같음). [모든 시험]으로 보면 다른 학교 시험 칸은 —로 막혀요. 학생 정보에 학교가 없으면 위에 경고가 떠요 — 학생 관리에서 학교를 넣어 주세요.</li>
   <li>학생이 치면 그 회차 칸에 점수만 적으면 쌓여요(언제 쳤는지는 안 적어도 돼요 — 못 친 주는 다음 주에 몰아서 쳐도 돼요).</li>
-  <li>위쪽 <b>시험 고르기</b>(모든 시험 · 묶음 이름 · 단독 시험만)로 한 묶음을 고르면: 이름 옆에 <b>'8회 · 2회 밀림'</b>(시작일부터 목표만큼 쳤어야 할 회 수와 비교 · 1~2회 밀림 주황, 3회 이상 빨강 · 몰아서 치면 저절로 줄어듦), 띠에 <b>밀린 학생 수</b>, <b>[+ 다음 회]</b>·<b>[묶음 고치기]</b>(이름·만점·기준·시작일·목표를 모든 회에 · 점수 없는 회만 지우기 · 묶음 통째 지우기). 한 회만 고치거나 지울 땐 그 열 제목을 누르면 돼요.</li>
+  <li><b>처음 뜨는 시험</b>(4.32.58): 자체시험을 열거나 학년 탭을 바꾸면 그 학년에서 <b>가장 최근에 마무리된 묶음</b>이 바로 떠요(대상 학생 절반 이상이 마지막 회를 쳤거나 목표 기간이 끝난 묶음). 마무리된 게 없으면 최근에 점수를 적은 묶음이 떠요. 전부 보려면 시험 고르기 맨 아래 <b>[모든 시험]</b>을 고르세요.</li>
+  <li>위쪽 <b>시험 고르기</b>(묶음 이름 · 단독 시험만 · 모든 시험)로 한 묶음을 고르면: 이름 옆에 <b>'8회 · 2회 밀림'</b>(시작일부터 목표만큼 쳤어야 할 회 수와 비교 · 1~2회 밀림 주황, 3회 이상 빨강 · 몰아서 치면 저절로 줄어듦), 띠에 <b>밀린 학생 수</b>, <b>[+ 다음 회]</b>·<b>[묶음 고치기]</b>(이름·만점·기준·시작일·목표를 모든 회에 · 점수 없는 회만 지우기 · 묶음 통째 지우기). 한 회만 고치거나 지울 땐 그 열 제목을 누르면 돼요.</li>
   <li><b>지난 회 대비</b>: 점수 옆 ▲▼는 내신 등락처럼 그 학생의 바로 전 회와 비교해요 — 같은 정기시험 묶음끼리(단독 시험은 단독 시험끼리), 안 친 회는 건너뛰고, 만점이 다르면 100점으로 환산. 맨 아래 평균 줄·학생 카드·선생님 폰의 자체시험에도 같이 나와요. 학생 카드에는 묶음마다 <b>점수 흐름 그래프</b>(기준 점수 점선 · 기준 아래 점은 빨강)도 나와요. <b>선생님 폰</b> 학생 카드에도 묶음마다 '4/40회 · 2회 밀림'과 흐름 그래프가 나와요(담당 학생만 · 지점장·행정은 자기 지점). 회차가 많으면 옆으로 밀어 보고(이름 칸은 왼쪽에 고정), 처음 열면 최근 회차 쪽이 보여요.</li>
   <li><b>처음 여는 자리</b>: 회차가 많으면 표를 열 때(학년·묶음을 바꿀 때) <b>점수가 적힌 가장 최근 회</b>가 바로 보이게 거기까지 옆으로 넘겨져 있어요 — 바로 앞 회 하나와 다음에 칠 빈 회들이 같이 보여요. 아직 점수가 없으면 1회부터. 옆으로 넘겨도 <b>학생 이름과 반</b>은 왼쪽에 붙어 있어요.</li>
   <li><b>[기준점수 일괄 변경]</b>: 학년을 고르고 기준점수(100점 기준)를 적으면 그 학년의 <b>모든 정기시험 묶음</b>(학교 상관없이)이 한 번에 바뀌어요. 만점이 다른 묶음은 비율로 맞춰요(80 → 50점 만점이면 40). 이미 친 회차가 있으면 <b>[이미 친 회차도 새 기준으로]</b>(통과·재시험 다시 판정 · 바뀌는 학생 수를 미리 보여 줘요) / <b>[앞으로 칠 회차만]</b> 중에 골라요.</li>
